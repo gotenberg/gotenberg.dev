@@ -1,0 +1,33 @@
+---
+id: clear-metadata
+title: Clear the metadata
+sidebar_label: Clear metadata
+---
+
+import AsStage from "./_shared/_as-stage.mdx";
+
+Removes the title, author, dates and every other document property, along with the XMP metadata that repeats them.
+
+<Endpoint op="clear-metadata" />
+
+<Request
+  route="/forms/pdf/clear-metadata"
+  files={["report.pdf"]}
+  output="report.pdf"
+/>
+
+The PDF is rewritten, so the old values do not remain anywhere in the file. [`/forms/pdf/metadata`](/docs/pdf/metadata) then answers `{}`. Metadata attached to a single page or image stays.
+
+## Clear, then set
+
+<Request
+  route="/forms/pdf/pipe"
+  files={["report.pdf"]}
+  stages={[
+    { op: "clear-metadata" },
+    { op: "set-metadata", title: "Q3 report" },
+  ]}
+  output="report.pdf"
+/>
+
+<AsStage op="clear-metadata" />

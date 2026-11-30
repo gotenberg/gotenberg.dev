@@ -68,23 +68,23 @@ Which route takes which feature. A field name in `code` is a form field of the r
 
 ### PDF routes
 
-| Feature                             | `/forms/pdf/pipe`                     | Single-stage routes                    | Read routes            |
-| :---------------------------------- | :------------------------------------ | :------------------------------------- | :--------------------- |
-| Input                               | PDFs                                  | PDFs                                   | PDFs                   |
-| `files`, `archives`, `downloadFrom` | Yes                                   | Yes                                    | Yes                    |
-| `stages`                            | Yes, required                         | No: the stage's options are fields     | No                     |
-| Webhooks                            | Yes                                   | Yes                                    | No                     |
-| `Gotenberg-Output-Filename`         | Yes                                   | Yes                                    | No                     |
-| Pick pages                          | `select`, `delete`, `insert`, `split` | `/forms/pdf/select` and the others     | No                     |
-| Watermark                           | The stamp stages                      | `/forms/pdf/stamp-text` and the others | No                     |
-| Bookmarks                           | `set-bookmarks`; `merge` keeps them   | `/forms/pdf/set-bookmarks`             | `/forms/pdf/bookmarks` |
-| Metadata                            | `set-metadata`                        | `/forms/pdf/set-metadata`              | `/forms/pdf/metadata`  |
-| PDF/A, PDF/UA                       | `remediate`; `autotag` for tags       | `/forms/pdf/remediate`                 | `/forms/pdf/validate`  |
-| Password-protected input            | A `decrypt` stage first               | `/forms/pdf/decrypt` only              | `password`             |
-| Encrypt, sign, timestamp            | The stages                            | `/forms/pdf/encrypt` and the others    | No                     |
-| Forms                               | `set-form`, `flatten-form`            | `/forms/pdf/set-form` and the other    | `/forms/pdf/form`      |
-| Images of the pages                 | `render`                              | `/forms/pdf/render`                    | No                     |
-| Smaller files                       | `optimize`, which keeps the quality   | `/forms/pdf/optimize`                  | No                     |
+| Feature                             | `/forms/pdf/pipe`                     | Single-stage routes                     | Read routes            |
+| :---------------------------------- | :------------------------------------ | :-------------------------------------- | :--------------------- |
+| Input                               | PDFs                                  | PDFs                                    | PDFs                   |
+| `files`, `archives`, `downloadFrom` | Yes                                   | Yes                                     | Yes                    |
+| `stages`                            | Yes, required                         | No: the stage's options are fields      | No                     |
+| Webhooks                            | Yes                                   | Yes                                     | No                     |
+| `Gotenberg-Output-Filename`         | Yes                                   | Yes                                     | No                     |
+| Pick pages                          | `select`, `delete`, `insert`, `split` | `/forms/pdf/select` and the others      | No                     |
+| Watermark                           | The stamp stages                      | `/forms/pdf/stamp-text` and the others  | No                     |
+| Bookmarks                           | `set-bookmarks`; `merge` keeps them   | `/forms/pdf/set-bookmarks`              | `/forms/pdf/bookmarks` |
+| Metadata                            | `set-metadata`, `clear-metadata`      | `/forms/pdf/set-metadata` and the other | `/forms/pdf/metadata`  |
+| PDF/A, PDF/UA                       | `remediate`; `autotag` for tags       | `/forms/pdf/remediate`                  | `/forms/pdf/validate`  |
+| Password-protected input            | A `decrypt` stage first               | `/forms/pdf/decrypt` only               | `password`             |
+| Encrypt, sign, timestamp            | The stages                            | `/forms/pdf/encrypt` and the others     | No                     |
+| Forms                               | `set-form`, `flatten-form`            | `/forms/pdf/set-form` and the other     | `/forms/pdf/form`      |
+| Images of the pages                 | `render`                              | `/forms/pdf/render`                     | No                     |
+| Smaller files                       | `optimize`, which keeps the quality   | `/forms/pdf/optimize`                   | No                     |
 
 ### Two ways to the same result
 

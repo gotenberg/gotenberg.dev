@@ -516,6 +516,30 @@
       }
     },
     {
+      "op": "clear-metadata",
+      "summary": "Removes the document information and the XMP metadata. The PDF is rewritten, so the old values do not remain in the file.",
+      "options": [
+        {
+          "name": "dropSignatures",
+          "type": "boolean",
+          "default": "false",
+          "description": "Removes the signatures of a signed PDF, which this stage rewrites, and keeps their visible appearance on the page. Without it, a signed PDF answers 400."
+        }
+      ],
+      "example": {
+        "files": ["report.pdf"],
+        "stages": [
+          {
+            "op": "clear-metadata"
+          },
+          {
+            "op": "set-metadata",
+            "title": "Q3 report"
+          }
+        ]
+      }
+    },
+    {
       "op": "set-bookmarks",
       "summary": "Replaces the bookmarks, the outline viewers show beside the pages.",
       "options": [

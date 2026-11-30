@@ -77,6 +77,7 @@ module.exports = {
         group("Metadata", [
           "metadata",
           "set-metadata",
+          "clear-metadata",
           "bookmarks",
           "set-bookmarks",
         ]),

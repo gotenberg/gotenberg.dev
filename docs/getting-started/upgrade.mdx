@@ -24,23 +24,23 @@ Invalid form data: form field 'generateDocumentOutline' is unknown to this route
 
 The `/forms/pdfengines` routes become `/forms/pdf` routes. The old paths answer 404, with the route that replaced each.
 
-| Gotenberg 8                             | Gotenberg 9                                                 |
-| :-------------------------------------- | :---------------------------------------------------------- |
-| `/forms/pdfengines/merge`               | `/forms/pdf/merge`                                          |
-| `/forms/pdfengines/split`               | `/forms/pdf/split`, or `/forms/pdf/select` for `splitUnify` |
-| `/forms/pdfengines/flatten`             | `/forms/pdf/flatten-form`                                   |
-| `/forms/pdfengines/optimize`            | `/forms/pdf/optimize`                                       |
-| `/forms/pdfengines/convert`             | `/forms/pdf/remediate`                                      |
-| `/forms/pdfengines/metadata/read`       | `/forms/pdf/metadata`                                       |
-| `/forms/pdfengines/metadata/write`      | `/forms/pdf/set-metadata`                                   |
-| `/forms/pdfengines/bookmarks/read`      | `/forms/pdf/bookmarks`                                      |
-| `/forms/pdfengines/bookmarks/write`     | `/forms/pdf/set-bookmarks`                                  |
-| `/forms/pdfengines/encrypt`             | `/forms/pdf/encrypt`                                        |
-| `/forms/pdfengines/embed`               | `/forms/pdf/attach`                                         |
-| `/forms/pdfengines/watermark`, `/stamp` | `/forms/pdf/stamp-text`, `/stamp-image`, `/stamp-pdf`       |
-| `/forms/pdfengines/rotate`              | `/forms/pdf/rotate`                                         |
-| `/forms/pdfengines/factur-x`            | `/forms/pdf/remediate` with `profile=Factur-X`              |
-| `/prometheus/metrics`                   | Removed: see [Metrics](#metrics)                            |
+| Gotenberg 8                             | Gotenberg 9                                                                 |
+| :-------------------------------------- | :-------------------------------------------------------------------------- |
+| `/forms/pdfengines/merge`               | `/forms/pdf/merge`                                                          |
+| `/forms/pdfengines/split`               | `/forms/pdf/split`, or `/forms/pdf/select` for `splitUnify`                 |
+| `/forms/pdfengines/flatten`             | `/forms/pdf/flatten-form`                                                   |
+| `/forms/pdfengines/optimize`            | `/forms/pdf/optimize`                                                       |
+| `/forms/pdfengines/convert`             | `/forms/pdf/remediate`                                                      |
+| `/forms/pdfengines/metadata/read`       | `/forms/pdf/metadata`                                                       |
+| `/forms/pdfengines/metadata/write`      | `/forms/pdf/set-metadata`, or `/forms/pdf/clear-metadata` for `{"all": ""}` |
+| `/forms/pdfengines/bookmarks/read`      | `/forms/pdf/bookmarks`                                                      |
+| `/forms/pdfengines/bookmarks/write`     | `/forms/pdf/set-bookmarks`                                                  |
+| `/forms/pdfengines/encrypt`             | `/forms/pdf/encrypt`                                                        |
+| `/forms/pdfengines/embed`               | `/forms/pdf/attach`                                                         |
+| `/forms/pdfengines/watermark`, `/stamp` | `/forms/pdf/stamp-text`, `/stamp-image`, `/stamp-pdf`                       |
+| `/forms/pdfengines/rotate`              | `/forms/pdf/rotate`                                                         |
+| `/forms/pdfengines/factur-x`            | `/forms/pdf/remediate` with `profile=Factur-X`                              |
+| `/prometheus/metrics`                   | Removed: see [Metrics](#metrics)                                            |
 
 The Chromium and LibreOffice routes, `/health`, `/version` and `/debug` keep their paths.
 
@@ -145,6 +145,7 @@ Some Gotenberg 8 options have no field of their own in Gotenberg 9:
 ## Metadata and bookmarks
 
 - `set-metadata` writes the eight standard fields: `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `creationDate` and `modDate`. Gotenberg 8 wrote any ExifTool tag.
+- `clear-metadata` replaces `{"all": ""}`: it removes the document information and the XMP metadata.
 - `/forms/pdf/metadata` answers with the same eight fields, not ExifTool's tags.
 - Write dates in the PDF format: `D:20260101120000Z`.
 - Bookmarks take `pageNumber` instead of `page`, and nest with `children`.
