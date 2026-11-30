@@ -2265,6 +2265,91 @@ paths:
           $ref: "#/components/responses/Status500"
         "503":
           $ref: "#/components/responses/Status503"
+  /forms/pdf/clear-metadata:
+    post:
+      operationId: pdfClearMetadata
+      summary: Clear the metadata
+      description: Removes the document information and the XMP metadata. The PDF is rewritten, so the old values do not remain in the file.
+      tags:
+        - "PDF: Metadata"
+      externalDocs:
+        url: https://gotenberg.dev/docs/pdf/clear-metadata
+      parameters:
+        - $ref: "#/components/parameters/Gotenberg-Output-Filename"
+        - $ref: "#/components/parameters/Gotenberg-Trace"
+        - $ref: "#/components/parameters/Gotenberg-Webhook-Url"
+        - $ref: "#/components/parameters/Gotenberg-Webhook-Method"
+        - $ref: "#/components/parameters/Gotenberg-Webhook-Events-Url"
+        - $ref: "#/components/parameters/Gotenberg-Webhook-Extra-Http-Headers"
+        - $ref: "#/components/parameters/traceparent"
+        - $ref: "#/components/parameters/baggage"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    contentMediaType: application/octet-stream
+                  description: The PDFs.
+                archives:
+                  type: array
+                  items:
+                    type: string
+                    contentMediaType: application/octet-stream
+                  description: "ZIP files Gotenberg unpacks: each entry counts as a file uploaded under `files`."
+                downloadFrom:
+                  type: string
+                  contentMediaType: application/json
+                  description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
+                dropSignatures:
+                  type: boolean
+                  description: |-
+                    Removes the signatures of a signed PDF, which this stage rewrites, and keeps their visible appearance on the page. Without it, a signed PDF answers 400.
+
+                    Default: `false`.
+                  default: false
+              required:
+                - files
+      responses:
+        "200":
+          description: The PDF, or a ZIP of the PDFs when you send several.
+          headers:
+            Content-Disposition:
+              $ref: "#/components/headers/Content-Disposition"
+            Gotenberg-Trace:
+              $ref: "#/components/headers/Gotenberg-Trace"
+            Gotenberg-Version:
+              $ref: "#/components/headers/Gotenberg-Version"
+          content:
+            application/pdf:
+              schema:
+                type: string
+                contentMediaType: application/pdf
+            application/zip:
+              schema:
+                type: string
+                contentMediaType: application/zip
+        "204":
+          $ref: "#/components/responses/Webhook"
+        "400":
+          $ref: "#/components/responses/Status400"
+        "401":
+          $ref: "#/components/responses/Status401"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "500":
+          $ref: "#/components/responses/Status500"
+        "503":
+          $ref: "#/components/responses/Status503"
   /forms/pdf/compose:
     post:
       operationId: pdfCompose
