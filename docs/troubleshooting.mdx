@@ -21,7 +21,7 @@ An outbound filter refused a URL the request names: the page Chromium loads, a `
 
 ### 409 Conflict
 
-The page Chromium loaded answered a 4xx or 5xx status, or failed another check you asked for. The message quotes the status or the console. See [Fail on errors](/docs/chromium/convert-url#fail-on-errors).
+The page Chromium loaded answered a 4xx or 5xx status, or failed another check you asked for. The message quotes the status or the console. See [Fail on errors](/docs/chromium/convert-url#fail-on-errors). On LibreOffice routes, `failOnMissingFonts` found fonts the server lacks: the message names them. See [Fail on missing fonts](/docs/libreoffice/convert#fail-on-missing-fonts).
 
 ### 413, or a cut-off upload
 
@@ -109,6 +109,8 @@ USER gotenberg
 ```
 
 Chromium and LibreOffice both read the fonts installed in the image, and so do the `stamp-text` and `flatten-form` stages for text outside Western European, which the standard PDF fonts can't draw. Web fonts work without this on Chromium routes: upload the font files with the page, and declare them with `@font-face`.
+
+To find the fonts a document lacks, look for LibreOffice's warning in Gotenberg's logs: it names them. [`failOnMissingFonts`](/docs/libreoffice/convert#fail-on-missing-fonts) fails the request instead.
 
 ## Startup
 

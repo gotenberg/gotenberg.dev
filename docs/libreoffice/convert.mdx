@@ -104,6 +104,20 @@ A document with tracked changes converts as if every change were accepted: delet
 
 The PDF shows the deleted sentence struck through and the inserted one underlined, with a bar in the margin next to the changed line.
 
+## Fail on missing fonts
+
+A document that uses a font the server lacks converts with a replacement font, which can change its line breaks and page count. Gotenberg logs a warning naming the fonts. `failOnMissingFonts` fails the request instead:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["fonts.docx"]}
+  fields={{ failOnMissingFonts: true }}
+  output="fonts.pdf"
+  status={409}
+/>
+
+The message names the fonts. A metric-compatible replacement, such as Carlito for Calibri or Liberation Sans for Arial, keeps the layout and doesn't count. To convert with the right fonts, [install them](/docs/troubleshooting#install-fonts).
+
 ## Make it archival
 
 LibreOffice writes PDF/A itself with `nativePdfa`:

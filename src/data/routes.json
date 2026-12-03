@@ -678,6 +678,13 @@
       },
       {
         "section": "content",
+        "name": "failOnMissingFonts",
+        "type": "boolean",
+        "default": "false",
+        "description": "Answers 409 when the document uses fonts the server lacks. `false` converts with replacement fonts and logs a warning naming them. A metric-compatible replacement, such as Carlito for Calibri, doesn't count."
+      },
+      {
+        "section": "content",
         "name": "exportFormFields",
         "type": "boolean",
         "default": "true",

@@ -1660,6 +1660,13 @@ paths:
 
                     Default: `false`.
                   default: false
+                failOnMissingFonts:
+                  type: boolean
+                  description: |-
+                    Answers 409 when the document uses fonts the server lacks. `false` converts with replacement fonts and logs a warning naming them. A metric-compatible replacement, such as Carlito for Calibri, doesn't count.
+
+                    Default: `false`.
+                  default: false
                 exportFormFields:
                   type: boolean
                   description: |-
