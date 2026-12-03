@@ -115,7 +115,8 @@ for (const m of api.matchAll(
 const routes = json("src/data/routes.json");
 compare("routes", sourceRoutes, new Set(routes.routes.map((r) => r.path)));
 
-// Fields: the names each form-parsing function binds.
+// Fields: the names each form-parsing function binds. slog.String names a log
+// attribute, not a field.
 const bound = (go, fn) => {
   const body = go.match(new RegExp(`\\nfunc ${fn}\\([^]*?\\n\\}\\n`))?.[0];
   if (!body) {
@@ -125,7 +126,7 @@ const bound = (go, fn) => {
   return new Set(
     [
       ...body.matchAll(
-        /(?:\.|\n\s*)(?:Mandatory)?(?:Bool|String|Strings|Custom|Int|Float64|Duration|Inches|Content|PaperSize|Path|Paths)\("([A-Za-z.]+)"/g,
+        /(?:(?<!slog)\.|\n\s*)(?:Mandatory)?(?:Bool|String|Strings|Custom|Int|Float64|Duration|Inches|Content|PaperSize|Path|Paths)\("([A-Za-z.]+)"/g,
       ),
       ...body.matchAll(/api\.JSON\(form, "([A-Za-z]+)"/g),
     ].map((m) => m[1]),
