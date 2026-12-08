@@ -188,6 +188,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -462,6 +466,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -727,6 +735,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -991,6 +1003,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -1212,6 +1228,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -1430,6 +1450,10 @@ paths:
 
                     Default: `false`.
                   default: false
+                ignoreResourceLoadingFailedDomains:
+                  type: string
+                  contentMediaType: application/json
+                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-

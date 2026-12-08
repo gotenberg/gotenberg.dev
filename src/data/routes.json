@@ -412,6 +412,11 @@
         "description": "Answers 409 when a resource's load fails on the network: a refused or dropped connection, a host that doesn't resolve, a blocked request. A timeout or a certificate error doesn't count."
       },
       {
+        "name": "ignoreResourceLoadingFailedDomains",
+        "type": "list",
+        "description": "Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `[\"sentry.io\"]`."
+      },
+      {
         "name": "failOnConsoleExceptions",
         "type": "boolean",
         "default": "false",
