@@ -522,6 +522,14 @@
       "description": "Disable the routes"
     },
     {
+      "name": "libreoffice-downscale-images-to",
+      "module": "libreoffice",
+      "env": "LIBREOFFICE_DOWNSCALE_IMAGES_TO",
+      "type": "int",
+      "default": null,
+      "description": "Set the default of the downscaleImagesTo form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. 0 keeps them as they are"
+    },
+    {
       "name": "libreoffice-enable-environment-proxy",
       "module": "libreoffice",
       "env": "LIBREOFFICE_ENABLE_ENVIRONMENT_PROXY",
@@ -551,7 +559,7 @@
       "env": "LIBREOFFICE_MAX_MEMORY",
       "type": "string",
       "default": null,
-      "description": "Set the anonymous resident memory LibreOffice may hold during a conversion - it accepts values like 900MB, 1GB, etc. Over it, Gotenberg kills LibreOffice, answers 422 and restarts it. Keep it under the container's memory limit, so that a runaway conversion fails alone rather than getting the container OOM-killed. Empty disables this feature"
+      "description": "Set the anonymous resident memory LibreOffice may hold during a conversion - it accepts values like 900MB, 1GB, etc. Over it, Gotenberg kills LibreOffice, answers 422 and restarts it. Empty guards the container's memory limit instead, on cgroup v2: Gotenberg kills LibreOffice when the container comes within a 24th (128 MiB to 512 MiB) of the memory and swap it may use, so that a runaway conversion fails alone rather than getting the container OOM-killed"
     },
     {
       "name": "libreoffice-max-queue-size",

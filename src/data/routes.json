@@ -815,6 +815,13 @@
         "description": "The resolution `nativeReduceImageResolution` downsamples to, in DPI: `75`, `150`, `300`, `600` or `1200`."
       },
       {
+        "section": "images",
+        "name": "downscaleImagesTo",
+        "type": "integer",
+        "default": "0",
+        "description": "Shrinks the JPEG and PNG pictures of a Word, Excel, PowerPoint or OpenDocument file to this many pixels on their longest side before LibreOffice reads them, such as `3072`. LibreOffice decodes every picture at its full size, so the memory a conversion needs follows their pixels, not the file size. The pictures keep their place, size and crop on the page. `0` keeps them as they are; [`--libreoffice-downscale-images-to`](/docs/configuration#libreoffice-downscale-images-to) sets the default."
+      },
+      {
         "section": "watermark",
         "name": "nativeWatermarkText",
         "type": "string",
@@ -1222,7 +1229,7 @@
     {
       "status": 422,
       "groups": ["libreoffice"],
-      "description": "LibreOffice went past [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) converting the document. The same document goes past it again: reduce it, or raise the limit."
+      "description": "LibreOffice ran out of memory converting the document: it went past [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) or, without it, brought the container close to its memory limit. The same document runs out again: convert fewer pages at a time with `nativePages`, shrink its pictures with `downscaleImagesTo`, or give the server more memory."
     },
     {
       "status": 429,

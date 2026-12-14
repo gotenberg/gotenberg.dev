@@ -83,6 +83,10 @@ LibreOffice lays the document out with the fonts installed in the image. A font 
 
 LibreOffice drops the images and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. Embed the images in the document. The style sheets an HTML file links are the exception: LibreOffice fetches them, under the [outbound filters](/docs/operate/outbound).
 
+### 422 Unprocessable Entity
+
+`LibreOffice ran out of memory`: the document's pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert fewer pages at a time with `nativePages`, shrink the pictures with `downscaleImagesTo`, or give the container more memory. See [memory](/docs/operate/limits#memory).
+
 ### 500 Internal Server Error
 
 `LibreOffice failed to convert the document`: the conversion ran out of memory or CPU, most often. The request is valid: retry it, give the container more resources, or split the document.
