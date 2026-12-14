@@ -1817,6 +1817,13 @@ paths:
 
                     Default: `300`.
                   default: 300
+                downscaleImagesTo:
+                  type: integer
+                  description: |-
+                    Shrinks the JPEG and PNG pictures of a Word, Excel, PowerPoint or OpenDocument file to this many pixels on their longest side before LibreOffice reads them, such as `3072`. LibreOffice decodes every picture at its full size, so the memory a conversion needs follows their pixels, not the file size. The pictures keep their place, size and crop on the page. `0` keeps them as they are; [`--libreoffice-downscale-images-to`](https://gotenberg.dev/docs/configuration#libreoffice-downscale-images-to) sets the default.
+
+                    Default: `0`.
+                  default: 0
                 nativeWatermarkText:
                   type: string
                   description: Draws this text on every page. Set it or `nativeTiledWatermarkText`, not both.
@@ -5614,7 +5621,7 @@ components:
           schema:
             type: string
     Status422:
-      description: "LibreOffice went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) converting the document. The same document goes past it again: reduce it, or raise the limit."
+      description: "LibreOffice ran out of memory converting the document: it went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) or, without it, brought the container close to its memory limit. The same document runs out again: convert fewer pages at a time with `nativePages`, shrink its pictures with `downscaleImagesTo`, or give the server more memory."
       content:
         text/plain:
           schema:
