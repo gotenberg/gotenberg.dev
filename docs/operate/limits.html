@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.146c8df4.css">
-<script src="/assets/js/runtime~main.c5806a96.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.1be7bf20.js" defer="defer"></script>
 <script src="/assets/js/main.73a27b6d.js" defer="defer"></script>
 </head>
 <body>
@@ -42,7 +42,7 @@
 <li class=""><a class="" href="/docs/configuration#chromium-max-memory"><code>--chromium-max-memory</code></a> bounds the memory of Chromium, all its processes together, while it converts. Up to six conversions share the browser, and Gotenberg can&#x27;t tell which page holds the memory: past the limit, it restarts Chromium, and every conversion in flight answers 503.</li>
 </ul>
 <p>Gotenberg reads the memory every 100 milliseconds, and only while an engine converts, so a limit below an idle engine&#x27;s memory fails conversions rather than restarting the engine in a loop. Chromium has no limit by default. Keep both, together, under the container&#x27;s limit, with room for Gotenberg itself: on a 2 GB container, <code>900MB</code> for LibreOffice and <code>800MB</code> for Chromium.</p>
-<p>LibreOffice decodes every picture of the pages it exports at its full size, about 3 bytes per pixel, on top of about 500 MB of its own. A deck of 40 camera photos needs about 2 GB, whatever its file size, and a small file of compressible pictures can need as much. Two form fields bound it per request: <code>nativePages</code> converts fewer pages at a time, and <code>downscaleImagesTo</code> shrinks the pictures first, such as to <code>3072</code> pixels on their longest side. <a class="" href="/docs/configuration#libreoffice-downscale-images-to"><code>--libreoffice-downscale-images-to</code></a> sets the default of the latter.</p>
+<p>LibreOffice decodes every picture of the pages it exports at its full size, about 3 bytes per pixel, on top of about 500 MB of its own. A deck of 40 camera photos needs about 2 GB, whatever its file size, and a small file of compressible pictures can need as much. Two form fields bound it per request. <code>pagesPerExport</code> exports the document in parts, such as of <code>10</code> pages, each from a fresh load, merged into one PDF: that deck then peaks under 1 GB. <code>downscaleImagesTo</code> shrinks the pictures first, such as to <code>3072</code> pixels on their longest side. <a class="" href="/docs/configuration#libreoffice-pages-per-export"><code>--libreoffice-pages-per-export</code></a> and <a class="" href="/docs/configuration#libreoffice-downscale-images-to"><code>--libreoffice-downscale-images-to</code></a> set their defaults.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="downloads">Downloads<a href="#downloads" class="hash-link" aria-label="Direct link to Downloads" title="Direct link to Downloads" translate="no">​</a></h2>
 <ul>
 <li class=""><a class="" href="/docs/configuration#api-download-from-max-entries"><code>--api-download-from-max-entries</code></a> caps the URLs one <code>downloadFrom</code> lists, unlimited by default.</li>
