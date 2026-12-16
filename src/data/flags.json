@@ -530,6 +530,14 @@
       "description": "Set the default of the downscaleImagesTo form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. 0 keeps them as they are"
     },
     {
+      "name": "libreoffice-pages-per-export",
+      "module": "libreoffice",
+      "env": "LIBREOFFICE_PAGES_PER_EXPORT",
+      "type": "int",
+      "default": null,
+      "description": "Set the default of the pagesPerExport form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, which bounds the memory LibreOffice holds for pictures to one part. A document whose pictures fit --libreoffice-max-memory, or else the container's memory, exports in one part. 0 exports in one part"
+    },
+    {
       "name": "libreoffice-enable-environment-proxy",
       "module": "libreoffice",
       "env": "LIBREOFFICE_ENABLE_ENVIRONMENT_PROXY",

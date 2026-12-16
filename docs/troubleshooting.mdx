@@ -85,7 +85,7 @@ LibreOffice drops the images and other content an uploaded document links to, si
 
 ### 422 Unprocessable Entity
 
-`LibreOffice ran out of memory`: the document's pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert fewer pages at a time with `nativePages`, shrink the pictures with `downscaleImagesTo`, or give the container more memory. See [memory](/docs/operate/limits#memory).
+`LibreOffice ran out of memory`: the document's pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert it in parts with `pagesPerExport`, shrink the pictures with `downscaleImagesTo`, or give the container more memory. See [memory](/docs/operate/limits#memory).
 
 ### 500 Internal Server Error
 

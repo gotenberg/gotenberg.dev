@@ -1824,6 +1824,13 @@ paths:
 
                     Default: `0`.
                   default: 0
+                pagesPerExport:
+                  type: integer
+                  description: |-
+                    Exports a document of more pages in parts of this many pages, such as `10`, each from a fresh load, and merges them into one PDF. LibreOffice keeps every picture it decodes until an export ends, so a part bounds the memory to the pictures of its pages. Each part lays out the whole document again, so a document whose pictures fit [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory), or else the container's memory, converts in one export, as do a spreadsheet and a text document with `skipEmptyPages`. The parts follow `nativePages` and leave out hidden slides. Bookmarks, tags and links carry over: for an OOXML or ODF document, an export of the whole document with placeholder pictures, which costs about one layout, counts the pages and gives back the links from one part to another. In any other format, such as `.doc` or `.ppt`, links to a page of another part are lost. `0` converts in one export; [`--libreoffice-pages-per-export`](https://gotenberg.dev/docs/configuration#libreoffice-pages-per-export) sets the default.
+
+                    Default: `0`.
+                  default: 0
                 nativeWatermarkText:
                   type: string
                   description: Draws this text on every page. Set it or `nativeTiledWatermarkText`, not both.
@@ -5621,7 +5628,7 @@ components:
           schema:
             type: string
     Status422:
-      description: "LibreOffice ran out of memory converting the document: it went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) or, without it, brought the container close to its memory limit. The same document runs out again: convert fewer pages at a time with `nativePages`, shrink its pictures with `downscaleImagesTo`, or give the server more memory."
+      description: "LibreOffice ran out of memory converting the document: it went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) or, without it, brought the container close to its memory limit. The same document runs out again: convert it in parts with `pagesPerExport`, shrink its pictures with `downscaleImagesTo`, or give the server more memory."
       content:
         text/plain:
           schema:
