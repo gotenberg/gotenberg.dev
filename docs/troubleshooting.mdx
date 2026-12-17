@@ -77,7 +77,7 @@ The page is too large to print in one go: split its content across requests.
 
 ### The layout shifts
 
-LibreOffice lays the document out with the fonts installed in the image. A font it lacks gets a substitute, and the lines break elsewhere. The image ships metric-compatible substitutes for the common ones: Liberation for Arial, Times New Roman and Courier New, Carlito for Calibri, Caladea for Cambria. For any other font, [install it](#install-fonts).
+LibreOffice lays the document out with the fonts installed in the image. A font it lacks gets a substitute, and the lines break elsewhere. The image ships metric-compatible substitutes for the common ones: Liberation for Arial, Times New Roman and Courier New, Carlito for Calibri, Caladea for Cambria, Gelasio for Georgia, Wine's Tahoma for Tahoma, Comic Relief for Comic Sans MS, URW Gothic for Century Gothic. For any other font, [install it](#install-fonts).
 
 ### Linked images are missing
 
@@ -85,7 +85,7 @@ LibreOffice drops the images and other content an uploaded document links to, si
 
 ### 422 Unprocessable Entity
 
-`LibreOffice ran out of memory`: the document's pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert it in parts with `pagesPerExport`, shrink the pictures with `downscaleImagesTo`, or give the container more memory. See [memory](/docs/operate/limits#memory).
+`LibreOffice ran out of memory`: the document's pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert it in parts with `pagesPerExport`, shrink the pictures with `downscaleImagesTo`, or give the container more memory. At `--log-level=debug`, Gotenberg logs the memory LibreOffice holds after each conversion. See [memory](/docs/operate/limits#memory).
 
 ### 500 Internal Server Error
 
