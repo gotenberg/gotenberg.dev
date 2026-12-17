@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.146c8df4.css">
-<script src="/assets/js/runtime~main.1be7bf20.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a1e204cc.js" defer="defer"></script>
 <script src="/assets/js/main.73a27b6d.js" defer="defer"></script>
 </head>
 <body>
@@ -58,11 +58,11 @@
 <p>The page is too large to print in one go: split its content across requests.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="libreoffice">LibreOffice<a href="#libreoffice" class="hash-link" aria-label="Direct link to LibreOffice" title="Direct link to LibreOffice" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="the-layout-shifts">The layout shifts<a href="#the-layout-shifts" class="hash-link" aria-label="Direct link to The layout shifts" title="Direct link to The layout shifts" translate="no">​</a></h3>
-<p>LibreOffice lays the document out with the fonts installed in the image. A font it lacks gets a substitute, and the lines break elsewhere. The image ships metric-compatible substitutes for the common ones: Liberation for Arial, Times New Roman and Courier New, Carlito for Calibri, Caladea for Cambria. For any other font, <a href="#install-fonts" class="">install it</a>.</p>
+<p>LibreOffice lays the document out with the fonts installed in the image. A font it lacks gets a substitute, and the lines break elsewhere. The image ships metric-compatible substitutes for the common ones: Liberation for Arial, Times New Roman and Courier New, Carlito for Calibri, Caladea for Cambria, Gelasio for Georgia, Wine&#x27;s Tahoma for Tahoma, Comic Relief for Comic Sans MS, URW Gothic for Century Gothic. For any other font, <a href="#install-fonts" class="">install it</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="linked-images-are-missing">Linked images are missing<a href="#linked-images-are-missing" class="hash-link" aria-label="Direct link to Linked images are missing" title="Direct link to Linked images are missing" translate="no">​</a></h3>
 <p>LibreOffice drops the images and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. Embed the images in the document. The style sheets an HTML file links are the exception: LibreOffice fetches them, under the <a class="" href="/docs/operate/outbound">outbound filters</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="422-unprocessable-entity">422 Unprocessable Entity<a href="#422-unprocessable-entity" class="hash-link" aria-label="Direct link to 422 Unprocessable Entity" title="Direct link to 422 Unprocessable Entity" translate="no">​</a></h3>
-<p><code>LibreOffice ran out of memory</code>: the document&#x27;s pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert it in parts with <code>pagesPerExport</code>, shrink the pictures with <code>downscaleImagesTo</code>, or give the container more memory. See <a class="" href="/docs/operate/limits#memory">memory</a>.</p>
+<p><code>LibreOffice ran out of memory</code>: the document&#x27;s pictures need more memory than the container has. LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. Convert it in parts with <code>pagesPerExport</code>, shrink the pictures with <code>downscaleImagesTo</code>, or give the container more memory. At <code>--log-level=debug</code>, Gotenberg logs the memory LibreOffice holds after each conversion. See <a class="" href="/docs/operate/limits#memory">memory</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="500-internal-server-error">500 Internal Server Error<a href="#500-internal-server-error" class="hash-link" aria-label="Direct link to 500 Internal Server Error" title="Direct link to 500 Internal Server Error" translate="no">​</a></h3>
 <p><code>LibreOffice failed to convert the document</code>: the conversion ran out of memory or CPU, most often. The request is valid: retry it, give the container more resources, or split the document.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="the-document-is-password-protected">The document is password-protected<a href="#the-document-is-password-protected" class="hash-link" aria-label="Direct link to The document is password-protected" title="Direct link to The document is password-protected" translate="no">​</a></h3>
