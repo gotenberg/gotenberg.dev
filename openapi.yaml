@@ -21,7 +21,7 @@ security:
   - basicAuth: []
   - bearerAuth: []
 tags:
-  - name: Convert
+  - name: Built-in converter
   - name: Chromium
   - name: LibreOffice
   - name: PDF
@@ -32,7 +32,7 @@ tags:
   - name: "PDF: Forms"
   - name: "PDF: Text"
   - name: "PDF: Print & size"
-  - name: "PDF: Conformance"
+  - name: "PDF: PDF/A & PDF/UA"
   - name: "PDF: Security"
   - name: System
 paths:
@@ -129,8 +129,8 @@ paths:
 
                     Upload under `files` too:
 
-                    - `header.html`: Upload it under `files`: Chromium prints it at the top of each page. Elements with the class `date`, `title`, `url`, `pageNumber` or `totalPages` receive that value. It shares one document with the footer, so give each its own class names.
-                    - `footer.html`: The same, at the bottom of each page.
+                    - `header.html`: Upload it under `files`: Chromium prints it at the top of each page. Elements with the class `date`, `title`, `url`, `pageNumber` or `totalPages` receive that value. The header and footer share their CSS rules, so use different class names in each.
+                    - `footer.html`: Upload it under `files`: Chromium prints it at the bottom of each page, with the same classes as `header.html`.
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -147,7 +147,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -160,14 +160,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -175,7 +175,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -185,7 +185,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -196,7 +196,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -211,7 +211,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -228,18 +228,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -270,7 +270,7 @@ paths:
                 marginTop:
                   type: string
                   description: |-
-                    The top margin. The header prints in it, and covers the text when it is taller. A negative margin answers 400, as for the other margins.
+                    The top margin, where the header prints. A header taller than the margin covers the page's text. Any negative margin answers 400.
 
                     Default: `0.39in`.
                 marginBottom:
@@ -301,7 +301,7 @@ paths:
                 preferCssPageSize:
                   type: boolean
                   description: |-
-                    Uses the size the page's CSS `@page` rule sets, over the paper size. With `singlePage`, its width, and its height unless the content is taller.
+                    The size set by the page's CSS `@page` rule wins over the paper fields. With `singlePage`, the rule's width applies, and so does its height unless the content is taller.
 
                     Default: `false`.
                   default: false
@@ -329,7 +329,7 @@ paths:
                 singlePage:
                   type: boolean
                   description: |-
-                    Prints the whole page on one page, as tall as the content: page breaks don't apply, and lazy images load. `nativePages` has no effect. Content taller than 65,535 points, the most Chromium prints, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
+                    Prints the whole web page on one PDF page, as tall as its content. Page breaks and `nativePages` have no effect, and lazy images load. Content taller than 65,535 points, Chromium's limit, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
 
                     Default: `false`.
                   default: false
@@ -432,8 +432,8 @@ paths:
 
                     Upload under `files` too:
 
-                    - `header.html`: Upload it under `files`: Chromium prints it at the top of each page. Elements with the class `date`, `title`, `url`, `pageNumber` or `totalPages` receive that value. It shares one document with the footer, so give each its own class names.
-                    - `footer.html`: The same, at the bottom of each page.
+                    - `header.html`: Upload it under `files`: Chromium prints it at the top of each page. Elements with the class `date`, `title`, `url`, `pageNumber` or `totalPages` receive that value. The header and footer share their CSS rules, so use different class names in each.
+                    - `footer.html`: Upload it under `files`: Chromium prints it at the bottom of each page, with the same classes as `header.html`.
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -450,7 +450,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -463,14 +463,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -478,7 +478,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -488,7 +488,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -499,7 +499,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -514,7 +514,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -531,18 +531,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -573,7 +573,7 @@ paths:
                 marginTop:
                   type: string
                   description: |-
-                    The top margin. The header prints in it, and covers the text when it is taller. A negative margin answers 400, as for the other margins.
+                    The top margin, where the header prints. A header taller than the margin covers the page's text. Any negative margin answers 400.
 
                     Default: `0.39in`.
                 marginBottom:
@@ -604,7 +604,7 @@ paths:
                 preferCssPageSize:
                   type: boolean
                   description: |-
-                    Uses the size the page's CSS `@page` rule sets, over the paper size. With `singlePage`, its width, and its height unless the content is taller.
+                    The size set by the page's CSS `@page` rule wins over the paper fields. With `singlePage`, the rule's width applies, and so does its height unless the content is taller.
 
                     Default: `false`.
                   default: false
@@ -632,7 +632,7 @@ paths:
                 singlePage:
                   type: boolean
                   description: |-
-                    Prints the whole page on one page, as tall as the content: page breaks don't apply, and lazy images load. `nativePages` has no effect. Content taller than 65,535 points, the most Chromium prints, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
+                    Prints the whole web page on one PDF page, as tall as its content. Page breaks and `nativePages` have no effect, and lazy images load. Content taller than 65,535 points, Chromium's limit, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
 
                     Default: `false`.
                   default: false
@@ -744,7 +744,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -757,14 +757,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -772,7 +772,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -782,7 +782,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -793,7 +793,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -808,7 +808,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -825,18 +825,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -867,7 +867,7 @@ paths:
                 marginTop:
                   type: string
                   description: |-
-                    The top margin. The header prints in it, and covers the text when it is taller. A negative margin answers 400, as for the other margins.
+                    The top margin, where the header prints. A header taller than the margin covers the page's text. Any negative margin answers 400.
 
                     Default: `0.39in`.
                 marginBottom:
@@ -898,7 +898,7 @@ paths:
                 preferCssPageSize:
                   type: boolean
                   description: |-
-                    Uses the size the page's CSS `@page` rule sets, over the paper size. With `singlePage`, its width, and its height unless the content is taller.
+                    The size set by the page's CSS `@page` rule wins over the paper fields. With `singlePage`, the rule's width applies, and so does its height unless the content is taller.
 
                     Default: `false`.
                   default: false
@@ -926,7 +926,7 @@ paths:
                 singlePage:
                   type: boolean
                   description: |-
-                    Prints the whole page on one page, as tall as the content: page breaks don't apply, and lazy images load. `nativePages` has no effect. Content taller than 65,535 points, the most Chromium prints, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
+                    Prints the whole web page on one PDF page, as tall as its content. Page breaks and `nativePages` have no effect, and lazy images load. Content taller than 65,535 points, Chromium's limit, takes several pages, and `Gotenberg-Warnings` lists `single-page-split`.
 
                     Default: `false`.
                   default: false
@@ -1037,7 +1037,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -1050,14 +1050,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -1065,7 +1065,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -1075,7 +1075,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -1086,7 +1086,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -1101,7 +1101,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -1118,18 +1118,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -1280,7 +1280,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -1293,14 +1293,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -1308,7 +1308,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -1318,7 +1318,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -1329,7 +1329,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -1344,7 +1344,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -1361,18 +1361,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -1520,7 +1520,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 waitDelay:
                   type: string
-                  description: "Waits this long once the page loads, before printing: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
+                  description: "Waits this long once the page loads: `2s`, `500ms`. It must be shorter than `--api-timeout`, or the request answers 400."
                 waitForSelector:
                   type: string
                   description: Waits until an element matching this CSS selector is visible, such as `#chart.ready`.
@@ -1533,14 +1533,14 @@ paths:
                 skipNetworkIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go idle. `false` waits, for pages that fetch content after they load.
+                    Skips the wait for the network to go idle. Set it to `false` for a page that fetches content after it loads.
 
                     Default: `true`.
                   default: true
                 skipNetworkAlmostIdleEvent:
                   type: boolean
                   description: |-
-                    Prints without waiting for the network to go almost idle. `false` waits.
+                    Skips the wait for the network to go almost idle, with two requests or fewer still open. Set it to `false` to wait.
 
                     Default: `true`.
                   default: true
@@ -1548,7 +1548,7 @@ paths:
                   type: string
                   contentMediaType: application/json
                   description: |-
-                    Answers 409 when the page itself answers one of these statuses. `499` stands for 400 to 499, `599` for 500 to 599, and so on for each hundred.
+                    Answers 409 when the page itself answers one of these statuses. A code ending in `99` covers its hundred: `499` means 400 to 499.
 
                     Default: `[499,599]`.
                 failOnResourceHttpStatusCodes:
@@ -1558,7 +1558,7 @@ paths:
                 ignoreResourceHttpStatusDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceHttpStatusCodes` leaves out: `["sentry-cdn.com"]`.'
+                  description: 'Domains whose resources `failOnResourceHttpStatusCodes` ignores, subdomains included: `["sentry-cdn.com"]`.'
                 failOnResourceLoadingFailed:
                   type: boolean
                   description: |-
@@ -1569,7 +1569,7 @@ paths:
                 ignoreResourceLoadingFailedDomains:
                   type: string
                   contentMediaType: application/json
-                  description: 'Domains, subdomains included, that `failOnResourceLoadingFailed` leaves out: `["sentry.io"]`.'
+                  description: 'Domains whose resources `failOnResourceLoadingFailed` ignores, subdomains included: `["sentry.io"]`.'
                 failOnConsoleExceptions:
                   type: boolean
                   description: |-
@@ -1584,7 +1584,7 @@ paths:
                 failOnMissingFonts:
                   type: boolean
                   description: |-
-                    Answers 409 when the page draws text with a `font-family` list that has no font the server or the page provides, and names the fonts. A generic family, such as `sans-serif`, doesn't make up for the fonts before it in the list. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
+                    Answers 409, naming the fonts, when neither the server nor the page has any font of a `font-family` list. A generic family at the end, such as `sans-serif`, doesn't prevent it. `false` draws the text with another font and lists `missing-fonts` in [`Gotenberg-Warnings`](https://gotenberg.dev/docs/reference/headers#warnings).
 
                     Default: `false`.
                   default: false
@@ -1601,18 +1601,18 @@ paths:
                   description: Replaces Chromium's `User-Agent` header, for the page and its iframes.
                 emulatedMediaType:
                   type: string
-                  description: "The CSS media type the page sees: `screen` or `print`."
+                  description: "The CSS media type the page sees: `screen` or `print`. Without it, a PDF uses `print` and a screenshot uses `screen`."
                 emulatedMediaFeatures:
                   type: string
                   contentMediaType: application/json
                   description: 'CSS media features the page sees: `{"prefers-color-scheme": "dark"}`. 64 at most.'
                 timezone:
                   type: string
-                  description: "The time zone the scripts of the page see, as an IANA name: `Europe/Paris`. Without it, the server's own, UTC in the image. Another value answers 400."
+                  description: "The time zone the page's scripts see, as an IANA name: `Europe/Paris`. Without it, the server's time zone applies, UTC in the image. An unknown name answers 400."
                 locale:
                   type: string
                   description: |-
-                    The language of the page's scripts, for dates and numbers, and of the `Accept-Language` header Chromium sends, as a BCP 47 tag: `fr-FR`. A tag holds a language, a script and a region at most; another value, such as `fr_FR`, answers 400.
+                    The language the page's scripts use for dates and numbers, and that Chromium sends in `Accept-Language`, as a BCP 47 tag: `fr-FR`. An invalid tag, such as `fr_FR`, answers 400, and so does one with more than a language, script and region.
 
                     Default: `en-US`.
                 omitBackground:
@@ -1726,7 +1726,7 @@ paths:
       summary: Convert documents to PDF, built in
       description: Converts Word, Excel, PowerPoint, OpenDocument, CSV, text and picture files to PDF, without LibreOffice.
       tags:
-        - Convert
+        - Built-in converter
       externalDocs:
         url: https://gotenberg.dev/docs/convert/documents
       parameters:
@@ -1750,7 +1750,7 @@ paths:
                   items:
                     type: string
                     contentMediaType: application/octet-stream
-                  description: The documents, in the formats listed below. Another format answers 400.
+                  description: The documents, in one of the [supported formats](https://gotenberg.dev/docs/convert/documents#formats). Another format answers 400.
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -1767,23 +1767,23 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 paperSize:
                   type: string
-                  description: "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. It wins over the document's own size. Each page keeps its orientation, unless `landscape` sets it. A slide or a picture shrinks to fit the paper, centered, and never grows. Without it, a document that names no size prints on the same paper as on the LibreOffice route: Letter for Word, else the one of `locale`."
+                  description: "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. It wins over the document's own size. Each page keeps its orientation, unless `landscape` sets it. A slide or a picture shrinks to fit the paper, centered, and never grows. Without it, a document keeps its own size; one that names none prints on Letter for Word, else on the paper of `locale`."
                 paperWidth:
                   type: string
                   description: "The exact width of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperHeight` too. A length is a number in inches, or a number with a unit: `210mm`, `21cm`, `595pt`, `794px`, `50pc`. From 0.05 to 200 inches."
                 paperHeight:
                   type: string
-                  description: The exact height of every page. It overrides the one `paperSize` sets, in the same way.
+                  description: The exact height of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperWidth` too. From 0.05 to 200 inches.
                 landscape:
                   type: boolean
-                  description: "`true` turns every page to landscape. `false` with `paperSize` turns every page to portrait, and alone changes nothing. Without it, each page keeps its orientation."
+                  description: "`true` turns every page to landscape. With `paperSize`, `false` turns every page to portrait; without it, `false` changes nothing. Leave the field out to keep each page's orientation."
                 pages:
                   type: string
                   description: "Pages to keep, once the document is laid out: `1-3,8`, `odd`, `last`, `!2`, or `all`, the default. They come out in the order you list them. A page past the end answers 400."
                 singlePage:
                   type: boolean
                   description: |-
-                    Prints each sheet of a spreadsheet, or the whole text document, on one page, as tall as its content; a `.txt` file and a presentation don't take it. A sheet also sets the width of its page, and has no margins but those you send, which make the page larger: it combines with neither the paper size nor `landscape`. A text document keeps its width and its margins, and doesn't combine with `pages`.
+                    Prints a text document, or each sheet of a spreadsheet, on one page as tall as its content. A text document keeps its width and margins, and can't take `pages`. A sheet also sets the page's width, so it can't take a paper size or `landscape`. It has only the margins you send, which make the page larger. A `.txt` file and a presentation don't take this field.
 
                     Default: `false`.
                   default: false
@@ -1807,7 +1807,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 422 rather than draw a picture past a limit at a lower resolution, leave it out, or drop the accessibility tags of a huge document. A `render` or `flatten-transparency` stage answers 400 instead. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`.
+                    Answers 422 when a limit would reduce or drop something: a picture's resolution, a picture, or the accessibility tags of a huge document. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`. A `render` or `flatten-transparency` stage answers 400 instead of 422.
 
                     Default: `false`.
                   default: false
@@ -1816,11 +1816,11 @@ paths:
                   description: The password that opens an Office or OpenDocument file.
                 locale:
                   type: string
-                  description: "The language and region whose number and date formats an Office, OpenDocument, CSV or TSV file follows where it states none, such as `de-DE`. It also picks the paper of a document that names no size, text files included: Letter for `en-US`, A4 for most others and without it. `paperSize` overrides that paper. For a `.csv`, `.tsv` or `.txt` file that is not UTF-8, its language also picks the encoding."
+                  description: "A language and region, such as `de-DE`, for the number and date formats of an Office, OpenDocument, CSV or TSV file that states none. It also picks the paper of a document that names no size, text files included: Letter for `en-US`, A4 for most others and without it. `paperSize` overrides that paper. For a `.csv`, `.tsv` or `.txt` file that is not UTF-8, its language also picks the encoding."
                 exportFormFields:
                   type: boolean
                   description: |-
-                    Turns the form controls of an Office or OpenDocument file into PDF form fields. `false` prints them.
+                    Turns the form controls of an Office or OpenDocument file into PDF form fields. `false` prints their values only.
 
                     Default: `true`.
                   default: true
@@ -1885,7 +1885,7 @@ paths:
                   description: "Presentations: prints handouts, with `1`, `2`, `3`, `4`, `6` or `9` slides per page. With `3`, ruled lines beside each slide leave room for notes. It doesn't combine with the notes pages."
                 marginTop:
                   type: string
-                  description: "Text documents and spreadsheets: the top margin, from the edge of the page to the content. A side you leave out keeps the document's own margin; a `.txt` file has none, and takes `0.39in`. `0` is a margin. A header moves toward the edge when the margin gets too small for it, then pushes the content down. Margins that leave no room on a page answer 400."
+                  description: "Text documents and spreadsheets: the top margin, from the edge of the page to the content. Without it, the document keeps its own, and a `.txt` file takes `0.39in`; `0` removes it. Margins that leave no room on a page answer 400. See [Set the margins](https://gotenberg.dev/docs/convert/documents#set-the-margins)."
                 marginBottom:
                   type: string
                   description: "Text documents and spreadsheets: the bottom margin, from the edge of the page to the content."
@@ -1908,13 +1908,13 @@ paths:
                   default: false
                 fitToPagesWide:
                   type: integer
-                  description: "Spreadsheets: shrinks each sheet to print on at most this many pages across, from 1 to 32767. It replaces the scale and the fit the workbook sets: a sheet prints at 100% or less, and one that would need less than 10% takes more pages. Without `fitToPagesTall`, it takes as many pages down as it needs. With `singlePage`, it answers 400."
+                  description: "Spreadsheets: shrinks each sheet to at most this many pages across, from 1 to 32767, in place of the workbook's scale and fit. Without `fitToPagesTall`, the sheet takes as many pages down as it needs. With `singlePage`, it answers 400."
                 fitToPagesTall:
                   type: integer
-                  description: "Spreadsheets: shrinks each sheet to print on at most this many pages down, in the same way. With both fields, the smaller scale applies. Without `fitToPagesWide`, a sheet takes as many pages across as it needs."
+                  description: "Spreadsheets: shrinks each sheet to at most this many pages down, from 1 to 32767, in place of the workbook's scale and fit. Without `fitToPagesWide`, the sheet takes as many pages across as it needs. With both, the smaller scale applies. With `singlePage`, it answers 400."
                 repeatRows:
                   type: integer
-                  description: "Spreadsheets: repeats this many rows, from the first one, at the top of every page of each sheet, `1` or more. It replaces the rows the workbook repeats. Rows that leave no room for another one answer 400, and so does `singlePage`."
+                  description: "Spreadsheets: how many rows, from the first one, repeat at the top of every page of each sheet, `1` or more. It replaces the rows the workbook repeats. It answers 400 with `singlePage`, or when these rows fill the page."
                 printGridlines:
                   type: boolean
                   description: "Spreadsheets: `true` prints the lines between the cells, `false` leaves them out. Without it, each sheet follows the workbook."
@@ -1924,13 +1924,13 @@ paths:
                 recalculate:
                   type: boolean
                   description: |-
-                    Workbooks, not CSV files: computes the formulas again, instead of printing the results the file stores. A formula Gotenberg doesn't know keeps its result, and `Gotenberg-Warnings` lists `content-unsupported`. Without it, only a workbook that asks for it is computed, as those openpyxl and XlsxWriter write.
+                    Workbooks, not CSV files: computes the formulas again, instead of printing the stored results. A formula Gotenberg doesn't know keeps its result, and `Gotenberg-Warnings` lists `content-unsupported`. Without it, only workbooks that ask for it are computed, such as those from openpyxl or XlsxWriter.
 
                     Default: `false`.
                   default: false
                 csvSeparators:
                   type: string
-                  description: 'CSV and TSV files: the characters that separate the fields, all of them at once, `;` or `\t` for a tab, up to eight. A double quote or a line break answers 400. By default, Gotenberg takes the one a first line such as `sep=;` names, or else finds the one a `.csv` file uses among the comma, the semicolon, the tab and the bar, and splits a `.tsv` file at tabs.'
+                  description: 'CSV and TSV files: up to eight characters that each separate fields, such as `;`, or `\t` for a tab. A double quote or a line break answers 400. Without it, a first line such as `sep=;` names the separator. Otherwise, Gotenberg finds it in a `.csv` file, among the comma, semicolon, tab and bar, and splits a `.tsv` file at tabs.'
                 csvDetectTypes:
                   type: boolean
                   description: |-
@@ -1993,7 +1993,7 @@ paths:
       summary: Convert HTML to PDF, built in
       description: Prints an HTML file, with the assets beside it, to PDF, without Chromium.
       tags:
-        - Convert
+        - Built-in converter
       externalDocs:
         url: https://gotenberg.dev/docs/convert/html
       parameters:
@@ -2022,8 +2022,8 @@ paths:
 
                     Upload under `files` too:
 
-                    - `header.html`: Upload it under `files`: it prints at the top of each page. Elements with the class `date`, `title`, `pageNumber` or `totalPages` receive that value. With no room left for the page between the header and the footer, the answer is 400.
-                    - `footer.html`: The same, at the bottom of each page.
+                    - `header.html`: Upload it under `files`: it prints at the top of each page. Elements with the class `date`, `title`, `pageNumber` or `totalPages` receive that value. A header and footer that leave no room for the page answer 400.
+                    - `footer.html`: Upload it under `files`: it prints at the bottom of each page, with the same classes as `header.html`.
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -2046,10 +2046,10 @@ paths:
                   description: "The exact width of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperHeight` too. A length is a number in inches, or a number with a unit: `210mm`, `21cm`, `595pt`, `794px`, `50pc`. From 0.05 to 200 inches."
                 paperHeight:
                   type: string
-                  description: The exact height of every page. It overrides the one `paperSize` sets, in the same way.
+                  description: The exact height of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperWidth` too. From 0.05 to 200 inches.
                 landscape:
                   type: boolean
-                  description: "`true` turns every page to landscape. `false` with `paperSize` turns every page to portrait, and alone changes nothing. Without it, each page keeps its orientation."
+                  description: "`true` turns every page to landscape. With `paperSize`, `false` turns every page to portrait; without it, `false` changes nothing. Leave the field out to keep each page's orientation."
                 pages:
                   type: string
                   description: "Pages to keep, once the document is laid out: `1-3,8`, `odd`, `last`, `!2`, or `all`, the default. They come out in the order you list them. A page past the end answers 400."
@@ -2080,7 +2080,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 422 rather than draw a picture past a limit at a lower resolution, leave it out, or drop the accessibility tags of a huge document. A `render` or `flatten-transparency` stage answers 400 instead. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`.
+                    Answers 422 when a limit would reduce or drop something: a picture's resolution, a picture, or the accessibility tags of a huge document. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`. A `render` or `flatten-transparency` stage answers 400 instead of 422.
 
                     Default: `false`.
                   default: false
@@ -2093,7 +2093,7 @@ paths:
                 marginBottom:
                   type: string
                   description: |-
-                    The bottom margin. The footer prints in it, in the same way.
+                    The bottom margin, where the footer prints. A taller footer makes it larger on the pages that show the footer.
 
                     Default: `0.39in`.
                 marginLeft:
@@ -2148,7 +2148,7 @@ paths:
                 footerPages:
                   type: string
                   description: |-
-                    The pages the footer prints on, in the same way.
+                    The pages the footer prints on, such as `2-` or `odd`, in the syntax of `pages`. Without a `footer.html`, it answers 400.
 
                     Default: `All`.
                 firstPageNumber:
@@ -2231,7 +2231,7 @@ paths:
       summary: Convert Markdown to PDF, built in
       description: Prints Markdown files to PDF, without Chromium.
       tags:
-        - Convert
+        - Built-in converter
       externalDocs:
         url: https://gotenberg.dev/docs/convert/markdown
       parameters:
@@ -2260,8 +2260,8 @@ paths:
 
                     Upload under `files` too:
 
-                    - `header.html`: Upload it under `files`: it prints at the top of each page. Elements with the class `date`, `title`, `pageNumber` or `totalPages` receive that value. With no room left for the page between the header and the footer, the answer is 400.
-                    - `footer.html`: The same, at the bottom of each page.
+                    - `header.html`: Upload it under `files`: it prints at the top of each page. Elements with the class `date`, `title`, `pageNumber` or `totalPages` receive that value. A header and footer that leave no room for the page answer 400.
+                    - `footer.html`: Upload it under `files`: it prints at the bottom of each page, with the same classes as `header.html`.
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -2284,10 +2284,10 @@ paths:
                   description: "The exact width of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperHeight` too. A length is a number in inches, or a number with a unit: `210mm`, `21cm`, `595pt`, `794px`, `50pc`. From 0.05 to 200 inches."
                 paperHeight:
                   type: string
-                  description: The exact height of every page. It overrides the one `paperSize` sets, in the same way.
+                  description: The exact height of every page, whatever its orientation. It overrides the one `paperSize` sets. Without `paperSize`, send `paperWidth` too. From 0.05 to 200 inches.
                 landscape:
                   type: boolean
-                  description: "`true` turns every page to landscape. `false` with `paperSize` turns every page to portrait, and alone changes nothing. Without it, each page keeps its orientation."
+                  description: "`true` turns every page to landscape. With `paperSize`, `false` turns every page to portrait; without it, `false` changes nothing. Leave the field out to keep each page's orientation."
                 pages:
                   type: string
                   description: "Pages to keep, once the document is laid out: `1-3,8`, `odd`, `last`, `!2`, or `all`, the default. They come out in the order you list them. A page past the end answers 400."
@@ -2318,7 +2318,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 422 rather than draw a picture past a limit at a lower resolution, leave it out, or drop the accessibility tags of a huge document. A `render` or `flatten-transparency` stage answers 400 instead. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`.
+                    Answers 422 when a limit would reduce or drop something: a picture's resolution, a picture, or the accessibility tags of a huge document. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`. A `render` or `flatten-transparency` stage answers 400 instead of 422.
 
                     Default: `false`.
                   default: false
@@ -2331,7 +2331,7 @@ paths:
                 marginBottom:
                   type: string
                   description: |-
-                    The bottom margin. The footer prints in it, in the same way.
+                    The bottom margin, where the footer prints. A taller footer makes it larger on the pages that show the footer.
 
                     Default: `0.39in`.
                 marginLeft:
@@ -2386,7 +2386,7 @@ paths:
                 footerPages:
                   type: string
                   description: |-
-                    The pages the footer prints on, in the same way.
+                    The pages the footer prints on, such as `2-` or `odd`, in the syntax of `pages`. Without a `footer.html`, it answers 400.
 
                     Default: `All`.
                 firstPageNumber:
@@ -2493,7 +2493,7 @@ paths:
                   items:
                     type: string
                     contentMediaType: application/octet-stream
-                  description: The documents. LibreOffice converts the formats listed below, and skips the others.
+                  description: The documents to convert. Gotenberg skips a file whose extension isn't in the [list of formats](https://gotenberg.dev/docs/libreoffice/convert#formats).
                 stages:
                   type: string
                   contentMediaType: application/json
@@ -2513,7 +2513,7 @@ paths:
                   description: Opens a password-protected document.
                 locale:
                   type: string
-                  description: A BCP 47 language tag, such as `en-AU` or `de-DE`, for the dates, numbers and currencies that follow the reader's locale, such as Excel's short date, and for the page size of a document that sets none. Content with its own language keeps it. Without it, the image's locale applies. A tag with more than a language, script and region answers 400. For a `.csv`, `.tsv` or `.txt` file that is not UTF-8, its language also picks the encoding.
+                  description: A BCP 47 tag, such as `de-DE`, for the [dates, numbers and currencies](https://gotenberg.dev/docs/libreoffice/convert#format-for-a-locale) that follow the reader's locale. It also picks the page size of a document that sets none, and the [encoding](https://gotenberg.dev/docs/libreoffice/convert#text-encodings) of a text file that isn't UTF-8. Without it, the image's locale applies. A tag with more than a language, script and region answers 400.
                 paperSize:
                   type: string
                   description: "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. Each page keeps its orientation, unless `landscape` sets it. A slide, a drawing or a picture shrinks to fit the paper, centered, and never grows. Without it, each document keeps its own page size."
@@ -2525,10 +2525,10 @@ paths:
                   description: The exact height of every page. It overrides the one `paperSize` sets. Without `paperSize`, set `paperWidth` too.
                 landscape:
                   type: boolean
-                  description: "`true` turns every page to landscape. `false` with `paperSize` turns every page to portrait, and alone changes nothing. Without it, each page keeps its orientation."
+                  description: "`true` turns every page to landscape. With `paperSize`, `false` turns every page to portrait; without it, `false` changes nothing. Leave the field out to keep each page's orientation."
                 marginTop:
                   type: string
-                  description: "Text documents and spreadsheets: the top margin, from the edge of the page to the content. A side you leave out keeps the document's own margin, and `0` is a margin. Presentations, drawings and pictures ignore it. A header moves toward the edge when the margin gets too small for it, then pushes the content down. Margins that leave no room on a page answer 400."
+                  description: "Text documents and spreadsheets: the top margin, from the edge of the page to the content. Without it, the document keeps its own; `0` removes it. Margins that leave no room on a page answer 400. See [Set the margins](https://gotenberg.dev/docs/libreoffice/convert#set-the-margins)."
                 marginBottom:
                   type: string
                   description: "Text documents and spreadsheets: the bottom margin, from the edge of the page to the content."
@@ -2551,16 +2551,16 @@ paths:
                 singlePage:
                   type: boolean
                   description: |-
-                    Puts each sheet of a spreadsheet on one page, regardless of its paper size, margins and print ranges. The margins you send go around the sheet, and the page grows by as much. Hidden sheets print only when `sheets` names them or with `exportHiddenSheets`. `nativePages` then counts one page per sheet, and answers 400 when it lists one twice. Other documents ignore it.
+                    Spreadsheets: puts each sheet on one page, whatever its paper size, margins and print ranges. The margins you send make the page larger. `nativePages` then counts one page per sheet, and answers 400 when it lists one twice. Other documents ignore `singlePage`.
 
                     Default: `false`.
                   default: false
                 fitToPagesWide:
                   type: integer
-                  description: "Spreadsheets: shrinks each sheet to print on at most this many pages across, from 1 to 32767. It replaces the scale and the fit the workbook sets: a sheet prints at 100% or less, and one that would need less than 10% takes more pages. Without `fitToPagesTall`, it takes as many pages down as it needs. With `singlePage`, it answers 400."
+                  description: "Spreadsheets: shrinks each sheet to at most this many pages across, from 1 to 32767, in place of the workbook's scale and fit. Without `fitToPagesTall`, the sheet takes as many pages down as it needs. With `singlePage`, it answers 400."
                 fitToPagesTall:
                   type: integer
-                  description: "Spreadsheets: shrinks each sheet to print on at most this many pages down, in the same way. With both fields, the smaller scale applies. Without `fitToPagesWide`, a sheet takes as many pages across as it needs."
+                  description: "Spreadsheets: shrinks each sheet to at most this many pages down, from 1 to 32767, in place of the workbook's scale and fit. Without `fitToPagesWide`, the sheet takes as many pages across as it needs. With both, the smaller scale applies. With `singlePage`, it answers 400."
                 sheets:
                   type: string
                   contentMediaType: application/json
@@ -2574,7 +2574,7 @@ paths:
                   default: false
                 repeatRows:
                   type: integer
-                  description: "Spreadsheets: repeats this many rows, from the first one, at the top of every page of each sheet, from 1 to 1048576. It replaces the rows the workbook repeats. Rows that leave no room for another one answer 400, and so does `singlePage`."
+                  description: "Spreadsheets: how many rows, from the first one, repeat at the top of every page of each sheet, from 1 to 1048576. It replaces the rows the workbook repeats. It answers 400 with `singlePage`, or when these rows fill the page."
                 printGridlines:
                   type: boolean
                   description: "Spreadsheets: `true` prints the lines between the cells, `false` leaves them out. Without it, each sheet follows the workbook. `true` answers 400 with `singlePage`."
@@ -2584,13 +2584,13 @@ paths:
                 recalculate:
                   type: boolean
                   description: |-
-                    Spreadsheets: computes every formula again, instead of printing the results the file stores. Without it, only a workbook that asks for it is computed, as those openpyxl and XlsxWriter write.
+                    Spreadsheets: computes every formula again, instead of printing the stored results. Without it, only workbooks that ask for it are computed, such as those from openpyxl or XlsxWriter.
 
                     Default: `false`.
                   default: false
                 csvSeparators:
                   type: string
-                  description: 'CSV and TSV files: the characters that separate the fields, all of them at once, `;` or `\t` for a tab, up to eight. A double quote or a line break answers 400. By default, the one a first line such as `sep=;` names, or else a comma, a semicolon and a tab in a `.csv` file, and a tab in a `.tsv` file.'
+                  description: 'CSV and TSV files: up to eight characters that each separate fields, such as `;`, or `\t` for a tab. A double quote or a line break answers 400. Without it, a first line such as `sep=;` names the separator. Otherwise, a `.csv` file splits at commas, semicolons and tabs, and a `.tsv` file at tabs.'
                 csvDetectTypes:
                   type: boolean
                   description: |-
@@ -2636,14 +2636,14 @@ paths:
                 nativeBookmarks:
                   type: boolean
                   description: |-
-                    Exports the document's bookmarks, built from its headings.
+                    Builds bookmarks from the document's headings.
 
                     Default: `true`.
                   default: true
                 exportBookmarksToPdfDestination:
                   type: boolean
                   description: |-
-                    Also exports the document's own bookmarks, such as Writer bookmarks, as named destinations, which links can target. Headings that build the outline are not bookmarks.
+                    Exports the bookmarks you placed in the document, such as Writer bookmarks, as named destinations that links can target. It doesn't include headings.
 
                     Default: `false`.
                   default: false
@@ -2748,7 +2748,7 @@ paths:
                 downscaleImagesTo:
                   type: integer
                   description: |-
-                    Shrinks the JPEG and PNG pictures of a Word, Excel, PowerPoint or OpenDocument file to this many pixels on their longest side before LibreOffice reads them, such as `3072`. LibreOffice decodes every picture at its full size, so the memory a conversion needs follows their pixels, not the file size. The pictures keep their place, size and crop on the page. `0` keeps them as they are; [`--libreoffice-downscale-images-to`](https://gotenberg.dev/docs/configuration#libreoffice-downscale-images-to) sets the default. A picture stays as it is when it is neither JPEG nor PNG, in CMYK colors, over 100 million pixels, too large for half of the memory the container has left, or with over 16 MiB of metadata: `Gotenberg-Warnings` then lists `pictures-not-downscaled`.
+                    Shrinks the JPEG and PNG pictures of a Word, Excel, PowerPoint or OpenDocument file to this many pixels on their longest side, such as `3072`, to [save memory](https://gotenberg.dev/docs/libreoffice/convert#convert-a-document-with-many-pictures). `0` keeps them as they are; [`--libreoffice-downscale-images-to`](https://gotenberg.dev/docs/configuration#libreoffice-downscale-images-to) sets the default.
 
                     Default: `0`.
                   default: 0
@@ -2762,7 +2762,7 @@ paths:
                 pagesPerExport:
                   type: integer
                   description: |-
-                    Exports a document of more pages in parts of this many pages, such as `10`, each from a fresh load, and merges them into one PDF. LibreOffice keeps every picture it decodes until an export ends, so a part bounds the memory to the pictures of its pages. Each part lays out the whole document again, so a document whose pictures fit [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory), or else half the container's memory limit, converts in one export, as do a spreadsheet and a text document with `skipEmptyPages`. The parts follow `nativePages` and leave out hidden slides; a `nativePages` that selects over 100,000 pages, more than the document has, converts in one export. Bookmarks, tags and links carry over: for an OOXML or ODF document, an export of the whole document with placeholder pictures, which costs about one layout, counts the pages and gives back the links from one part to another. In any other format, such as `.doc` or `.ppt`, links to a page of another part are lost. `0` converts in one export; [`--libreoffice-pages-per-export`](https://gotenberg.dev/docs/configuration#libreoffice-pages-per-export) sets the default.
+                    Exports a long document in parts of this many pages, such as `10`, and merges them into one PDF, to [save memory](https://gotenberg.dev/docs/libreoffice/convert#convert-a-document-with-many-pictures). `0` converts in one export; [`--libreoffice-pages-per-export`](https://gotenberg.dev/docs/configuration#libreoffice-pages-per-export) sets the default.
 
                     Default: `0`.
                   default: 0
@@ -2789,13 +2789,13 @@ paths:
                     Default: `Helvetica`.
                 nativeTiledWatermarkText:
                   type: string
-                  description: "Repeats this text across every page, in a grid. Set it or `nativeWatermarkText`, not both: the size, color, font and rotation fields apply to `nativeWatermarkText` only."
+                  description: Repeats this text across every page, in a grid. Set it or `nativeWatermarkText`, not both. The size, color, font and rotation fields don't apply to it.
                 nativePdfa:
                   type: string
                   description: "Exports PDF/A: `PDF/A-1b`, `PDF/A-2b`, `PDF/A-3b` or `PDF/A-4`. The `remediate` stage reaches the other PDF/A levels."
                 nativePdfua:
                   type: string
-                  description: "Exports PDF/UA: `PDF/UA-1`. With `nativePdfa`, the document needs a title, and `PDF/A-4` answers 400: pair them in `remediate` instead."
+                  description: "Exports PDF/UA: `PDF/UA-1`. With `nativePdfa`, the document needs a title. With `nativePdfa` set to `PDF/A-4`, the request answers 400: use [`remediate`](https://gotenberg.dev/docs/pdf/remediate#make-it-pdfa-and-pdfua) for that pair."
                 nativeTaggedPdf:
                   type: boolean
                   description: |-
@@ -3067,7 +3067,7 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 archives:
                   type: array
                   items:
@@ -3112,9 +3112,9 @@ paths:
     post:
       operationId: pdfAutotag
       summary: Tag a PDF
-      description: "Infers a structure tree for an untagged PDF, so screen readers can follow it. PDF/UA requires one. A PDF it can't tag stays as it is, with a `not-tagged` [warning](https://gotenberg.dev/docs/reference/headers#warnings): put `autotag` before the stamps, which mark the content of the pages."
+      description: Adds a structure tree, or tags, to an untagged PDF, so screen readers can follow it. PDF/UA requires them. A PDF it can't tag stays as it is, with a `not-tagged` [warning](https://gotenberg.dev/docs/reference/headers#warnings). Stamps mark the page content, so put `autotag` before them.
       tags:
-        - "PDF: Conformance"
+        - "PDF: PDF/A & PDF/UA"
       externalDocs:
         url: https://gotenberg.dev/docs/pdf/autotag
       parameters:
@@ -3216,7 +3216,7 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 archives:
                   type: array
                   items:
@@ -3397,7 +3397,7 @@ paths:
                 placements:
                   type: string
                   contentMediaType: application/json
-                  description: Items with a `source`, the uploaded PDF to draw from, which may be left out with one PDF; a `sourcePage`, `1` by default; a `page`, the new page to draw on, `1` by default; `x` and `y`, in points from the bottom-left corner, `0` by default; a `scale`, `1` by default; and a `rotation`, in degrees counter-clockwise around `x` and `y`, `0` by default. Every uploaded PDF must be placed.
+                  description: Where to draw each page. An item takes `source` (the uploaded PDF, optional with one upload), `sourcePage` (default `1`), `page` (the new page, default `1`), `x` and `y` (points from the bottom-left corner, default `0`), `scale` (default `1`) and `rotation` (degrees counter-clockwise around `x` and `y`, default `0`). Every uploaded PDF must be placed.
                 dropSignatures:
                   type: boolean
                   description: |-
@@ -3488,7 +3488,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 target:
                   type: string
-                  description: "`cmyk`, `rgb`, `gray`, or `output-intent` for the document's own output intent."
+                  description: "`cmyk`, `rgb`, `gray`, or `output-intent` for the color space the PDF declares."
                 dropSignatures:
                   type: boolean
                   description: |-
@@ -3847,7 +3847,7 @@ paths:
                   description: The password to open the PDF. Set `userPassword`, `ownerPassword`, or both.
                 ownerPassword:
                   type: string
-                  description: The password to lift the permissions.
+                  description: The password that lifts the restrictions `permissions` sets.
                 algorithm:
                   type: string
                   description: |-
@@ -3908,7 +3908,7 @@ paths:
     post:
       operationId: pdfExtractAttachments
       summary: Extract the attachments
-      description: "Returns the embedded files, which come back in a ZIP next to the PDF: `invoice_factur-x.xml`. `/forms/pdf/extract-attachments` returns the files alone. Comes last."
+      description: Returns the files embedded in the PDFs. In a list of stages, it comes last, and the ZIP holds them next to the PDF, named like `invoice_factur-x.xml`. `/forms/pdf/extract-attachments` returns the files alone.
       tags:
         - "PDF: Attachments"
       externalDocs:
@@ -3994,7 +3994,7 @@ paths:
     post:
       operationId: pdfExtractText
       summary: Extract the text
-      description: "Returns the text the pages show as a `.txt` file, its pages separated by a form feed, or as a Markdown `.md` file, which comes back in a ZIP next to the PDF: `report.txt`. `/forms/pdf/extract-text` returns the text alone. Comes last."
+      description: Returns the text the pages show as a `.txt` file, with a form feed between pages, or as a Markdown file. In a list of stages, it comes last, and the ZIP holds the file next to the PDF, such as `report.txt`. `/forms/pdf/extract-text` returns the text alone.
       tags:
         - "PDF: Text"
       externalDocs:
@@ -4040,7 +4040,7 @@ paths:
                 format:
                   type: string
                   description: |-
-                    `text`, or `markdown` for a `.md` file with the headings, lists, tables and links the PDF's structure gives. The Chromium and LibreOffice routes print a tagged PDF for Markdown.
+                    `text`, or `markdown` for a `.md` file with the headings, lists, tables and links the PDF's structure gives. With `markdown`, the Chromium and LibreOffice routes print a tagged PDF, which holds that structure.
 
                     Default: `text`.
                 invisible:
@@ -4109,7 +4109,7 @@ paths:
     post:
       operationId: pdfFlattenForm
       summary: Flatten a form
-      description: Burns the form fields into the pages, which can then no longer be edited. A value without a stored appearance is drawn, with an installed font for text outside Western European.
+      description: Makes the form fields part of the pages, so nobody can edit their values.
       tags:
         - "PDF: Forms"
       externalDocs:
@@ -4226,7 +4226,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`.
+                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
 
                     Default: `false`.
                   default: false
@@ -4314,7 +4314,7 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 pages:
                   type: string
                   description: Lists the fields on these pages only.
@@ -4386,7 +4386,7 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 archives:
                   type: array
                   items:
@@ -4575,7 +4575,7 @@ paths:
                 fileBookmarks:
                   type: string
                   contentMediaType: application/json
-                  description: 'Adds one bookmark per PDF, at its first page, with the PDF''s own bookmarks nested under it. `{}` labels each by its title, or by its filename without the extension when it has none. `label` lists the sources to try, in order, among `title` and `filename`, which always comes last. `labels` gives the label of the PDFs it names by filename, such as `{"annex.pdf": "Annex"}`.'
+                  description: 'Adds one bookmark per PDF, at its first page, with the PDF''s own bookmarks under it. `{}` labels each by its title, or else by its file name without the extension. `label` sets which of `title` and `filename` to try, in order; `filename` comes last when you leave it out. `labels` sets the label of files by name: `{"annex.pdf": "Annex"}`.'
                 dropSignatures:
                   type: boolean
                   description: |-
@@ -4650,7 +4650,7 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 archives:
                   type: array
                   items:
@@ -4695,7 +4695,7 @@ paths:
     post:
       operationId: pdfOptimize
       summary: Optimize a PDF
-      description: Rewrites the PDF to shrink it. The passes that lose nothing are on unless you turn them off. `imageQuality` and `maxImageDpi` trade image quality for size, and are off unless you set them. A signed PDF answers 400 unless `dropSignatures` is on, and an encrypted one unless the stages decrypt or encrypt it.
+      description: Rewrites the PDF to shrink it, without quality loss unless you set `imageQuality` or `maxImageDpi`. A signed PDF answers 400 without `dropSignatures`. An encrypted one answers 400 unless the stages decrypt or encrypt it.
       tags:
         - "PDF: Print & size"
       externalDocs:
@@ -4758,7 +4758,7 @@ paths:
                   description: Encodes the images again as JPEG, at this quality, from 1 to 100, when that makes them clearly smaller. `75` suits photos on screen and on paper. Images of a few colors, such as logos and scans in black and white, stay lossless, and a JPEG at this quality or below stays as it is.
                 maxImageDpi:
                   type: integer
-                  description: "Shrinks the images drawn at more than one and a half times this resolution down to it, in dots per inch, 1 or more: `150` for a screen, `300` for print."
+                  description: "The resolution to shrink images to, in dots per inch, 1 or more: `150` for a screen, `300` for print. Only images drawn at more than 1.5 times this resolution shrink."
                 compressStreams:
                   type: boolean
                   description: |-
@@ -4857,7 +4857,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) at a lower resolution, or leave it out. `false` does, and says so in `Gotenberg-Warnings`.
+                    Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) at a lower resolution, or leave it out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
 
                     Default: `false`.
                   default: false
@@ -5028,10 +5028,10 @@ paths:
   /forms/pdf/remediate:
     post:
       operationId: pdfRemediate
-      summary: Make a PDF conform
+      summary: Make a PDF/A, PDF/UA or Factur-X
       description: "Repairs the PDF until it conforms to a profile, or to a PDF/A profile and a PDF/UA one together. `Gotenberg-Remediation-Residual` counts the violations left: `0` means it conforms."
       tags:
-        - "PDF: Conformance"
+        - "PDF: PDF/A & PDF/UA"
       externalDocs:
         url: https://gotenberg.dev/docs/pdf/remediate
       parameters:
@@ -5068,7 +5068,7 @@ paths:
                   description: URLs Gotenberg downloads first, as if you had uploaded the files. Each entry takes a `url`, and optionally `extraHttpHeaders` and `filename`.
                 profile:
                   type: string
-                  description: "`PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. A list pairs a PDF/A profile, or `Factur-X`, with the PDF/UA profile of its PDF version: PDF/A-1 to PDF/A-3 with `PDF/UA-1`, PDF/A-4 with `PDF/UA-2`."
+                  description: "`PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. To meet a PDF/A and a PDF/UA profile at once, send both in an array: PDF/A-1 to PDF/A-3, or `Factur-X`, with `PDF/UA-1`; PDF/A-4 with `PDF/UA-2`."
                 title:
                   type: string
                   description: The title of a PDF that has none. A PDF that states one keeps it. PDF/UA requires one.
@@ -5087,14 +5087,14 @@ paths:
                   description: The alternate text for figures that lack one.
                 xml:
                   type: string
-                  description: "Factur-X only: the uploaded invoice XML to embed. Without it, Factur-X repairs the invoice the PDF already carries."
+                  description: "Factur-X only: the uploaded invoice XML to embed. Without it, Gotenberg repairs the invoice the PDF already carries."
                 level:
                   type: string
                   description: "Factur-X with `xml`, required: `MINIMUM`, `BASIC WL`, `BASIC`, `EN 16931`, `EXTENDED` or `XRECHNUNG`."
                 documentType:
                   type: string
                   description: |-
-                    Factur-X with `xml`: the document type written in the metadata.
+                    Factur-X with `xml`: the document type written in the metadata, `INVOICE` by default.
 
                     Default: `INVOICE`.
                 dropSignatures:
@@ -5182,7 +5182,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`.
+                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
 
                     Default: `false`.
                   default: false
@@ -5205,7 +5205,7 @@ paths:
                 dpi:
                   type: integer
                   description: |-
-                    The resolution, at least 1.
+                    The resolution, in dots per inch, at least 1.
 
                     Default: `150`.
                   default: 150
@@ -5218,7 +5218,7 @@ paths:
                 quality:
                   type: integer
                   description: |-
-                    `jpeg` only, from 1 to 100. With `png`, it answers 400.
+                    The JPEG quality, from 1 to 100. With `png`, it answers 400.
 
                     Default: `100`.
                   default: 100
@@ -5677,10 +5677,10 @@ paths:
                   description: The application that made the PDF.
                 creationDate:
                   type: string
-                  description: A PDF date, such as `D:20260101120000Z`.
+                  description: When the document was created, as a PDF date, such as `D:20260101120000Z`.
                 modDate:
                   type: string
-                  description: A PDF date.
+                  description: When the PDF was last changed, as a PDF date.
               required:
                 - files
       responses:
@@ -5979,14 +5979,14 @@ paths:
                 x:
                   type: number
                   description: |-
-                    The left edge of the image, in points from the left of the page. With `position`, moves the image right from it.
+                    The left edge of the image, in points from the left of the page. With `position`, moves the image right from that place.
 
                     Default: `0`.
                   default: 0
                 "y":
                   type: number
                   description: |-
-                    The bottom edge of the image, in points from the bottom of the page. With `position`, moves the image up from it.
+                    The bottom edge of the image, in points from the bottom of the page. With `position`, moves the image up from that place.
 
                     Default: `0`.
                   default: 0
@@ -5995,17 +5995,17 @@ paths:
                   description: "Places the image against the page as a viewer shows it: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Unset, `x` and `y` place it."
                 width:
                   type: number
-                  description: In points. Set `width` or `height` to keep the proportions; set neither to draw each pixel as a point.
+                  description: The width, in points. Set `width` or `height` alone to keep the proportions. With neither, each pixel of the image is one point.
                 height:
                   type: number
-                  description: In points.
+                  description: The height, in points.
                 opacity:
                   type: number
                   description: From 0 to 1. Unset, or `0`, draws the image opaque.
                 rotation:
                   type: number
                   description: |-
-                    Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned image stays against it.
+                    Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the image once turned, so it stays on the page.
 
                     Default: `0`.
                   default: 0
@@ -6109,24 +6109,24 @@ paths:
                 x:
                   type: number
                   description: |-
-                    The left edge, in points from the left of the page. With `position`, moves the page right from it.
+                    The left edge of the drawn page, in points from the left of the page. With `position`, moves it right from that place.
 
                     Default: `0`.
                   default: 0
                 "y":
                   type: number
                   description: |-
-                    The bottom edge, in points from the bottom of the page. With `position`, moves the page up from it.
+                    The bottom edge of the drawn page, in points from the bottom of the page. With `position`, moves it up from that place.
 
                     Default: `0`.
                   default: 0
                 position:
                   type: string
-                  description: "Places the page against the page as a viewer shows it: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Unset, `x` and `y` place it."
+                  description: "Places the `source` page on the page as a viewer shows it: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Unset, `x` and `y` place it."
                 scale:
                   type: number
                   description: |-
-                    The scale factor. Greater than 0.
+                    The size of the drawn page, as a factor greater than 0: `0.5` halves it.
 
                     Default: `1`.
                   default: 1
@@ -6136,7 +6136,7 @@ paths:
                 rotation:
                   type: number
                   description: |-
-                    Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned page stays against it.
+                    Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the page once turned, so it stays on the page.
 
                     Default: `0`.
                   default: 0
@@ -6233,14 +6233,14 @@ paths:
                 x:
                   type: number
                   description: |-
-                    The position, in points from the left edge. With `position`, moves the text right from it.
+                    The text's position, in points from the left edge. With `position`, moves the text right from that place.
 
                     Default: `0`.
                   default: 0
                 "y":
                   type: number
                   description: |-
-                    The position, in points from the bottom edge. With `position`, moves the text up from it.
+                    The text's position, in points from the bottom edge. With `position`, moves the text up from that place.
 
                     Default: `0`.
                   default: 0
@@ -6257,7 +6257,7 @@ paths:
                 font:
                   type: string
                   description: |-
-                    One of the 14 standard PDF fonts: `Helvetica`, `Times-Roman`, `Courier`, their `-Bold`, `-Oblique` or `-Italic` variants, or `Symbol` and `ZapfDingbats`, which draw Western European text as symbols. Text outside Western European takes an installed font, of the same family when one has its characters.
+                    One of the 14 standard PDF fonts: `Helvetica` or `Courier`, alone or with `-Bold`, `-Oblique` or `-BoldOblique`; `Times-Roman`, `Times-Bold`, `Times-Italic` or `Times-BoldItalic`; `Symbol` or `ZapfDingbats`, which draw letters as symbols. Text outside Western European takes an installed font, of the same family when one has its characters.
 
                     Default: `Helvetica`.
                 color:
@@ -6272,7 +6272,7 @@ paths:
                 rotation:
                   type: number
                   description: |-
-                    Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned text stays against it.
+                    Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the text once turned, so it stays on the page.
 
                     Default: `0`.
                   default: 0
@@ -6406,7 +6406,7 @@ paths:
       summary: Validate a PDF
       description: Checks PDFs against PDF/A, PDF/UA or Factur-X, and lists the violations.
       tags:
-        - "PDF: Conformance"
+        - "PDF: PDF/A & PDF/UA"
       externalDocs:
         url: https://gotenberg.dev/docs/pdf/validate
       parameters:
@@ -6428,10 +6428,10 @@ paths:
                   description: The PDFs.
                 password:
                   type: string
-                  description: Opens encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password.
+                  description: The password that opens encrypted PDFs. A wrong password answers 400, and so does a missing one when the PDF has a user password.
                 profile:
                   type: string
-                  description: "The standard to check against: `PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. A JSON array, or the field repeated, checks a PDF/A profile and a PDF/UA one together, as `remediate` pairs them."
+                  description: "The standard to check against: `PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. To check a PDF/A and a PDF/UA profile together, send a JSON array or repeat the field, with a pair [`remediate`](https://gotenberg.dev/docs/pdf/remediate) accepts."
                 archives:
                   type: array
                   items:
@@ -6488,7 +6488,7 @@ paths:
         - $ref: "#/components/parameters/baggage"
       responses:
         "200":
-          description: JSON, whose `status` is `up`, or `down` with a 503 when an engine is down. `HEAD` answers the status alone.
+          description: JSON, whose `status` is `up`, or `down` with a 503 when an engine is down. `HEAD` answers the status code, without a body.
           headers:
             Gotenberg-Trace:
               $ref: "#/components/headers/Gotenberg-Trace"
@@ -6514,7 +6514,7 @@ paths:
         - $ref: "#/components/parameters/baggage"
       responses:
         "200":
-          description: JSON, whose `status` is `up`, or `down` with a 503 when an engine is down. `HEAD` answers the status alone.
+          description: JSON, whose `status` is `up`, or `down` with a 503 when an engine is down. `HEAD` answers the status code, without a body.
           headers:
             Gotenberg-Trace:
               $ref: "#/components/headers/Gotenberg-Trace"
@@ -6591,7 +6591,7 @@ components:
       required: false
       schema:
         type: string
-      description: "An absolute `http` or `https` URL. Required with `Gotenberg-Webhook-Url`, and the other way round: one without the other answers 400. Receives a `webhook.success` or `webhook.error` event once the work is done."
+      description: "Receives a `webhook.success` or `webhook.error` event once the work is done. Takes an absolute `http` or `https` URL. Send it with `Gotenberg-Webhook-Url`: one without the other answers 400."
     Gotenberg-Webhook-Extra-Http-Headers:
       name: Gotenberg-Webhook-Extra-Http-Headers
       in: header
@@ -6627,7 +6627,7 @@ components:
       schema:
         type: string
     Gotenberg-Warnings:
-      description: "What the output lacks, or draws otherwise than the input: up to ten [entries](https://gotenberg.dev/docs/reference/headers#warnings), each a code, such as `missing-fonts`, then what to do about it. Gotenberg's logs give the details. Absent when there is nothing to say."
+      description: "What the output lacks, or shows differently from the input: up to ten [entries](https://gotenberg.dev/docs/reference/headers#warnings), each a code, such as `missing-fonts`, then what to do about it. Gotenberg's logs give the details. Absent when there is nothing to say."
       schema:
         type: string
     Gotenberg-Remediation-Residual:
@@ -6642,7 +6642,7 @@ components:
     Webhook:
       description: Uploads the result to this URL, an absolute `http` or `https` one, instead of answering with it. Gotenberg answers `204 No Content` right away.
     Status400:
-      description: A form field, a stage or a header is missing or invalid, a file is damaged, or a stage failed on a file, at a limit included. The message names it.
+      description: A form field, a stage or a header is missing or invalid, a file is damaged, or a stage failed on a file, for instance at a limit. The message names it.
       content:
         text/plain:
           schema:
@@ -6654,13 +6654,13 @@ components:
           schema:
             type: string
     Status403:
-      description: "The outbound URL filtering blocks a URL: the page Chromium loads, or the address it redirects to, in some cases [a WebSocket it opens](https://gotenberg.dev/docs/operate/outbound#what-happens-to-a-refused-url), a `downloadFrom` file, a webhook or a timestamp authority. The message stays generic; Gotenberg's logs say why. A host that doesn't resolve answers 400 instead, naming it, except a timestamp authority's."
+      description: "The [outbound rules](https://gotenberg.dev/docs/operate/outbound) refuse a URL: the page Chromium loads or is redirected to, a `downloadFrom` file, a webhook, a timestamp authority, or in some cases [a WebSocket the page opens](https://gotenberg.dev/docs/operate/outbound#what-happens-to-a-refused-url). The message stays generic; Gotenberg's logs say why. A host that doesn't resolve answers 400 instead, naming it, except a timestamp authority's."
       content:
         text/plain:
           schema:
             type: string
     Status409:
-      description: The page Chromium loaded answered an error status, 4xx or 5xx by default, or failed another [`failOn` check](https://gotenberg.dev/docs/chromium/convert-url#fail-on-errors), or a document or a page uses missing fonts with `failOnMissingFonts`. On `/forms/convert/html` and `/forms/convert/markdown`, a resource of the page doesn't load, with `failOnResourceLoadingFailed`.
+      description: A check failed. The page Chromium loaded answered an error status, 4xx or 5xx by default, or failed another [`failOn` check](https://gotenberg.dev/docs/chromium/convert-url#fail-on-errors). With `failOnMissingFonts`, a document or a page uses a missing font. With `failOnResourceLoadingFailed` on `/forms/convert/html` and `/forms/convert/markdown`, a resource of the page didn't load.
       content:
         text/plain:
           schema:
@@ -6678,19 +6678,19 @@ components:
           schema:
             type: string
     Status422:
-      description: "The document is valid, and past a limit: the same request fails again. For LibreOffice, it went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) or, without it, brought the container close to its memory limit: convert it in parts with `pagesPerExport`, or shrink its pictures with `downscaleImagesTo`. For the convert routes, it takes more memory than [`--convert-max-memory`](https://gotenberg.dev/docs/configuration#convert-max-memory), is too large to read, makes too large a PDF or, with `failOnLimitReached`, passes a limit Gotenberg would convert it under. The message says which limit."
+      description: "The document is valid but past a limit, so the same request fails again. The message says which limit. With LibreOffice, it went past [`--libreoffice-max-memory`](https://gotenberg.dev/docs/configuration#libreoffice-max-memory) or, without that flag, brought the container close to its memory limit: convert it in parts with `pagesPerExport`, or shrink its pictures with `downscaleImagesTo`. On the `/forms/convert` routes, it needs more than [`--convert-max-memory`](https://gotenberg.dev/docs/configuration#convert-max-memory), is too large to read, makes too large a PDF, or, with `failOnLimitReached`, would come out reduced."
       content:
         text/plain:
           schema:
             type: string
     Status429:
-      description: "The queue of Chromium, LibreOffice or the convert routes is full: see [`--chromium-max-queue-size`](https://gotenberg.dev/docs/configuration#chromium-max-queue-size). Retry shortly."
+      description: "The queue of Chromium, LibreOffice or the `/forms/convert` routes is full: see [`--chromium-max-queue-size`](https://gotenberg.dev/docs/configuration#chromium-max-queue-size). Retry shortly."
       content:
         text/plain:
           schema:
             type: string
     Status503:
-      description: The request took longer than [`--api-timeout`](https://gotenberg.dev/docs/configuration#api-timeout), 30 seconds by default, a Chromium wait included, an engine did not start in time, or Chromium crashed, went past [`--chromium-max-memory`](https://gotenberg.dev/docs/configuration#chromium-max-memory) or ran the container out of memory. Retry.
+      description: Retry the request. It took longer than [`--api-timeout`](https://gotenberg.dev/docs/configuration#api-timeout), 30 seconds by default, Chromium waits included; or an engine did not start in time; or Chromium crashed, went past [`--chromium-max-memory`](https://gotenberg.dev/docs/configuration#chromium-max-memory) or ran the container out of memory.
       content:
         text/plain:
           schema:
