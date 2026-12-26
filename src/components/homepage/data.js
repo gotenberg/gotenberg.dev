@@ -68,18 +68,18 @@ export const PARTS = [
   {
     figure: "Convert",
     title: "Convert to PDF.",
-    text: "Gotenberg converts Word, Excel, PowerPoint, HTML and Markdown itself. Chromium adds any web page, LibreOffice over a hundred other formats.",
+    text: "For Word, Excel, PowerPoint, HTML and Markdown, start with the built-in converter, the fastest on most documents. Chromium prints URLs and JavaScript pages, LibreOffice reads formats such as .doc.",
     links: [
-      ["Documents", "/docs/convert/documents"],
-      ["HTML", "/docs/convert/html"],
+      ["Choose a converter", "/docs/convert/choose"],
+      ["Built-in converter", "/docs/convert/documents"],
       ["Chromium", "/docs/chromium/convert-url"],
       ["LibreOffice", "/docs/libreoffice/convert"],
     ],
-    bar: "Chromium · /forms/chromium/convert/url",
+    bar: "Gotenberg · /forms/convert",
     request: curl(
-      "/forms/chromium/convert/url",
-      [["form", "url", "https://example.com", "url"]],
-      "example.pdf",
+      "/forms/convert",
+      [["form", "files", "report.docx", "file"]],
+      "report.pdf",
     ),
   },
   {
