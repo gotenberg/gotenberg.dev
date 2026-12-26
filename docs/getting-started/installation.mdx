@@ -36,19 +36,18 @@ The `9` tag follows the latest 9.x release. Pin an exact release in production, 
 
 ## Image variants
 
-Every variant processes PDFs with litho, Gotenberg's PDF engine: merge, split, stamp, sign, encrypt, make PDF/A or PDF/UA, validate. They differ in the conversion engines they carry and in the platform they target.
+Every variant processes PDFs, and converts documents, HTML and Markdown on its own through [`/forms/convert`](/docs/convert/documents). They differ in the engines they add and in the platform they target.
 
-| Image                               | Converts                       | Architectures                      |
-| :---------------------------------- | :----------------------------- | :--------------------------------- |
-| `gotenberg/gotenberg:9`             | Web pages and office documents | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-chromium`    | Web pages, screenshots         | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-libreoffice` | Office documents               | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-aws-lambda`  | Web pages and office documents | amd64, arm64                       |
-| `…:9-chromium-aws-lambda`           | Web pages, screenshots         | amd64, arm64                       |
-| `…:9-libreoffice-aws-lambda`        | Office documents               | amd64, arm64                       |
-| `gotenberg/gotenberg:9-cloudrun`    | Web pages and office documents | amd64                              |
-| `…:9-chromium-cloudrun`             | Web pages, screenshots         | amd64                              |
-| `…:9-libreoffice-cloudrun`          | Office documents               | amd64                              |
+| Image                               | Adds                                | Architectures                      |
+| :---------------------------------- | :---------------------------------- | :--------------------------------- |
+| `gotenberg/gotenberg:9`             | Chromium and LibreOffice            | amd64, arm64, arm/v7, 386, ppc64le |
+| `gotenberg/gotenberg:9-chromium`    | Chromium: any web page, screenshots | amd64, arm64, arm/v7, 386, ppc64le |
+| `gotenberg/gotenberg:9-libreoffice` | LibreOffice: over a hundred formats | amd64, arm64, arm/v7, 386, ppc64le |
+| `gotenberg/gotenberg:9-slim`        | Nothing                             | amd64, arm64, arm/v7, 386, ppc64le |
+
+Each has an AWS Lambda variant, for amd64 and arm64, such as `gotenberg/gotenberg:9-aws-lambda` and `gotenberg/gotenberg:9-slim-aws-lambda`, and a Cloud Run one, for amd64, such as `gotenberg/gotenberg:9-cloudrun` and `gotenberg/gotenberg:9-slim-cloudrun`.
+
+The slim image weighs a quarter of the full one, nearly half of it fonts, and starts in under a second: it suits functions, and containers that stop when idle. It runs in 512 MB of memory.
 
 A route whose engine an image lacks answers 404.
 
@@ -76,7 +75,7 @@ services:
 
 ## Kubernetes
 
-The image runs as the non-root user `gotenberg`, UID and GID 1001. Give the container at least 512Mi of memory and 0.2 CPU, and probe `/health`:
+The image runs as the non-root user `gotenberg`, UID and GID 1001. Give the container at least 512Mi of memory and 0.2 CPU, more [when several requests run at once](/docs/operate/limits#memory), and probe `/health`:
 
 ```yaml title="deployment.yaml"
 containers:
@@ -109,7 +108,7 @@ A community-maintained Helm chart lives at [MaikuMori/helm-charts](https://githu
 The `-cloudrun` images come configured for Cloud Run:
 
 - They listen on the port Cloud Run sets in `PORT`.
-- They start Chromium and LibreOffice with the container, so the first request doesn't wait.
+- They start the engines they carry with the container, so the first request doesn't wait.
 - They log with the fields Cloud Logging expects.
 - They send webhooks before answering, since Cloud Run may pause a container that has no request in flight.
 
@@ -129,7 +128,7 @@ For results over 6MB, have Gotenberg upload them with a webhook, to S3 for examp
 
 The `-aws-lambda` images support [Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html), which cuts cold starts and costs less than Provisioned Concurrency:
 
-- Start Chromium and LibreOffice during init, so the snapshot holds them running: set `CHROMIUM_AUTO_START=true` and `LIBREOFFICE_AUTO_START=true`.
+- Start Chromium and LibreOffice, when the image has them, during init, so the snapshot holds them running: set `CHROMIUM_AUTO_START=true` and `LIBREOFFICE_AUTO_START=true`.
 - Enable SnapStart with `ApplyOn: PublishedVersions`, and invoke a published version or an alias. SnapStart doesn't apply to `$LATEST`.
 - Init runs when you publish a version, within 130 seconds. Under SnapStart, the adapter ignores `AWS_LWA_ASYNC_INIT`: bound the wait with `AWS_LWA_READINESS_CHECK_TIMEOUT_SECONDS`.
 

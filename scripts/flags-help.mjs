@@ -36,6 +36,7 @@ export function flagsFromHelp(image) {
       type,
       default: defaultValue,
       description: (d ? d[1] : text).trim(),
+      ...(text.startsWith("Deprecated") && { deprecated: true }),
     });
   }
   if (flags.length === 0) throw new Error(`no flag in the help of ${image}`);

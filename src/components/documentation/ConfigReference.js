@@ -16,13 +16,16 @@ const TYPES = {
   int: "integer",
   string: "string",
   duration: "duration",
+  count: "number",
+  size: "size",
+  pixels: "pixels",
 };
 
 // The literal values a --help description holds, which its plain text can't
 // mark: a flag, a regex, a URL, an environment variable, a size, a quoted
 // claim name, a bare number.
 const VALUE =
-  /(--[a-z0-9-]+)|(\^\S+)|(https?:\/\/[^\s,]+)|\b([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b|\b(\d+(?:KB|MB|GB))\b|'([^'\s]+)'|(?<![\w.-])(\d+)(?![\w.])/g;
+  /(--[a-z0-9-]+)|(\^\S+)|(https?:\/\/[^\s,]+)|\b([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b|\b(\d+(?:[KMG]i?B|MP))\b|'([^'\s]+)'|(?<![\w.-])(\d+)(?![\w.])/g;
 
 // Links the flags a description names to their entries, and sets its other
 // values apart, so a regex or a variable name reads as one token.
@@ -54,12 +57,28 @@ function describe(text) {
 }
 
 // The flags of one module, as src/data/flags.json lists them: generated from
-// the image's --help by npm run sync:flags. Each flag is an anchor.
+// the image's --help by npm run sync:flags. Each flag is an anchor. The
+// deprecated ones fold under the others; a link to one unfolds them.
 export default function ConfigReference({ module }) {
   const flags = data.flags.filter((flag) => flag.module === module);
   // Tells the build these anchors exist, so links to a flag are checked.
   const brokenLinks = useBrokenLinks();
   flags.forEach((flag) => brokenLinks.collectAnchor(flag.name));
+  const deprecated = flags.filter((flag) => flag.deprecated);
+  return (
+    <>
+      <Flags flags={flags.filter((flag) => !flag.deprecated)} />
+      {deprecated.length > 0 && (
+        <details>
+          <summary>Deprecated flags ({deprecated.length})</summary>
+          <Flags flags={deprecated} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function Flags({ flags }) {
   return (
     <div className={styles.list}>
       {flags.map((flag) => (
@@ -101,6 +120,8 @@ export function FlagFilter() {
     const q = value.trim().toLowerCase();
     document.querySelectorAll("[data-flag]").forEach((row) => {
       row.hidden = q !== "" && !row.dataset.flag.includes(q);
+      const folded = row.closest("details");
+      if (folded && q !== "" && !row.hidden) folded.open = true;
     });
   };
   return (

@@ -33,6 +33,8 @@ Without `name`, Gotenberg returns them all, from every PDF you send:
 
 Send `invoice_1.pdf` and `invoice_2.pdf`, and the ZIP holds `invoice_1_factur-x.xml` and `invoice_2_factur-x.xml`: the PDF's name keeps them apart. A PDF without attachments answers 400.
 
+Together, the files of a request may take 256 MiB, or 100 times the size of its PDFs when that is more. A request that extracts more answers 400: set `name`, or see [Attachments](/docs/operate/limits#attachments).
+
 ## Extract after other stages
 
 `extract-attachments` comes last in a list of stages, and can't follow `render`. On its own, it answers the files only. After other stages, the ZIP holds the PDF too, next to its files.

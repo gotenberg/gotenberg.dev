@@ -30,7 +30,7 @@ For a PDF, render its first page:
 - A Word document: convert it and render in the same request. The answer is a ZIP with the PDF and `report.docx_1.png`:
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={["report.docx"]}
   stages={[{ op: "render", pages: "1", dpi: 48 }]}
   output="report.zip"

@@ -4,6 +4,7 @@ title: Convert Markdown to PDF
 sidebar_label: Convert Markdown
 ---
 
+import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
 import PageSize from "./_shared/_page-size.mdx";
 import HeadersFooters from "./_shared/_headers-footers.mdx";
@@ -11,7 +12,7 @@ import Print from "./_shared/_print.mdx";
 import Structure from "./_shared/_structure.mdx";
 import Stages from "./_shared/_stages.mdx";
 
-Prints Markdown files with the layout and styles of your own HTML page.
+Prints Markdown files with the layout and styles of your own HTML page, with Chromium. Does that page work without JavaScript? [`/forms/convert/markdown`](/docs/convert/markdown) prints it faster, without a browser: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/chromium/convert/markdown" />
 
@@ -84,6 +85,13 @@ Gotenberg sanitizes the HTML each file gives: a `<script>` in the Markdown doesn
 />
 
 <Print
+  route="/forms/chromium/convert/markdown"
+  dir="markdown"
+  files={["index.html", "notes.md", "style.css"]}
+  output="notes.pdf"
+/>
+
+<Emulate
   route="/forms/chromium/convert/markdown"
   dir="markdown"
   files={["index.html", "notes.md", "style.css"]}

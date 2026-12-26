@@ -39,6 +39,15 @@ module.exports = {
     },
     {
       type: "category",
+      label: "Convert",
+      collapsed: true,
+      items: [
+        "convert/choose",
+        ...["convert/documents", "convert/html", "convert/markdown"].map(post),
+      ],
+    },
+    {
+      type: "category",
       label: "Chromium",
       collapsed: true,
       items: [

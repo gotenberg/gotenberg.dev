@@ -6,7 +6,7 @@ sidebar_label: Optimize
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Rewrites a PDF to make it smaller, without losing quality.
+Rewrites a PDF to make it smaller. It loses no quality, unless you let it lower the one of the images.
 
 <Endpoint op="optimize" />
 
@@ -38,9 +38,29 @@ A conversion takes it too:
   output="report.pdf"
 />
 
+## Lower the image quality
+
+Photos make most of the size of a PDF. `imageQuality` encodes the images again as JPEG, and `maxImageDpi` shrinks the ones that hold more detail than the page shows:
+
+<Request
+  route="/forms/pdf/optimize"
+  files={["report.pdf"]}
+  fields={{ imageQuality: 75, maxImageDpi: 150 }}
+  output="report.pdf"
+/>
+
+A Word document with one photo makes a PDF of 4.1 MB. `optimize` alone brings it to 3.8 MB, and these two fields to 0.19 MB.
+
+- `imageQuality` goes from 1 to 100. At 75, a photo looks the same at a normal viewing distance. At 50, the loss shows.
+- `maxImageDpi` is in dots per inch: 150 suits a screen and an office printer, 300 a press. It shrinks the images drawn at more than one and a half times that resolution.
+- Both are off unless you set them, and work alone or together.
+- An image of a few colors, such as a logo or a scan in black and white, stays lossless. So does an image that JPEG would not make clearly smaller.
+
+LibreOffice can also lower the quality while it converts, with [`nativeQuality` and `nativeReduceImageResolution`](/docs/libreoffice/convert#nativeQuality).
+
 ## Turn a pass off
 
-Each pass runs unless you turn it off: `objectStreams`, `dedup`, `recompressImages`, `compressStreams` and `subsetFonts`. Recompressing large images takes time, for instance:
+Each of these passes runs unless you turn it off: `objectStreams`, `dedup`, `recompressImages`, `compressStreams` and `subsetFonts`. Recompressing large images takes time, for instance:
 
 <Request
   route="/forms/pdf/optimize"
@@ -61,9 +81,5 @@ A rewrite removes signatures, so a signed PDF answers 400: optimize first, then 
 />
 
 A PDF/A-1 stays conformant: Gotenberg leaves out the object streams PDF/A-1 forbids.
-
-## Lower the image quality
-
-`optimize` never lowers the quality of an image. To trade quality for size, set it where the PDF is made: LibreOffice's [`nativeQuality` and `nativeReduceImageResolution`](/docs/libreoffice/convert#nativeQuality), or smaller images in the HTML you send Chromium.
 
 <AsStage op="optimize" />

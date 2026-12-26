@@ -13,6 +13,8 @@ Gotenberg does what its callers ask: it loads the URLs they name, runs the scrip
 2. Other services share its network: [authenticate the requests](#authenticate-requests), and [serve HTTPS](#serve-https).
 3. Requests carry what your users wrote, such as a URL to print, an HTML template or a document: also [restrict outbound requests](/docs/operate/outbound) and [limit resources](/docs/operate/limits).
 
+One call comes from no request: Chromium [asks Google for updates](/docs/operate/outbound#what-chromium-asks-google) each time it starts.
+
 ## Authenticate requests
 
 Basic authentication takes a username and a password from the environment:
@@ -62,10 +64,13 @@ Gotenberg then serves HTTPS only, on the same port. Kubernetes probes need `sche
 
 ## Turn off what you don't use
 
-- `CHROMIUM_DISABLE_ROUTES`, `LIBREOFFICE_DISABLE_ROUTES` and `PDF_DISABLE_ROUTES` remove a module's routes.
-- [`PDF_DISABLE_STAGES`](/docs/configuration#pdf-disable-stages) refuses `stages` on the Chromium and LibreOffice routes, which then only convert. With `PDF_DISABLE_ROUTES`, no request runs PDF processing.
-- `API_DISABLE_DOWNLOAD_FROM` turns off `downloadFrom`, and `WEBHOOK_DISABLE` turns off webhooks. A webhook sends a request, with headers the caller picks, to any URL the caller names.
-- `CHROMIUM_DISABLE_JAVASCRIPT` stops the scripts of the pages Chromium prints.
+[`--api-disable`](/docs/configuration#api-disable) takes the features to turn off, such as `API_DISABLE=chromium,webhook`:
+
+- `chromium`, `libreoffice`, `convert` and `pdf` remove their routes, which then answer 404. A disabled engine never starts.
+- `stages` refuses `stages` on the conversion routes, which then only convert. With `pdf` too, no request runs PDF processing.
+- `download-from` turns off `downloadFrom`, and `webhook` turns off webhooks. A webhook sends a request, with headers the caller picks, to any URL the caller names.
+
+`CHROMIUM_DISABLE_JAVASCRIPT` stops the scripts of the pages Chromium prints, and of their iframes.
 
 ## Know the settings that weaken isolation
 

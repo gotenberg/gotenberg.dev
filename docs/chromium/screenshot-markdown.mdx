@@ -5,6 +5,7 @@ sidebar_label: Screenshot Markdown
 ---
 
 import Screenshot from "./_shared/_screenshot.mdx";
+import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
 
 Captures Markdown files, laid out by your own HTML page, as a PNG, JPEG or WebP image.
@@ -27,6 +28,13 @@ Upload an `index.html` that places each Markdown file with `{{ toHTML "<name>" }
   dir="markdown"
   files={["index.html", "notes.md", "style.css"]}
   name="notes"
+/>
+
+<Emulate
+  route="/forms/chromium/screenshot/markdown"
+  dir="markdown"
+  files={["index.html", "notes.md", "style.css"]}
+  output="notes.png"
 />
 
 <Wait kind="screenshot" />

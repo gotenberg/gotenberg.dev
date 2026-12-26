@@ -70,7 +70,7 @@ Without it, Chromium takes the size from the fields, but keeps the orientation o
 
 ### Fit the content on one page
 
-`singlePage` prints the whole page on one page, as tall as the content, such as a receipt:
+`singlePage` prints the whole page on one page, as tall as the content, such as a receipt. A page of a few lines leaves room at the bottom of the sheet: [`/forms/convert/html`](/docs/convert/html) cuts it to the content. Page breaks don't apply, and `nativePages` has no effect:
 
 <Request
   route={props.route}
@@ -80,4 +80,8 @@ Without it, Chromium takes the size from the fields, but keeps the orientation o
   output={props.output}
 />
 
-`scale` shrinks or enlarges the content instead, from `0.1` to `2`. A `scale` outside that range answers 400.
+The page takes its width from the fields. With `preferCssPageSize`, it takes the width of the `@page` rule, and is at least as tall as the rule says.
+
+Chromium prints a page of 65,535 points at most, about 23 meters. Longer content takes several pages, and the answer lists `single-page-split` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). Lower `scale` to make it fit.
+
+`scale` shrinks or enlarges the content, from `0.1` to `2`. A `scale` outside that range answers 400.

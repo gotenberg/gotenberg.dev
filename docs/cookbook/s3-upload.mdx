@@ -10,7 +10,7 @@ You have documents to convert, and an S3 bucket, or any store that speaks its AP
 Have your backend create a presigned `PUT` URL for the object, then hand it to Gotenberg:
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={["report.docx"]}
   headers={{
     "Gotenberg-Webhook-Url":
@@ -36,4 +36,4 @@ Gotenberg answers `204 No Content` at once. When the PDF is ready, it uploads it
 
 - A URL that signs a `Content-Type`: sign `application/pdf`, the type Gotenberg sends with one PDF, or `application/zip` for several files.
 - Your events endpoint checks a secret: send it with `Gotenberg-Webhook-Extra-Http-Headers`, which reaches the upload too.
-- A private bucket endpoint, or an internal store such as MinIO: allow its host with [`--webhook-allow-list`](/docs/operate/outbound#match-urls-with-lists) when the webhook filters are on.
+- A private bucket endpoint, or an internal store such as MinIO: let its host through with [`--outbound-deny-except`](/docs/configuration#outbound-deny-except) when [`--outbound-deny`](/docs/configuration#outbound-deny) refuses it.

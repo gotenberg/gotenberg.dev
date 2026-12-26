@@ -7,7 +7,7 @@
       "env": "API_ARCHIVE_MAX_ENTRIES",
       "type": "int",
       "default": "10000",
-      "description": "Set the maximum number of entries of a zip archive sent in the archives form field"
+      "description": "Set the maximum number of entries of a zip archive sent in the archives form field. Past it: 400"
     },
     {
       "name": "api-archive-max-ratio",
@@ -15,7 +15,7 @@
       "env": "API_ARCHIVE_MAX_RATIO",
       "type": "int",
       "default": "100",
-      "description": "Set how many times its own size a zip archive sent in the archives form field may unpack to - guards against zip bombs"
+      "description": "Set how many times its own size a zip archive sent in the archives form field may unpack to - guards against zip bombs. Past it: 400"
     },
     {
       "name": "api-bind-ip",
@@ -29,9 +29,9 @@
       "name": "api-body-limit",
       "module": "api",
       "env": "API_BODY_LIMIT",
-      "type": "string",
-      "default": null,
-      "description": "Set the body limit for multipart/form-data requests - it accepts values like 5MB, 1GB, etc"
+      "type": "size",
+      "default": "none",
+      "description": "Largest request: its files, what its archives unpack to and what downloadFrom fetches, together. Past it: 413. Give a size such as 50MB or 1GiB, or none"
     },
     {
       "name": "api-correlation-id-header",
@@ -42,12 +42,21 @@
       "description": "Set the header name to use for identifying requests"
     },
     {
+      "name": "api-disable",
+      "module": "api",
+      "env": "API_DISABLE",
+      "type": "strings",
+      "default": null,
+      "description": "Turn features off: chromium, libreoffice, convert (the /forms/convert routes), pdf (the /forms/pdf routes), stages (the stages field of the conversion routes), webhook, download-from - supports multiple values. An engine turned off never starts, and its routes answer 404"
+    },
+    {
       "name": "api-disable-debug-route-telemetry",
       "module": "api",
       "env": "API_DISABLE_DEBUG_ROUTE_TELEMETRY",
       "type": "bool",
       "default": "true",
-      "description": "Disable telemetry for the debug route"
+      "description": "Deprecated, use --api-enable-system-routes-telemetry (API_ENABLE_SYSTEM_ROUTES_TELEMETRY) instead. Disable telemetry for the debug route",
+      "deprecated": true
     },
     {
       "name": "api-disable-download-from",
@@ -55,7 +64,8 @@
       "env": "API_DISABLE_DOWNLOAD_FROM",
       "type": "bool",
       "default": null,
-      "description": "Disable the download from feature"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'download-from' instead. Disable the download from feature",
+      "deprecated": true
     },
     {
       "name": "api-disable-health-check-route-telemetry",
@@ -63,7 +73,8 @@
       "env": "API_DISABLE_HEALTH_CHECK_ROUTE_TELEMETRY",
       "type": "bool",
       "default": "true",
-      "description": "Disable telemetry for health check route"
+      "description": "Deprecated, use --api-enable-system-routes-telemetry (API_ENABLE_SYSTEM_ROUTES_TELEMETRY) instead. Disable telemetry for health check route",
+      "deprecated": true
     },
     {
       "name": "api-disable-root-route-telemetry",
@@ -71,7 +82,8 @@
       "env": "API_DISABLE_ROOT_ROUTE_TELEMETRY",
       "type": "bool",
       "default": "true",
-      "description": "Disable telemetry for the root route"
+      "description": "Deprecated, use --api-enable-system-routes-telemetry (API_ENABLE_SYSTEM_ROUTES_TELEMETRY) instead. Disable telemetry for the root route",
+      "deprecated": true
     },
     {
       "name": "api-disable-version-route-telemetry",
@@ -79,7 +91,8 @@
       "env": "API_DISABLE_VERSION_ROUTE_TELEMETRY",
       "type": "bool",
       "default": "true",
-      "description": "Disable telemetry for the version route"
+      "description": "Deprecated, use --api-enable-system-routes-telemetry (API_ENABLE_SYSTEM_ROUTES_TELEMETRY) instead. Disable telemetry for the version route",
+      "deprecated": true
     },
     {
       "name": "api-download-from-allow-list",
@@ -87,7 +100,8 @@
       "env": "API_DOWNLOAD_FROM_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the allowed URLs for the download from feature using regular expressions - supports multiple values. A match bypasses --api-download-from-deny-private-ips (API_DOWNLOAD_FROM_DENY_PRIVATE_IPS) and --api-download-from-deny-public-ips (API_DOWNLOAD_FROM_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --api-download-from-outbound-deny (API_DOWNLOAD_FROM_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --api-download-from-outbound-deny-except (API_DOWNLOAD_FROM_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for the download from feature using regular expressions - supports multiple values. A match bypasses --api-download-from-deny-private-ips (API_DOWNLOAD_FROM_DENY_PRIVATE_IPS) and --api-download-from-deny-public-ips (API_DOWNLOAD_FROM_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
+      "deprecated": true
     },
     {
       "name": "api-download-from-deny-list",
@@ -95,7 +109,8 @@
       "env": "API_DOWNLOAD_FROM_DENY_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the denied URLs for the download from feature using regular expressions - supports multiple values"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --api-download-from-outbound-deny (API_DOWNLOAD_FROM_OUTBOUND_DENY) instead. Set the denied URLs for the download from feature using regular expressions - supports multiple values",
+      "deprecated": true
     },
     {
       "name": "api-download-from-deny-private-ips",
@@ -103,7 +118,8 @@
       "env": "API_DOWNLOAD_FROM_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject downloadFrom URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted downloadFrom sources to mitigate SSRF against internal services"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --api-download-from-outbound-deny (API_DOWNLOAD_FROM_OUTBOUND_DENY) with the value 'private' instead. Reject downloadFrom URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted downloadFrom sources to mitigate SSRF against internal services",
+      "deprecated": true
     },
     {
       "name": "api-download-from-deny-public-ips",
@@ -111,7 +127,8 @@
       "env": "API_DOWNLOAD_FROM_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject downloadFrom URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent downloads from reaching the public internet"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --api-download-from-outbound-deny (API_DOWNLOAD_FROM_OUTBOUND_DENY) with the value 'public' instead. Reject downloadFrom URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent downloads from reaching the public internet",
+      "deprecated": true
     },
     {
       "name": "api-download-from-enable-environment-proxy",
@@ -119,23 +136,24 @@
       "env": "API_DOWNLOAD_FROM_ENABLE_ENVIRONMENT_PROXY",
       "type": "bool",
       "default": null,
-      "description": "Route downloadFrom fetches through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials"
+      "description": "Deprecated, use --outbound-enable-environment-proxy (OUTBOUND_ENABLE_ENVIRONMENT_PROXY) instead. Route downloadFrom fetches through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials",
+      "deprecated": true
     },
     {
       "name": "api-download-from-max-concurrency",
       "module": "api",
       "env": "API_DOWNLOAD_FROM_MAX_CONCURRENCY",
-      "type": "int",
+      "type": "count",
       "default": "10",
-      "description": "Set the maximum number of downloadFrom entries fetched concurrently per request - bounds the outbound fan-out. 0 means no limit; --api-disable-download-from (API_DISABLE_DOWNLOAD_FROM) turns downloadFrom off"
+      "description": "Most downloadFrom entries a request fetches at once; the others wait. Give a number, or none. --api-disable (API_DISABLE) with the value download-from turns downloadFrom off"
     },
     {
       "name": "api-download-from-max-entries",
       "module": "api",
       "env": "API_DOWNLOAD_FROM_MAX_ENTRIES",
-      "type": "int",
-      "default": null,
-      "description": "Set the maximum number of downloadFrom entries allowed per request. 0 means no limit; --api-disable-download-from (API_DISABLE_DOWNLOAD_FROM) turns downloadFrom off"
+      "type": "count",
+      "default": "none",
+      "description": "Most downloadFrom entries in a request. Past it: 400. Give a number, or none. --api-disable (API_DISABLE) with the value download-from turns downloadFrom off"
     },
     {
       "name": "api-download-from-max-retry",
@@ -146,12 +164,29 @@
       "description": "Set the maximum number of retries for the download from feature"
     },
     {
+      "name": "api-download-from-outbound-deny",
+      "module": "api",
+      "env": "API_DOWNLOAD_FROM_OUTBOUND_DENY",
+      "type": "strings",
+      "default": null,
+      "description": "Refuse the downloadFrom requests to these destinations, on top of --outbound-deny (OUTBOUND_DENY), with the same values - supports multiple values"
+    },
+    {
+      "name": "api-download-from-outbound-deny-except",
+      "module": "api",
+      "env": "API_DOWNLOAD_FROM_OUTBOUND_DENY_EXCEPT",
+      "type": "strings",
+      "default": null,
+      "description": "Let the downloadFrom requests to these destinations through --outbound-deny (OUTBOUND_DENY) and --api-download-from-outbound-deny (API_DOWNLOAD_FROM_OUTBOUND_DENY), on top of --outbound-deny-except (OUTBOUND_DENY_EXCEPT), with the same values - supports multiple values"
+    },
+    {
       "name": "api-enable-basic-auth",
       "module": "api",
       "env": "API_ENABLE_BASIC_AUTH",
       "type": "bool",
       "default": null,
-      "description": "Enable basic authentication - will look for the GOTENBERG_API_BASIC_AUTH_USERNAME and GOTENBERG_API_BASIC_AUTH_PASSWORD environment variables"
+      "description": "Deprecated, but keep it in this one: the next one turns basic authentication on when GOTENBERG_API_BASIC_AUTH_USERNAME and GOTENBERG_API_BASIC_AUTH_PASSWORD are set. Enable basic authentication - will look for the GOTENBERG_API_BASIC_AUTH_USERNAME and GOTENBERG_API_BASIC_AUTH_PASSWORD environment variables",
+      "deprecated": true
     },
     {
       "name": "api-enable-debug-route",
@@ -167,7 +202,16 @@
       "env": "API_ENABLE_OIDC_AUTH",
       "type": "bool",
       "default": null,
-      "description": "Enable OIDC bearer token authentication - mutually exclusive with basic authentication"
+      "description": "Deprecated, but keep it in this one: the next one turns OIDC authentication on when --api-oidc-issuer (API_OIDC_ISSUER) is set. Enable OIDC bearer token authentication - mutually exclusive with basic authentication",
+      "deprecated": true
+    },
+    {
+      "name": "api-enable-system-routes-telemetry",
+      "module": "api",
+      "env": "API_ENABLE_SYSTEM_ROUTES_TELEMETRY",
+      "type": "bool",
+      "default": null,
+      "description": "Enable telemetry (access logs, traces and metrics) for the health check, root, debug and version routes"
     },
     {
       "name": "api-oidc-audience",
@@ -223,7 +267,8 @@
       "env": "API_START_TIMEOUT",
       "type": "duration",
       "default": "30s",
-      "description": "Set the time limit for the API to start"
+      "description": "Deprecated, the API waits for as long as the engines it starts may take: --chromium-start-timeout (CHROMIUM_START_TIMEOUT) and --libreoffice-start-timeout (LIBREOFFICE_START_TIMEOUT). Set the time limit for the API to start",
+      "deprecated": true
     },
     {
       "name": "api-timeout",
@@ -271,7 +316,8 @@
       "env": "CHROMIUM_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the allowed URLs for Chromium using regular expressions - supports multiple values. A match bypasses --chromium-deny-private-ips (CHROMIUM_DENY_PRIVATE_IPS) and --chromium-deny-public-ips (CHROMIUM_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --chromium-outbound-deny-except (CHROMIUM_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for Chromium using regular expressions - supports multiple values. A match bypasses --chromium-deny-private-ips (CHROMIUM_DENY_PRIVATE_IPS) and --chromium-deny-public-ips (CHROMIUM_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
+      "deprecated": true
     },
     {
       "name": "chromium-auto-start",
@@ -319,7 +365,8 @@
       "env": "CHROMIUM_DENY_LIST",
       "type": "strings",
       "default": "[^file:(?!//\\/tmp/).*]",
-      "description": "Set the denied URLs for Chromium using regular expressions - supports multiple values. A Web Worker's HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY) instead. Set the denied URLs for Chromium using regular expressions - supports multiple values. A Web Worker's HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it",
+      "deprecated": true
     },
     {
       "name": "chromium-deny-private-ips",
@@ -327,7 +374,8 @@
       "env": "CHROMIUM_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted form input to mitigate SSRF against internal services"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY) with the value 'private' instead. Reject URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted form input to mitigate SSRF against internal services",
+      "deprecated": true
     },
     {
       "name": "chromium-deny-public-ips",
@@ -335,7 +383,8 @@
       "env": "CHROMIUM_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY) with the value 'public' instead. Reject URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network",
+      "deprecated": true
     },
     {
       "name": "chromium-disable-javascript",
@@ -351,7 +400,8 @@
       "env": "CHROMIUM_DISABLE_ROUTES",
       "type": "bool",
       "default": null,
-      "description": "Disable the routes"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'chromium' instead. Disable the routes",
+      "deprecated": true
     },
     {
       "name": "chromium-disable-web-security",
@@ -367,7 +417,8 @@
       "env": "CHROMIUM_ENABLE_ENVIRONMENT_PROXY",
       "type": "bool",
       "default": null,
-      "description": "Route Chromium's outbound requests through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials. Use this instead of --chromium-proxy-server for authenticated proxies, and leave --chromium-proxy-server and --chromium-host-resolver-rules unset"
+      "description": "Deprecated, use --outbound-enable-environment-proxy (OUTBOUND_ENABLE_ENVIRONMENT_PROXY) instead. Route Chromium's outbound requests through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials. Use this instead of --chromium-proxy-server for authenticated proxies, and leave --chromium-proxy-server and --chromium-host-resolver-rules unset",
+      "deprecated": true
     },
     {
       "name": "chromium-host-resolver-rules",
@@ -375,7 +426,7 @@
       "env": "CHROMIUM_HOST_RESOLVER_RULES",
       "type": "string",
       "default": null,
-      "description": "Set custom mappings to the host resolver, such as MAP intranet.local 10.0.0.5. The internal DNS-rebinding pinning proxy applies them and checks the address a rule maps a host to, so --chromium-deny-private-ips (CHROMIUM_DENY_PRIVATE_IPS) and --chromium-deny-public-ips (CHROMIUM_DENY_PUBLIC_IPS) still hold"
+      "description": "Set custom mappings to the host resolver, such as MAP intranet.local 10.0.0.5. The internal DNS-rebinding pinning proxy applies them and checks the address a rule maps a host to, so --outbound-deny (OUTBOUND_DENY) and --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY) still hold"
     },
     {
       "name": "chromium-idle-shutdown-timeout",
@@ -397,25 +448,41 @@
       "name": "chromium-max-concurrency",
       "module": "chromium",
       "env": "CHROMIUM_MAX_CONCURRENCY",
-      "type": "int",
-      "default": "6",
-      "description": "Maximum number of concurrent conversions. Chromium supports up to 6"
+      "type": "count",
+      "default": "auto",
+      "description": "Most conversions Chromium runs at once, from 1 to 6; the others wait. auto counts one per 512 MiB of the container's memory, and 6 without a memory limit"
     },
     {
       "name": "chromium-max-memory",
       "module": "chromium",
       "env": "CHROMIUM_MAX_MEMORY",
-      "type": "string",
-      "default": null,
-      "description": "Set the anonymous resident memory Chromium, all its processes together, may hold while it converts - it accepts values like 1500MB, 2GB, etc. Over it, Gotenberg kills Chromium, which fails every conversion in flight with a 503, and restarts it. Keep it under the container's memory limit, so that a runaway page does not get the container OOM-killed. Empty disables this feature"
+      "type": "size",
+      "default": "none",
+      "description": "Anonymous resident memory Chromium, all its processes and conversions together, may hold while it converts. Past it, Gotenberg kills Chromium, which fails every conversion in flight with a 503, and restarts it. Keep it under the container's memory limit, so that a runaway page does not get the container OOM-killed. Give a size such as 1500MB or 2GiB, or none"
     },
     {
       "name": "chromium-max-queue-size",
       "module": "chromium",
       "env": "CHROMIUM_MAX_QUEUE_SIZE",
-      "type": "int",
+      "type": "count",
+      "default": "none",
+      "description": "Most requests Chromium holds, running ones included. Past it: 429. Give a number, or none"
+    },
+    {
+      "name": "chromium-outbound-deny",
+      "module": "chromium",
+      "env": "CHROMIUM_OUTBOUND_DENY",
+      "type": "strings",
       "default": null,
-      "description": "Maximum request queue size for Chromium. 0 means no limit"
+      "description": "Refuse the Chromium requests to these destinations, on top of --outbound-deny (OUTBOUND_DENY), with the same values - supports multiple values"
+    },
+    {
+      "name": "chromium-outbound-deny-except",
+      "module": "chromium",
+      "env": "CHROMIUM_OUTBOUND_DENY_EXCEPT",
+      "type": "strings",
+      "default": null,
+      "description": "Let the Chromium requests to these destinations through --outbound-deny (OUTBOUND_DENY) and --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY), on top of --outbound-deny-except (OUTBOUND_DENY_EXCEPT), with the same values - supports multiple values"
     },
     {
       "name": "chromium-proxy-server",
@@ -423,7 +490,7 @@
       "env": "CHROMIUM_PROXY_SERVER",
       "type": "string",
       "default": null,
-      "description": "Set the outbound proxy server; this switch only affects HTTP and HTTPS requests. Setting it turns off the internal DNS-rebinding pinning proxy: your proxy resolves each host after Gotenberg checks it, so a DNS rebinding can slip past --chromium-deny-private-ips (CHROMIUM_DENY_PRIVATE_IPS) and --chromium-deny-public-ips (CHROMIUM_DENY_PUBLIC_IPS)"
+      "description": "Set the outbound proxy server; this switch only affects HTTP and HTTPS requests. Setting it turns off the internal DNS-rebinding pinning proxy: your proxy resolves each host after Gotenberg checks it, so a DNS rebinding can slip past the private, public and address values of --outbound-deny (OUTBOUND_DENY) and --chromium-outbound-deny (CHROMIUM_OUTBOUND_DENY)"
     },
     {
       "name": "chromium-restart-after",
@@ -450,20 +517,45 @@
       "description": "Maximum duration to wait for Chromium to start or restart"
     },
     {
+      "name": "convert-max-concurrency",
+      "module": "convert",
+      "env": "CONVERT_MAX_CONCURRENCY",
+      "type": "count",
+      "default": "auto",
+      "description": "Most documents the /forms/convert routes convert at once, all requests together. auto takes one per CPU, at least 2; when --shared-max-memory (SHARED_MAX_MEMORY) is none, also at most one per 512MiB of memory of the container"
+    },
+    {
+      "name": "convert-max-memory",
+      "module": "convert",
+      "env": "CONVERT_MAX_MEMORY",
+      "type": "size",
+      "default": "1GiB",
+      "description": "Most memory one document of the /forms/convert routes may take while it is converted. Past it: 422. Give a size such as 448MiB or 2GiB"
+    },
+    {
+      "name": "convert-max-queue-size",
+      "module": "convert",
+      "env": "CONVERT_MAX_QUEUE_SIZE",
+      "type": "count",
+      "default": "none",
+      "description": "Most documents the /forms/convert routes hold, the ones being converted included. Past it: 429. none sets no limit"
+    },
+    {
       "name": "gotenberg-build-debug-data",
       "module": "gotenberg",
       "env": "GOTENBERG_BUILD_DEBUG_DATA",
       "type": "bool",
       "default": "true",
-      "description": "Set if build data is needed"
+      "description": "Deprecated, the data is built when --api-enable-debug-route (API_ENABLE_DEBUG_ROUTE) enables the route that shows it. Set if build data is needed",
+      "deprecated": true
     },
     {
       "name": "gotenberg-graceful-shutdown-duration",
       "module": "gotenberg",
       "env": "GOTENBERG_GRACEFUL_SHUTDOWN_DURATION",
       "type": "duration",
-      "default": "30s",
-      "description": "Set the graceful shutdown duration"
+      "default": "auto",
+      "description": "Set how long Gotenberg waits for the running requests when it stops. auto waits as long as --api-timeout (API_TIMEOUT), and at least 30s"
     },
     {
       "name": "gotenberg-hide-banner",
@@ -471,7 +563,8 @@
       "env": "GOTENBERG_HIDE_BANNER",
       "type": "bool",
       "default": null,
-      "description": "Hide the ASCII art banner above the startup summary"
+      "description": "Deprecated, the banner always shows on a terminal, and never in the logs. Hide the ASCII art banner above the startup summary",
+      "deprecated": true
     },
     {
       "name": "libreoffice-allow-list",
@@ -479,7 +572,8 @@
       "env": "LIBREOFFICE_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the allowed URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. A match bypasses --libreoffice-deny-private-ips (LIBREOFFICE_DENY_PRIVATE_IPS) and --libreoffice-deny-public-ips (LIBREOFFICE_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --libreoffice-outbound-deny-except (LIBREOFFICE_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. A match bypasses --libreoffice-deny-private-ips (LIBREOFFICE_DENY_PRIVATE_IPS) and --libreoffice-deny-public-ips (LIBREOFFICE_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
+      "deprecated": true
     },
     {
       "name": "libreoffice-auto-start",
@@ -495,7 +589,8 @@
       "env": "LIBREOFFICE_DENY_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the denied URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. An HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) instead. Set the denied URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. An HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it",
+      "deprecated": true
     },
     {
       "name": "libreoffice-deny-private-ips",
@@ -503,7 +598,8 @@
       "env": "LIBREOFFICE_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject the requests LibreOffice sends whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on deployments that accept untrusted documents to mitigate SSRF against internal services"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'private' instead. Reject the requests LibreOffice sends whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on deployments that accept untrusted documents to mitigate SSRF against internal services",
+      "deprecated": true
     },
     {
       "name": "libreoffice-deny-public-ips",
@@ -511,7 +607,8 @@
       "env": "LIBREOFFICE_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject the requests LibreOffice sends whose host resolves to a public IP address. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'public' instead. Reject the requests LibreOffice sends whose host resolves to a public IP address. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network",
+      "deprecated": true
     },
     {
       "name": "libreoffice-disable-routes",
@@ -519,7 +616,8 @@
       "env": "LIBREOFFICE_DISABLE_ROUTES",
       "type": "bool",
       "default": null,
-      "description": "Disable the routes"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'libreoffice' instead. Disable the routes",
+      "deprecated": true
     },
     {
       "name": "libreoffice-downscale-images-to",
@@ -530,20 +628,13 @@
       "description": "Set the default of the downscaleImagesTo form field: the JPEG and PNG pictures of an OOXML or ODF document shrink to that many pixels on their longest side before LibreOffice reads them, which bounds the memory a conversion needs. 0 keeps them as they are"
     },
     {
-      "name": "libreoffice-pages-per-export",
-      "module": "libreoffice",
-      "env": "LIBREOFFICE_PAGES_PER_EXPORT",
-      "type": "int",
-      "default": null,
-      "description": "Set the default of the pagesPerExport form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, which bounds the memory LibreOffice holds for pictures to one part. A document whose pictures fit --libreoffice-max-memory, or else the container's memory, exports in one part. 0 exports in one part"
-    },
-    {
       "name": "libreoffice-enable-environment-proxy",
       "module": "libreoffice",
       "env": "LIBREOFFICE_ENABLE_ENVIRONMENT_PROXY",
       "type": "bool",
       "default": null,
-      "description": "Route LibreOffice outbound fetches through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials"
+      "description": "Deprecated, use --outbound-enable-environment-proxy (OUTBOUND_ENABLE_ENVIRONMENT_PROXY) instead. Route LibreOffice outbound fetches through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials",
+      "deprecated": true
     },
     {
       "name": "libreoffice-enable-macros",
@@ -565,17 +656,41 @@
       "name": "libreoffice-max-memory",
       "module": "libreoffice",
       "env": "LIBREOFFICE_MAX_MEMORY",
-      "type": "string",
-      "default": null,
-      "description": "Set the anonymous resident memory LibreOffice may hold during a conversion - it accepts values like 900MB, 1GB, etc. Over it, Gotenberg kills LibreOffice, answers 422 and restarts it. Empty guards the container's memory limit instead, on cgroup v2: Gotenberg kills LibreOffice when the container comes within a 24th (128 MiB to 512 MiB) of the memory and swap it may use, so that a runaway conversion fails alone rather than getting the container OOM-killed"
+      "type": "size",
+      "default": "auto",
+      "description": "Anonymous resident memory LibreOffice may hold during a conversion. Past it, Gotenberg kills LibreOffice, answers 422 and restarts it. Give a size such as 900MB or 1GiB. auto stops it just before the container's own limit, on cgroup v2: when the container comes within a 24th (128 MiB to 512 MiB) of the memory and swap it may use, so that a runaway conversion fails alone rather than getting the container OOM-killed"
     },
     {
       "name": "libreoffice-max-queue-size",
       "module": "libreoffice",
       "env": "LIBREOFFICE_MAX_QUEUE_SIZE",
+      "type": "count",
+      "default": "none",
+      "description": "Most requests LibreOffice holds, the running one included. Past it: 429. Give a number, or none"
+    },
+    {
+      "name": "libreoffice-outbound-deny",
+      "module": "libreoffice",
+      "env": "LIBREOFFICE_OUTBOUND_DENY",
+      "type": "strings",
+      "default": null,
+      "description": "Refuse the LibreOffice requests to these destinations, on top of --outbound-deny (OUTBOUND_DENY), with the same values - supports multiple values"
+    },
+    {
+      "name": "libreoffice-outbound-deny-except",
+      "module": "libreoffice",
+      "env": "LIBREOFFICE_OUTBOUND_DENY_EXCEPT",
+      "type": "strings",
+      "default": null,
+      "description": "Let the LibreOffice requests to these destinations through --outbound-deny (OUTBOUND_DENY) and --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY), on top of --outbound-deny-except (OUTBOUND_DENY_EXCEPT), with the same values - supports multiple values"
+    },
+    {
+      "name": "libreoffice-pages-per-export",
+      "module": "libreoffice",
+      "env": "LIBREOFFICE_PAGES_PER_EXPORT",
       "type": "int",
       "default": null,
-      "description": "Maximum request queue size for LibreOffice. 0 means no limit"
+      "description": "Set the default of the pagesPerExport form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, which bounds the memory LibreOffice holds for pictures to one part. A document whose pictures fit --libreoffice-max-memory, or else the container's memory, exports in one part. 0 exports in one part"
     },
     {
       "name": "libreoffice-restart-after",
@@ -599,7 +714,7 @@
       "env": "LOG_FIELDS_PREFIX",
       "type": "string",
       "default": null,
-      "description": "Prepend a specified prefix to each log field key"
+      "description": "Prepend a specified prefix to each log field key, on the standard output (stdout or stderr) and in OpenTelemetry"
     },
     {
       "name": "log-level",
@@ -607,7 +722,7 @@
       "env": "LOG_LEVEL",
       "type": "string",
       "default": "info",
-      "description": "Set the log level"
+      "description": "Set the level of the logs, on the standard output (stdout or stderr) and in OpenTelemetry: error, warn, info or debug"
     },
     {
       "name": "log-std-enable-gcp-fields",
@@ -615,7 +730,8 @@
       "env": "LOG_STD_ENABLE_GCP_FIELDS",
       "type": "bool",
       "default": null,
-      "description": "Use GCP-compatible field names in log output"
+      "description": "Deprecated, use --log-std-format (LOG_STD_FORMAT) with the value 'gcp' instead. Use GCP-compatible field names for the logs on the standard output (stdout or stderr)",
+      "deprecated": true
     },
     {
       "name": "log-std-format",
@@ -623,7 +739,7 @@
       "env": "LOG_STD_FORMAT",
       "type": "string",
       "default": "auto",
-      "description": "Set the format of the logs Gotenberg writes to standard error"
+      "description": "Set the format for the logs on the standard output (stdout or stderr): text, json, auto for text on a terminal and JSON elsewhere, or gcp for auto with the field names of Google Cloud Logging"
     },
     {
       "name": "log-std-level-case",
@@ -631,7 +747,31 @@
       "env": "LOG_STD_LEVEL_CASE",
       "type": "string",
       "default": "lower",
-      "description": "Set the case of the level field in the logs Gotenberg writes to standard error, either lower or upper"
+      "description": "Set the case of the level field for the logs on the standard output (stdout or stderr), either lower or upper"
+    },
+    {
+      "name": "outbound-deny",
+      "module": "outbound",
+      "env": "OUTBOUND_DENY",
+      "type": "strings",
+      "default": null,
+      "description": "Refuse the requests Gotenberg sends to these destinations: private (every host that resolves to a non-public address), public, all, a host such as minio.internal, a suffix such as .corp.example for every name below it, an IP address or a CIDR range - supports multiple values. It covers Chromium, LibreOffice, the /forms/convert routes, webhooks, downloadFrom and timestamp authorities, never the files uploaded with a request. Enable private on deployments that accept untrusted input to mitigate SSRF against internal services"
+    },
+    {
+      "name": "outbound-deny-except",
+      "module": "outbound",
+      "env": "OUTBOUND_DENY_EXCEPT",
+      "type": "strings",
+      "default": null,
+      "description": "Let these destinations through --outbound-deny (OUTBOUND_DENY), with the same values - supports multiple values. An exception wins over what is denied. A host is let through whatever it resolves to; an address or a range must cover every denied address of the host"
+    },
+    {
+      "name": "outbound-enable-environment-proxy",
+      "module": "outbound",
+      "env": "OUTBOUND_ENABLE_ENVIRONMENT_PROXY",
+      "type": "bool",
+      "default": null,
+      "description": "Route the requests Gotenberg sends through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials. The proxy resolves each host again after Gotenberg checked its addresses, so enforce the address rules on the proxy too"
     },
     {
       "name": "pdf-allow-list",
@@ -639,7 +779,8 @@
       "env": "PDF_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the allowed timestamp authority URLs for the sign and timestamp stages using regular expressions - supports multiple values. A match bypasses --pdf-deny-private-ips (PDF_DENY_PRIVATE_IPS) and --pdf-deny-public-ips (PDF_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://tsa\\.example\\.com(:|/|$)"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) instead. Set the allowed timestamp authority URLs for the sign and timestamp stages using regular expressions - supports multiple values. A match bypasses --pdf-deny-private-ips (PDF_DENY_PRIVATE_IPS) and --pdf-deny-public-ips (PDF_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://tsa\\.example\\.com(:|/|$)",
+      "deprecated": true
     },
     {
       "name": "pdf-deny-list",
@@ -647,7 +788,8 @@
       "env": "PDF_DENY_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the denied timestamp authority URLs for the sign and timestamp stages using regular expressions - supports multiple values"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) instead. Set the denied timestamp authority URLs for the sign and timestamp stages using regular expressions - supports multiple values",
+      "deprecated": true
     },
     {
       "name": "pdf-deny-private-ips",
@@ -655,7 +797,8 @@
       "env": "PDF_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject timestamp authority URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted requests to mitigate SSRF against internal services"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) with the value 'private' instead. Reject timestamp authority URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted requests to mitigate SSRF against internal services",
+      "deprecated": true
     },
     {
       "name": "pdf-deny-public-ips",
@@ -663,7 +806,8 @@
       "env": "PDF_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject timestamp authority URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) with the value 'public' instead. Reject timestamp authority URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments",
+      "deprecated": true
     },
     {
       "name": "pdf-disable-routes",
@@ -671,7 +815,8 @@
       "env": "PDF_DISABLE_ROUTES",
       "type": "bool",
       "default": null,
-      "description": "Disable the routes"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'pdf' instead. Disable the routes",
+      "deprecated": true
     },
     {
       "name": "pdf-disable-stages",
@@ -679,7 +824,8 @@
       "env": "PDF_DISABLE_STAGES",
       "type": "bool",
       "default": null,
-      "description": "Refuse the stages field of the Chromium and LibreOffice conversion routes, so that they only convert - with --pdf-disable-routes (PDF_DISABLE_ROUTES), no request runs PDF processing"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'stages' instead. Refuse the stages field of the conversion routes, so that they only convert",
+      "deprecated": true
     },
     {
       "name": "pdf-enable-environment-proxy",
@@ -687,47 +833,56 @@
       "env": "PDF_ENABLE_ENVIRONMENT_PROXY",
       "type": "bool",
       "default": null,
-      "description": "Route timestamp authority requests through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials"
+      "description": "Deprecated, use --outbound-enable-environment-proxy (OUTBOUND_ENABLE_ENVIRONMENT_PROXY) instead. Route timestamp authority requests through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials",
+      "deprecated": true
     },
     {
       "name": "pdf-max-concurrency",
       "module": "pdf",
       "env": "PDF_MAX_CONCURRENCY",
-      "type": "int",
-      "default": "1",
-      "description": "Set the maximum number of PDF documents a request processes concurrently, across all requests - raising it trades memory and CPU for speed on multi-document requests"
+      "type": "count",
+      "default": "auto",
+      "description": "Most PDF documents one request of several works on at once; the extra ones are counted across all requests. auto takes one per CPU, or 1 when --shared-max-memory (SHARED_MAX_MEMORY) is none"
     },
     {
       "name": "pdf-max-embedded-file-bytes",
       "module": "pdf",
       "env": "PDF_MAX_EMBEDDED_FILE_BYTES",
-      "type": "string",
-      "default": null,
-      "description": "Set the maximum size of an embedded file read for validation - it accepts values like 50MB, 1GB, etc; empty keeps litho's default, 50 MiB"
+      "type": "size",
+      "default": "50MiB",
+      "description": "Largest size a PDF embedded in a PDF may decode to for the PDF/A validation to check that it conforms too. Past it, the validation passes over the embedded PDF. It limits no other attachment. Give a size such as 50MiB or 1GB"
     },
     {
       "name": "pdf-max-image-pixels",
       "module": "pdf",
       "env": "PDF_MAX_IMAGE_PIXELS",
-      "type": "int",
-      "default": null,
-      "description": "Set the maximum number of pixels an image may hold - 0 keeps litho's default, 100000000 (100 million)"
+      "type": "pixels",
+      "default": "100MP",
+      "description": "Largest image Gotenberg decodes from a PDF. An A4 scan is 9MP at 300 dpi, 35MP at 600 dpi. Give a number of pixels such as 100MP (100 million)"
     },
     {
       "name": "pdf-max-render-pixels",
       "module": "pdf",
       "env": "PDF_MAX_RENDER_PIXELS",
-      "type": "int",
-      "default": null,
-      "description": "Set the maximum number of pixels a page drawn as an image may hold, at 16 bytes of memory each - 0 keeps litho's default, 50000000 (50 million), a Letter or A4 page at 600 dpi. The render stage refuses a larger page; flatten-transparency composites at a lower resolution to fit"
+      "type": "pixels",
+      "default": "50MP",
+      "description": "Largest page image the render stage draws, at 16 bytes of memory a pixel. 50MP is an A4 page at 700 dpi, or A3 at 500 dpi. Past it: 400; flatten-transparency composites at a lower resolution to fit. Give a number of pixels such as 50MP (50 million)"
     },
     {
       "name": "pdf-max-stream-bytes",
       "module": "pdf",
       "env": "PDF_MAX_STREAM_BYTES",
-      "type": "string",
-      "default": null,
-      "description": "Set the maximum size a PDF stream may decode to - it accepts values like 256MB, 1GB, etc; empty keeps litho's default, 256 MiB"
+      "type": "size",
+      "default": "256MiB",
+      "description": "Largest size a stream of a PDF, such as a page's content or a lossless image, may decode to. The content of a page may take a quarter of it. The attachments a request extracts may take as much together, or 100 times the size of its PDFs when that is more. Give a size such as 256MiB or 1GB"
+    },
+    {
+      "name": "shared-max-memory",
+      "module": "shared",
+      "env": "SHARED_MAX_MEMORY",
+      "type": "size",
+      "default": "auto",
+      "description": "Memory the conversions and the PDF work done inside Gotenberg share, all requests together: past it, work waits for its turn. Chromium and LibreOffice are not part of it. auto takes seven eighths of the Go memory limit, GOMEMLIMIT, which follows the container; none lets everything run at once. Give a size such as 768MiB or 2GiB"
     },
     {
       "name": "webhook-allow-list",
@@ -735,7 +890,8 @@
       "env": "WEBHOOK_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the allowed URLs for the webhook feature using regular expressions - supports multiple values. A match bypasses --webhook-deny-private-ips (WEBHOOK_DENY_PRIVATE_IPS) and --webhook-deny-public-ips (WEBHOOK_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --webhook-outbound-deny (WEBHOOK_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --webhook-outbound-deny-except (WEBHOOK_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for the webhook feature using regular expressions - supports multiple values. A match bypasses --webhook-deny-private-ips (WEBHOOK_DENY_PRIVATE_IPS) and --webhook-deny-public-ips (WEBHOOK_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
+      "deprecated": true
     },
     {
       "name": "webhook-client-timeout",
@@ -751,7 +907,8 @@
       "env": "WEBHOOK_DENY_LIST",
       "type": "strings",
       "default": null,
-      "description": "Set the denied URLs for the webhook feature using regular expressions - supports multiple values"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --webhook-outbound-deny (WEBHOOK_OUTBOUND_DENY) instead. Set the denied URLs for the webhook feature using regular expressions - supports multiple values",
+      "deprecated": true
     },
     {
       "name": "webhook-deny-private-ips",
@@ -759,7 +916,8 @@
       "env": "WEBHOOK_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject webhook URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted webhook destinations to mitigate SSRF against internal services"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --webhook-outbound-deny (WEBHOOK_OUTBOUND_DENY) with the value 'private' instead. Reject webhook URLs whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). Enable on deployments that accept untrusted webhook destinations to mitigate SSRF against internal services",
+      "deprecated": true
     },
     {
       "name": "webhook-deny-public-ips",
@@ -767,7 +925,8 @@
       "env": "WEBHOOK_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Reject webhook URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent callbacks from leaving a private network"
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --webhook-outbound-deny (WEBHOOK_OUTBOUND_DENY) with the value 'public' instead. Reject webhook URLs whose host resolves to a public IP address. Enable on air-gapped or data-governed deployments to prevent callbacks from leaving a private network",
+      "deprecated": true
     },
     {
       "name": "webhook-disable",
@@ -775,7 +934,8 @@
       "env": "WEBHOOK_DISABLE",
       "type": "bool",
       "default": null,
-      "description": "Disable the webhook feature"
+      "description": "Deprecated, use --api-disable (API_DISABLE) with the value 'webhook' instead. Disable the webhook feature",
+      "deprecated": true
     },
     {
       "name": "webhook-enable-environment-proxy",
@@ -783,7 +943,8 @@
       "env": "WEBHOOK_ENABLE_ENVIRONMENT_PROXY",
       "type": "bool",
       "default": null,
-      "description": "Route webhook callbacks through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials"
+      "description": "Deprecated, use --outbound-enable-environment-proxy (OUTBOUND_ENABLE_ENVIRONMENT_PROXY) instead. Route webhook callbacks through the proxy defined by the standard HTTP_PROXY, HTTPS_PROXY, and NO_PROXY variables, including credentials",
+      "deprecated": true
     },
     {
       "name": "webhook-enable-sync-mode",
@@ -802,12 +963,29 @@
       "description": "Set the maximum number of retries for the webhook feature"
     },
     {
+      "name": "webhook-outbound-deny",
+      "module": "webhook",
+      "env": "WEBHOOK_OUTBOUND_DENY",
+      "type": "strings",
+      "default": null,
+      "description": "Refuse the webhook requests to these destinations, on top of --outbound-deny (OUTBOUND_DENY), with the same values - supports multiple values"
+    },
+    {
+      "name": "webhook-outbound-deny-except",
+      "module": "webhook",
+      "env": "WEBHOOK_OUTBOUND_DENY_EXCEPT",
+      "type": "strings",
+      "default": null,
+      "description": "Let the webhook requests to these destinations through --outbound-deny (OUTBOUND_DENY) and --webhook-outbound-deny (WEBHOOK_OUTBOUND_DENY), on top of --outbound-deny-except (OUTBOUND_DENY_EXCEPT), with the same values - supports multiple values"
+    },
+    {
       "name": "webhook-retry-max-wait",
       "module": "webhook",
       "env": "WEBHOOK_RETRY_MAX_WAIT",
       "type": "duration",
       "default": "30s",
-      "description": "Set the maximum duration to wait before trying to call the webhook again"
+      "description": "Deprecated, the wait between two retries is always 30s at most. Set the maximum duration to wait before trying to call the webhook again",
+      "deprecated": true
     },
     {
       "name": "webhook-retry-min-wait",
@@ -815,7 +993,8 @@
       "env": "WEBHOOK_RETRY_MIN_WAIT",
       "type": "duration",
       "default": "1s",
-      "description": "Set the minimum duration to wait before trying to call the webhook again"
+      "description": "Deprecated, the wait before the first retry is always 1s. Set the minimum duration to wait before trying to call the webhook again",
+      "deprecated": true
     }
   ]
 }

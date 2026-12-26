@@ -1,0 +1,35 @@
+---
+id: markdown
+title: Convert Markdown to PDF, built in
+sidebar_label: Convert Markdown
+---
+
+Prints Markdown files to PDF. Gotenberg does it itself, without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
+
+<Endpoint path="/forms/convert/markdown" />
+
+## Convert a file
+
+One file needs nothing else:
+
+<Request
+  route="/forms/convert/markdown"
+  dir="markdown"
+  files={["notes.md"]}
+  output="notes.pdf"
+/>
+
+## Style it
+
+An `index.html` places the files with `{{ toHTML "<name>" }}`, and brings its own style:
+
+<Request
+  route="/forms/convert/markdown"
+  dir="markdown"
+  files={["index.html", "notes.md", "style.css"]}
+  output="notes.pdf"
+/>
+
+Several Markdown files need one. It is the `index.html` of [the Chromium route](/docs/chromium/convert-markdown#write-the-page), but no script of it runs. [Choose a converter](/docs/convert/choose) compares both routes.
+
+The page size, [`singlePage`](/docs/convert/html#print-it-on-one-page), [the header and the footer](/docs/convert/html#add-a-header-and-a-footer) with their pages and numbers, and remote assets work as on the HTML route.

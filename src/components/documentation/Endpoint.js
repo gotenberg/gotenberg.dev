@@ -8,14 +8,18 @@ import card from "./ApiEndpoint.module.css";
 import { formInput, routeEndpoint, stageEndpoint } from "./endpoints.mjs";
 import styles from "./Endpoint.module.css";
 
-// The labels of the field groups and LibreOffice sections in routes.json,
+// The labels of the field groups and of their sections in routes.json,
 // and of a stage's options.
 const LABELS = {
   options: "Options",
   chromium: "Page",
   "chromium-pdf": "PDF",
   "chromium-screenshot": "Image",
+  convert: "Pages",
+  "convert-document": "Document",
+  "convert-page": "Page",
   page: "Pages",
+  spreadsheet: "Spreadsheets",
   content: "Content",
   images: "Images",
   watermark: "Watermark",

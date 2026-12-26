@@ -8,7 +8,7 @@ You have a few Word documents that belong together. You want one small PDF/A to 
 ## Request
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={["report.docx", "annex.docx"]}
   stages={[
     { op: "merge" },
@@ -28,7 +28,7 @@ One PDF/A-2b of four pages: the annex, then the report.
 
 ## How it works
 
-- LibreOffice converts each document, then the stages run on the PDFs in order: see [Convert office documents](/docs/libreoffice/convert).
+- Gotenberg converts each document, then the stages run on the PDFs in order: see [Convert documents](/docs/convert/documents).
 - `merge` joins them in the alphanumeric order of their names. Name them `1-report.docx` and `2-annex.docx` to pick another order.
 - [`remediate`](/docs/pdf/remediate) makes the merged PDF conform to PDF/A-2b.
 - `optimize` comes after: it shrinks the file and keeps it conformant.
@@ -37,4 +37,5 @@ One PDF/A-2b of four pages: the annex, then the report.
 
 - One PDF/A per document: drop `merge`, and the answer is a ZIP.
 - Keep the sources with the archive: make it `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files in a second request, with `relationship: "Source"` to keep the conformance. In the same request they wouldn't be converted, and `attach` can't follow `remediate`.
-- Mixed formats: LibreOffice takes spreadsheets, presentations and [over a hundred other formats](/docs/libreoffice/convert#formats) in the same request.
+- Mixed formats: the route takes spreadsheets, presentations, text and pictures in the same request.
+- Older formats, such as `.doc` or `.rtf`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert).

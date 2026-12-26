@@ -4,6 +4,7 @@ title: Convert HTML to PDF
 sidebar_label: Convert HTML
 ---
 
+import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
 import PageSize from "./_shared/_page-size.mdx";
 import HeadersFooters from "./_shared/_headers-footers.mdx";
@@ -11,7 +12,7 @@ import Print from "./_shared/_print.mdx";
 import Structure from "./_shared/_structure.mdx";
 import Stages from "./_shared/_stages.mdx";
 
-Prints your own HTML, CSS and images to PDF.
+Prints your own HTML, CSS and images to PDF, with Chromium. Does your page work without JavaScript? [`/forms/convert/html`](/docs/convert/html) prints it faster, without a browser: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/chromium/convert/html" />
 
@@ -54,6 +55,12 @@ The entries lose their folders too, so the links stay bare names.
 />
 
 <Print
+  route="/forms/chromium/convert/html"
+  files={["index.html", "style.css"]}
+  output="invoice.pdf"
+/>
+
+<Emulate
   route="/forms/chromium/convert/html"
   files={["index.html", "style.css"]}
   output="invoice.pdf"

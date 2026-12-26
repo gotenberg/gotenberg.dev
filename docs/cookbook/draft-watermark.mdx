@@ -8,7 +8,7 @@ You have a Word document under review. You want its PDF to say DRAFT across ever
 ## Request
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={["report.docx"]}
   stages={[
     {
@@ -30,7 +30,7 @@ A PDF with a faint red DRAFT across the middle of each page, over the content.
 
 ## How it works
 
-- LibreOffice converts the document, then `stamp-text` draws on every page: see [Stamp text](/docs/pdf/stamp-text).
+- Gotenberg converts the document, then `stamp-text` draws on every page: see [Stamp text](/docs/pdf/stamp-text).
 - `position` centers the text on each page, whatever its size or orientation, and `rotation` turns it around its center. See [Place a stamp](/docs/pdf/stamp-text#place-a-stamp).
 - `opacity` keeps the content readable under it.
 
@@ -38,5 +38,5 @@ A PDF with a faint red DRAFT across the middle of each page, over the content.
 
 - Some pages only: add `pages`, such as `"1"`.
 - A logo instead of text: [`stamp-image`](/docs/pdf/stamp-image).
-- LibreOffice's own watermark: [`nativeWatermarkText`](/docs/libreoffice/convert#nativeWatermarkText) sizes the text to the page.
+- A text sized to the page: [`nativeWatermarkText`](/docs/libreoffice/convert#nativeWatermarkText), on the LibreOffice route.
 - PDFs you already have: send them to `/forms/pdf/stamp-text` with the same options.

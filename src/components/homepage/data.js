@@ -10,9 +10,25 @@ export const ARCHITECTURES = ["amd64", "arm64", "arm/v7", "386", "ppc64le"];
 // Image tags by family: how many of the architectures a family ships for,
 // then its tags.
 export const IMAGES = [
-  [5, [":9", ":9-chromium", ":9-libreoffice"]],
-  [2, [":9-aws-lambda", ":9-chromium-aws-lambda", ":9-libreoffice-aws-lambda"]],
-  [1, [":9-cloudrun", ":9-chromium-cloudrun", ":9-libreoffice-cloudrun"]],
+  [5, [":9", ":9-chromium", ":9-libreoffice", ":9-slim"]],
+  [
+    2,
+    [
+      ":9-aws-lambda",
+      ":9-chromium-aws-lambda",
+      ":9-libreoffice-aws-lambda",
+      ":9-slim-aws-lambda",
+    ],
+  ],
+  [
+    1,
+    [
+      ":9-cloudrun",
+      ":9-chromium-cloudrun",
+      ":9-libreoffice-cloudrun",
+      ":9-slim-cloudrun",
+    ],
+  ],
 ];
 
 const TAGS = IMAGES.flatMap(([, tags]) => tags);
@@ -52,12 +68,12 @@ export const PARTS = [
   {
     figure: "Convert",
     title: "Convert to PDF.",
-    text: "Chromium prints a URL, HTML or Markdown. LibreOffice converts Word, Excel, PowerPoint and over a hundred other formats.",
+    text: "Gotenberg converts Word, Excel, PowerPoint, HTML and Markdown itself. Chromium adds any web page, LibreOffice over a hundred other formats.",
     links: [
-      ["URL", "/docs/chromium/convert-url"],
-      ["HTML", "/docs/chromium/convert-html"],
-      ["Markdown", "/docs/chromium/convert-markdown"],
-      ["Office documents", "/docs/libreoffice/convert"],
+      ["Documents", "/docs/convert/documents"],
+      ["HTML", "/docs/convert/html"],
+      ["Chromium", "/docs/chromium/convert-url"],
+      ["LibreOffice", "/docs/libreoffice/convert"],
     ],
     bar: "Chromium · /forms/chromium/convert/url",
     request: curl(
@@ -116,7 +132,7 @@ export const PARTS = [
       ],
       null,
     ),
-    // What Gotenberg 9.4.1 answers for examples/report.pdf: 13 violations,
+    // What Gotenberg answers for examples/report.pdf: 13 violations,
     // the first one shown whole.
     reply: reply("200 application/json", [
       "{",
@@ -129,7 +145,6 @@ export const PARTS = [
       '        "clause": "6.2",',
       '        "testNumber": 1,',
       '        "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",',
-      '        "context": "catalog missing /MarkInfo",',
       '        "severity": "fatal"',
       "      },",
       "      # 12 more violations",
@@ -147,9 +162,9 @@ export const PARTS = [
       ["Remediate", "/docs/pdf/remediate"],
       ["Attachments", "/docs/pdf/attachments"],
     ],
-    bar: "LibreOffice · /forms/libreoffice/convert",
+    bar: "Gotenberg · /forms/convert",
     request: curl(
-      "/forms/libreoffice/convert",
+      "/forms/convert",
       [
         ["form", "files", "invoice.docx", "file"],
         ["form", "files", "invoice.xml", "file"],
@@ -211,8 +226,8 @@ export const PARTS = [
   {
     figure: "Images",
     count: TAGS.length,
-    title: "Nine images, five architectures.",
-    text: "The full image carries Chromium and LibreOffice. The -chromium and -libreoffice images carry one of them. AWS Lambda and Cloud Run get their own.",
+    title: "Twelve images, five architectures.",
+    text: "The full image carries Chromium and LibreOffice, two others one of them, the slim one neither. AWS Lambda and Cloud Run get their own.",
     links: [
       ["Install", "/docs/getting-started/installation"],
       ["Production", "/docs/operate/production"],

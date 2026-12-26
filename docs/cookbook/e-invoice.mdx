@@ -8,7 +8,7 @@ You have an invoice as HTML, and its data as Factur-X XML. You want one PDF that
 ## Request
 
 <Request
-  route="/forms/chromium/convert/html"
+  route="/forms/convert/html"
   files={["index.html", "style.css", "invoice.xml"]}
   stages={[
     {
@@ -33,13 +33,14 @@ Gotenberg-Remediation-Rolled-Back: 0`}
 
 ## How it works
 
-- Chromium prints the HTML as on [the HTML route](/docs/chromium/convert-html). `invoice.xml` isn't HTML, so Chromium leaves it alone, and the stage reads it.
+- [`/forms/convert/html`](/docs/convert/html) prints the HTML. The page doesn't load `invoice.xml`, which the stage reads.
 - The [`remediate` stage](/docs/pdf/remediate#make-it-a-factur-x) embeds the XML and makes the PDF a Factur-X.
 - `Gotenberg-Output-Filename` names the result.
 
 ## Variations
 
 - Check it: send the PDF to `/forms/pdf/validate` with `profile: Factur-X`.
-- From Word: send `invoice.docx` to `/forms/libreoffice/convert` with the same `stages`.
+- From Word: send `invoice.docx` to [`/forms/convert`](/docs/convert/documents) with the same `stages`.
+- The template needs JavaScript: send the same request to [`/forms/chromium/convert/html`](/docs/chromium/convert-html).
 - Sign it: add a [`sign` stage](/docs/pdf/sign) after `remediate`.
 - Send it straight to your system: add the [webhook headers](/docs/webhook-download).

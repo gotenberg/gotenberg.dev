@@ -7,15 +7,16 @@ Gotenberg is an HTTP API in a Docker container. You post files and form fields; 
 
 ## What runs inside
 
+- **Gotenberg** converts Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures, HTML and Markdown itself, without a browser or an office suite.
 - **Chromium** prints web pages: a URL, an HTML file with its assets, or Markdown. It also takes screenshots.
 - **LibreOffice** converts office documents: Word, Excel, PowerPoint, OpenDocument and over a hundred more formats. Gotenberg drives it through [lok](https://github.com/gotenberg/lok), a small program built on LibreOfficeKit.
 - **litho**, Gotenberg's PDF engine, written in Go, does everything to PDFs: merge, split, stamp, sign, encrypt, make PDF/A, PDF/UA or both, and validate.
 
-Every image variant includes litho. The `-chromium` and `-libreoffice` variants leave out the other engine: see [Install](/docs/getting-started/installation#image-variants).
+Every image variant converts on its own and includes litho. The `-chromium` and `-libreoffice` variants leave out the other engine, and `-slim` leaves out both: see [Install](/docs/getting-started/installation#image-variants).
 
 ## The routes
 
-- **Conversion routes** turn what you send into PDF: `/forms/chromium/convert/*` and `/forms/libreoffice/convert`. The screenshot routes, `/forms/chromium/screenshot/*`, make images instead.
+- **Conversion routes** turn what you send into PDF: `/forms/convert`, `/forms/chromium/convert/*` and `/forms/libreoffice/convert`. [Choose a converter](/docs/convert/choose) compares them. The screenshot routes, `/forms/chromium/screenshot/*`, make images instead.
 - **PDF routes** work on PDFs you upload: `/forms/pdf/pipe` runs a list of stages, and each stage has a route of its own, such as `/forms/pdf/merge`.
 - **Read routes** answer JSON about PDFs: `/forms/pdf/info`, `/forms/pdf/metadata`, `/forms/pdf/validate`, and so on.
 
@@ -38,15 +39,15 @@ The conversion routes and `/forms/pdf/pipe` take `stages`. A few rules keep a li
 
 Some results have two ways in. A field whose name starts with `native` asks Chromium or LibreOffice to do it while they make the PDF. A stage does it afterwards, with litho, on any route:
 
-| Result     | Native field                                                      | Stage                                                                              | Pick the stage when                        |
-| :--------- | :---------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :----------------------------------------- |
-| PDF/A      | `nativePdfa`: LibreOffice, four levels, unchecked                 | `remediate`: any route, eleven levels, reports what's left                         | Usually: it checks its result              |
-| PDF/UA     | `nativePdfua`: LibreOffice, PDF/UA-1, unchecked                   | `remediate`: PDF/UA-1 or PDF/UA-2, tags the PDF if needed                          | Always, to claim conformance               |
-| Tags       | `nativeTaggedPdf`: from your source's structure                   | `autotag`: inferred from the page layout                                           | The PDF comes from elsewhere               |
-| Bookmarks  | `nativeBookmarks`: from the headings                              | `set-bookmarks`: the list you give                                                 | You want your own titles, or after a merge |
-| Pages      | `nativePages`: the engine skips the others, which is faster       | `select`: also `odd`, `even`, `last`, exclusions such as `!1`, and a new order     | You reorder, or pick after a merge         |
-| Watermark  | `nativeWatermarkText`: LibreOffice, any script, sized to the page | `stamp-text`: any route, at an exact position, any script the image has a font for | The PDF comes from Chromium or elsewhere   |
-| Image size | `nativeQuality`: LibreOffice, lowers the quality                  | `optimize`: keeps the quality, packs the file                                      | You can't lose quality                     |
+| Result     | Native field                                                      | Stage                                                                                                   | Pick the stage when                                     |
+| :--------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------------ |
+| PDF/A      | `nativePdfa`: LibreOffice, four levels, unchecked                 | `remediate`: any route, eleven levels, reports what's left                                              | Usually: it checks its result                           |
+| PDF/UA     | `nativePdfua`: LibreOffice, PDF/UA-1, unchecked                   | `remediate`: PDF/UA-1 or PDF/UA-2, tags the PDF if needed                                               | Always, to claim conformance                            |
+| Tags       | `nativeTaggedPdf`: from your source's structure                   | `autotag`: inferred from the page layout                                                                | The PDF comes from elsewhere                            |
+| Bookmarks  | `nativeBookmarks`: from the headings                              | `set-bookmarks`: the list you give                                                                      | You want your own titles, or after a merge              |
+| Pages      | `nativePages`: the engine skips the others, which is faster       | `select`: also `odd`, `even`, `last`, exclusions such as `!1`, and a new order                          | You reorder, or pick after a merge                      |
+| Watermark  | `nativeWatermarkText`: LibreOffice, any script, sized to the page | `stamp-text`: any route, at an exact position, any script the image has a font for                      | The PDF comes from Chromium or elsewhere                |
+| Image size | `nativeQuality`: LibreOffice, lowers the quality                  | `optimize`: any route, packs the file, and lowers the quality only with `imageQuality` or `maxImageDpi` | You can't lose quality, or the PDF comes from elsewhere |
 
 ## What comes back
 
@@ -64,7 +65,7 @@ Some results have two ways in. A field whose name starts with `native` asks Chro
 ## How a request flows
 
 1. Gotenberg reads the form: uploaded files, ZIP archives, and files to download from URLs.
-2. A conversion route hands the files to Chromium or LibreOffice. A PDF route skips this step.
+2. A conversion route converts the files, or hands them to Chromium or LibreOffice. A PDF route skips this step.
 3. Gotenberg runs the stages, in order.
 4. It answers with the result, or uploads it to your webhook.
 

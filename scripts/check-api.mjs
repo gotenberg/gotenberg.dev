@@ -4,8 +4,8 @@
 // - src/data/stages.json against the stage structs of a Gotenberg checkout
 //   (GOTENBERG_SOURCE, default ../gotenberg): every op, every option name.
 // - src/data/routes.json against the same checkout: every route path, every
-//   form field the Chromium and LibreOffice routes read, every extension
-//   LibreOffice converts.
+//   form field the Chromium, LibreOffice and convert routes read, every
+//   extension LibreOffice and /forms/convert take.
 // - src/data/flags.json against the --help of a Gotenberg image
 //   (GOTENBERG_IMAGE, default gotenberg/gotenberg:9).
 // - static/openapi.yaml, the OpenAPI description the site serves, against
@@ -93,6 +93,7 @@ const modules = (p) =>
 const sourceRoutes = new Set();
 for (const file of [
   "chromium/routes.go",
+  "convert/routes.go",
   "libreoffice/routes.go",
   "pdf/routes.go",
 ]) {
@@ -118,7 +119,9 @@ compare("routes", sourceRoutes, new Set(routes.routes.map((r) => r.path)));
 // Fields: the names each form-parsing function binds. slog.String names a log
 // attribute, not a field.
 const bound = (go, fn) => {
-  const body = go.match(new RegExp(`\\nfunc ${fn}\\([^]*?\\n\\}\\n`))?.[0];
+  // fn is a function, or a method such as "(o *options) bind".
+  const name = fn.replace(/[()*]/g, "\\$&");
+  const body = go.match(new RegExp(`\\nfunc ${name}\\([^]*?\\n\\}\\n`))?.[0];
   if (!body) {
     problems.push(`fields: no func ${fn} in Gotenberg`);
     return new Set();
@@ -126,19 +129,36 @@ const bound = (go, fn) => {
   return new Set(
     [
       ...body.matchAll(
-        /(?:(?<!slog)\.|\n\s*)(?:Mandatory)?(?:Bool|String|Strings|Custom|Int|Float64|Duration|Inches|Content|PaperSize|Path|Paths)\("([A-Za-z.]+)"/g,
+        /(?:(?<!slog)\.|\n\s*)(?:Mandatory)?(?:Bool|String|Strings|Custom|Int|Float64|Duration|Inches|Content|PaperSize|Path|Paths|Cookies|ExtraHttpHeaders)\("([A-Za-z.]+)"/g,
       ),
+      ...body.matchAll(/bind(?:Length|Side|Switch)\(form, "([A-Za-z]+)"/g),
+      ...body.matchAll(/\b(FailOnLimitReached)FormField/g),
       ...body.matchAll(/api\.JSON\(form, "([A-Za-z]+)"/g),
-    ].map((m) => m[1]),
+    ].map((m) => m[1][0].toLowerCase() + m[1].slice(1)),
   );
 };
 const chromium = modules("chromium/routes.go");
 const libreoffice = modules("libreoffice/routes.go");
+const convert = modules("convert/options.go");
+const convertBound = (...methods) =>
+  new Set(methods.flatMap((m) => [...bound(convert, m)]));
 for (const [group, want] of [
   ["chromium", bound(chromium, "FormDataChromiumOptions")],
   ["chromium-pdf", bound(chromium, "FormDataChromiumPdfOptions")],
   ["chromium-screenshot", bound(chromium, "FormDataChromiumScreenshotOptions")],
   ["libreoffice", bound(libreoffice, "convertRoute")],
+  ["convert", convertBound("(o *commonOptions) bind")],
+  [
+    "convert-document",
+    convertBound("(o *documentOptions) bind", "(m *margins) bind"),
+  ],
+  [
+    "convert-page",
+    new Set([
+      ...convertBound("(o *pageOptions) bind", "(m *margins) bind"),
+      ...bound(modules("convert/resources.go"), "(o *requestOptions) bind"),
+    ]),
+  ],
 ]) {
   const got = new Set((routes.fields[group] ?? []).map((f) => f.name));
   compare(`fields ${group}`, want, got);
@@ -187,6 +207,16 @@ compare(
     [...(extensions ?? "").matchAll(/"\.([a-z0-9]+)"/g)].map((m) => m[1]),
   ),
   new Set(routes.libreofficeExtensions),
+);
+
+// Extensions: what /forms/convert accepts.
+const formats = modules("convert/formats.go").match(
+  /var formats = map\[string\]format\{([^]*?)\n\}/,
+)?.[1];
+compare(
+  "convert extensions",
+  new Set([...(formats ?? "").matchAll(/"\.([a-z0-9]+)"/g)].map((m) => m[1])),
+  new Set(routes.convertExtensions),
 );
 
 // Flags: generated, so any difference means src/data/flags.json is stale.

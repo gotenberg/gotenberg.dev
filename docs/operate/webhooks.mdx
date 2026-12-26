@@ -71,11 +71,25 @@ The webhook URL could not be reached after 5 attempts: the connection was refuse
 
 ## Retries
 
-An upload that can't connect, or that answers 429 or a 5xx, is tried four more times, waiting 1, 2, 4, then 8 seconds. Another 4xx isn't retried. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry), [`--webhook-retry-min-wait`](/docs/configuration#webhook-retry-min-wait) and [`--webhook-retry-max-wait`](/docs/configuration#webhook-retry-max-wait) tune it.
+An upload that can't connect, or that answers 429 or a 5xx, is tried four more times, waiting 1, 2, 4, then 8 seconds. Another 4xx isn't retried. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry) changes the count.
 
 ## Wait for the delivery
 
 With [`--webhook-enable-sync-mode`](/docs/configuration#webhook-enable-sync-mode), Gotenberg answers the `204` only once the upload and the event are done. The AWS Lambda and Cloud Run images turn it on, since both may freeze or stop a container that has answered.
+
+Keep the connection open until the answer. Closing it earlier stops the work, and the event is a `webhook.error` with the status 499:
+
+```json
+{
+  "event": "webhook.error",
+  "correlationId": "my-request-42",
+  "timestamp": "2026-11-01T17:02:51.123456789Z",
+  "error": {
+    "status": 499,
+    "message": "The client closed the request before its end"
+  }
+}
+```
 
 ## Download the inputs
 
@@ -94,7 +108,7 @@ An entry without an absolute `http` or `https` URL answers 400, naming `download
 
 ## Restrict the destinations
 
-Webhooks and downloads reach any address by default. [`--webhook-deny-private-ips`](/docs/configuration#webhook-deny-private-ips), [`--api-download-from-deny-private-ips`](/docs/configuration#api-download-from-deny-private-ips) and their allow and deny lists restrict them: see [Secure Gotenberg](/docs/operate/outbound).
+Webhooks and downloads reach any address by default. [`--outbound-deny`](/docs/configuration#outbound-deny) restricts them: see [Restrict outbound requests](/docs/operate/outbound).
 
 ## Next
 

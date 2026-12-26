@@ -1,0 +1,113 @@
+---
+id: html
+title: Convert HTML to PDF, built in
+sidebar_label: Convert HTML
+---
+
+Prints an HTML file to PDF. Gotenberg does it itself, without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
+
+<Endpoint path="/forms/convert/html" />
+
+## Convert a page
+
+Name the page `index.html`, and upload its assets with it:
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css"]}
+  output="invoice.pdf"
+/>
+
+The PDF is tagged for screen readers and has bookmarks for the headings.
+
+## Pick a converter
+
+This route lays out HTML and CSS made to be printed: invoices, letters, reports. It is faster than Chromium, and does less: it runs no script. A page that draws itself with JavaScript, such as one with a chart library, needs [the Chromium route](/docs/chromium/convert-html), and so does a page at a URL. [Choose a converter](/docs/convert/choose) compares them, and lists [what changes in the request](/docs/convert/choose#switch-from-chromium).
+
+A page with scripts converts without them, and the answer says so: `Gotenberg-Warnings: script-not-run`. `css-unsupported` tells that the page uses CSS this route doesn't draw. [Warnings](/docs/reference/headers#warnings) lists the codes.
+
+## Set the page size
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css"]}
+  fields={{ paperSize: "A4", marginTop: "2cm", marginBottom: "2cm" }}
+  output="invoice.pdf"
+/>
+
+Without `paperSize`, the page's CSS `@page` rule sets the size, or Letter when it has none. With both, `paperSize` wins, unless `preferCssPageSize` is `true`. The Chromium route differs: there, the CSS size waits for `preferCssPageSize`.
+
+## Print it on one page
+
+`singlePage` prints the page without a page break, on one sheet as tall as its content, such as a receipt:
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css"]}
+  fields={{ singlePage: true }}
+  output="invoice.pdf"
+/>
+
+The sheet takes its width from `paperSize` or the `@page` rule. When the rule sets the size, the sheet is at least as tall as it says. `singlePage` doesn't combine with `pages`.
+
+## Add a header and a footer
+
+Upload `header.html` and `footer.html`, as for [the Chromium route](/docs/chromium/convert-html#add-a-header-and-a-footer):
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css", "footer.html"]}
+  output="invoice.pdf"
+/>
+
+They print in the margins, and fill in the elements of class `pageNumber`, `totalPages`, `title` and `date`. A header or a footer taller than its margin makes the margin larger on the pages that show it, so it never covers the text. With no room left on the page, the answer is 400. `scale` doesn't change their size.
+
+### Pick their pages
+
+`headerPages` and `footerPages` say which pages show them, in the syntax of `pages`: `1`, `2-`, `1-3,5`, `odd`, `last`, `!1`. This handbook has no footer on its cover:
+
+<Request
+  route="/forms/convert/html"
+  dir="print"
+  files={["index.html", "print.css", "footer.html"]}
+  fields={{ footerPages: "!1" }}
+  output="handbook.pdf"
+/>
+
+A page the PDF doesn't have changes nothing. Without the file it is about, a field answers 400.
+
+### Number the pages
+
+`firstPageNumber` starts the numbers elsewhere than at 1, for a chapter of a longer document:
+
+<Request
+  route="/forms/convert/html"
+  dir="print"
+  files={["index.html", "print.css", "footer.html"]}
+  fields={{ firstPageNumber: 5 }}
+  output="handbook.pdf"
+/>
+
+The two pages read "Page 5 of 6" and "Page 6 of 6": `totalPages` gives the number of the last page. `headerPages`, `footerPages` and `pages` still count from 1.
+
+A header or a footer can also style the numbers itself, with the CSS counters `page`, `pages` for the number of pages, and `last-page` for the number of the last one. The page's own CSS can fill the margin boxes of `@page`, such as `@bottom-center`, with `page` and `pages`.
+
+## Style the print
+
+The page prints with its print styles. `emulatedMediaType: screen` prints it as a screen shows it, and `emulatedMediaFeatures` sets features such as `prefers-color-scheme`:
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css"]}
+  fields={{
+    emulatedMediaFeatures: { "prefers-color-scheme": "dark" },
+    printBackground: true,
+  }}
+  output="invoice.pdf"
+/>
+
+`printBackground` prints the page's own background, the one set on `html` and `body`. The other backgrounds always print.
+
+## Load remote assets
+
+The page may name style sheets, pictures and fonts by URL. Gotenberg fetches them, with your `cookies` and `extraHttpHeaders`, within the rules of [outbound requests](/docs/operate/outbound). One that doesn't load is left out, and the answer names the reason, such as `resource-http-status`. `failOnResourceLoadingFailed` answers 409 instead.

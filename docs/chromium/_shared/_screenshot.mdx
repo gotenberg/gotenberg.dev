@@ -8,7 +8,7 @@
   output={`${props.name}.jpeg`}
 />
 
-`format` takes `png`, the default, `jpeg` or `webp`. `quality` applies to JPEG.
+`format` takes `png`, the default, `jpeg` or `webp`. `quality`, from 1 to 100, applies to JPEG and WebP.
 
 ## Size the window
 
@@ -22,7 +22,7 @@
   output={`${props.name}.png`}
 />
 
-Without them, the image is 800 pixels wide and as tall as the page.
+Without them, the image is 800 pixels wide and as tall as the page. Images marked `loading="lazy"` load too: Chromium waits for them up to 5 seconds, then captures the page without the others.
 
 ## Capture one element
 

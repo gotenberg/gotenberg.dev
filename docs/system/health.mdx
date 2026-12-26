@@ -22,8 +22,8 @@ Reports whether Gotenberg and each of its engines are up, for probes and load ba
   }}
 />
 
-An engine that's down turns the status to `down`, with its `error`, and the answer to `503 Service Unavailable`. `HEAD /health` answers the same status, without the body:
+`details` lists the engines the image has, less the ones [`--api-disable`](/docs/configuration#api-disable) turns off: the slim image has none, and answers without it. An engine that's down turns the status to `down`, with its `error`, and the answer to `503 Service Unavailable`. `HEAD /health` answers the same status, without the body:
 
 <Request method="HEAD" route="/health" />
 
-`/health` never needs credentials, even with [authentication](/docs/configuration#api-enable-basic-auth) on, so probes work without them. Gotenberg doesn't log or trace it, unless [`--api-disable-health-check-route-telemetry`](/docs/configuration#api-disable-health-check-route-telemetry) is `false`.
+`/health` never needs credentials, even with [authentication](/docs/configuration#api-enable-basic-auth) on, so probes work without them. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

@@ -104,7 +104,7 @@ A delay is the last resort. Too short, the chart is missing. Too long, every req
 Chromium waits for the page to load, then for `waitForWindowStatus`, `waitForExpression`, `waitForSelector` and `waitDelay`, in that order. Every wait counts against [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. A wait that never ends answers `503 Service Unavailable` then, and names itself:
 
 ```text
-The selector '#never' (waitForSelector) did not become visible within the time limit. Increase it with --api-timeout (API_TIMEOUT), or check the selector.
+The selector '#never' (waitForSelector) did not become visible within the time limit of 30s. Increase it with --api-timeout (API_TIMEOUT), or check the selector.
 ```
 
 `waitDelay` must be shorter than `--api-timeout`. A longer one answers 400 right away, and names the flag:

@@ -26,7 +26,7 @@ Runs a list of stages on the PDFs you upload, in order.
 - Each stage works on what the previous one produced, so its page numbers count from that PDF.
 - The stages take the PDFs in the alphanumeric order of their names.
 - A stage names the files it needs, such as an image to stamp or a certificate, by their uploaded names. Upload them under `files`: they don't count as PDFs to process.
-- `stages` works on this route and on the [Chromium](/docs/chromium/convert-html#add-stages) and [LibreOffice](/docs/libreoffice/convert#add-stages) conversions, where the stages run on the converted PDFs. The screenshot routes, the stages' own routes and the read routes answer 400 to it.
+- `stages` works on this route and on the [Chromium](/docs/chromium/convert-html#add-stages), [LibreOffice](/docs/libreoffice/convert#add-stages) and [`/forms/convert`](/docs/convert/documents) conversions, where the stages run on the converted PDFs. The screenshot routes, the stages' own routes and the read routes answer 400 to it.
 - Each stage also has its own route, `/forms/pdf/<op>`, which takes its options as form fields, with a list or an object as JSON.
 
 ## Every stage
@@ -43,7 +43,6 @@ Gotenberg checks the order of the stages before it runs any, and answers 400 wit
 - After `encrypt`, only `optimize`, `render`, `extract-attachments` and `extract-text` may follow.
 - After `sign` or `timestamp`, only `sign`, `timestamp`, `render`, `extract-attachments` and `extract-text` may follow.
 - `encrypt` doesn't combine with `sign`, `timestamp`, or a PDF/A or Factur-X `remediate`.
-- `decrypt` doesn't combine with `sign` or `timestamp`: sign the decrypted PDF in a request of its own.
 
 ## What each stage does to the file
 
@@ -54,6 +53,25 @@ A stage either rewrites the PDF whole or appends an update to it. A signature co
 | Rewritten, signatures dropped | `select`, `delete`, `insert`, `merge`, `split`, `compose`, `encrypt`, `decrypt`, `clear-metadata`, `flatten-form`, `redact`, `remediate`, `convert-colors`, `flatten-transparency`, `optimize` |
 | Updated, signatures kept      | `rotate`, `stamp-text`, `stamp-image`, `stamp-pdf`, `set-form`, `set-metadata`, `set-bookmarks`, `attach`, `detach`, `autotag`, `sign`, `timestamp`                                            |
 | Unchanged                     | `render`, which makes images, `extract-attachments`, which returns the embedded files, and `extract-text`, which returns the text                                                              |
+
+## Encrypted PDFs
+
+A PDF that needs a password to open answers 400 without a `decrypt` stage first. One with an owner password only opens without it, and its passwords and permissions stay on the result, except on a PDF/A or a Factur-X, which are never encrypted. `merge`, `insert`, `stamp-pdf` and `compose` can't carry the encryption of one PDF over to another, and `optimize` writes a PDF decrypted: they answer 400.
+
+Start `stages` with `decrypt` to remove the encryption. It needs no `password` when the PDF opens without one. End with `encrypt` to protect the result:
+
+<Request
+  route="/forms/pdf/pipe"
+  files={["report.pdf", "annex.pdf"]}
+  stages={[
+    { op: "decrypt" },
+    { op: "merge" },
+    { op: "encrypt", ownerPassword: "secret" },
+  ]}
+  output="protected.pdf"
+/>
+
+`decrypt` works on the PDFs you process. One that `insert` or `stamp-pdf` names as `source`, and that needs a password to open, goes through [`/forms/pdf/decrypt`](/docs/pdf/decrypt) first.
 
 ## Page selections
 

@@ -10,7 +10,7 @@ You have a folder of Word documents. You want a PDF of each, in one request.
 Zip the folder, and upload the ZIP under `archives`:
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={[{ field: "archives", name: "documents.zip" }]}
   output="documents.zip"
 />
@@ -22,11 +22,13 @@ A ZIP of `annex.docx.pdf` and `report.docx.pdf`.
 ## How it works
 
 - Gotenberg unpacks `archives` as if you had uploaded each entry: see [How requests work](/docs/getting-started/requests#send-a-zip).
-- LibreOffice converts each document to a PDF named after it, and several PDFs come back in a ZIP: see [Convert office documents](/docs/libreoffice/convert).
+- Each document becomes a PDF named after it, and several PDFs come back in a ZIP: see [Convert documents](/docs/convert/documents).
+- Gotenberg converts several documents at once, up to [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency).
 
 ## Variations
 
 - One PDF: add `stages: [{"op": "merge"}]`.
-- Large folders: LibreOffice converts one document at a time, and the request must finish within [`--api-timeout`](/docs/configuration#api-timeout). Split the folder across requests, and containers: see [Run in production](/docs/operate/production).
+- Older formats, such as `.doc` or `.rtf`: use [`/forms/libreoffice/convert`](/docs/libreoffice/convert), which converts one document at a time.
+- Large folders: the request must finish within [`--api-timeout`](/docs/configuration#api-timeout). Split the folder across requests, and containers: see [Run in production](/docs/operate/production).
 - No waiting: add the [webhook headers](/docs/webhook-download), and Gotenberg uploads the ZIP when it's done.
 - Files on a server: list them in [`downloadFrom`](/docs/getting-started/requests#download-files) instead of uploading.

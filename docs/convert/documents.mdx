@@ -1,0 +1,247 @@
+---
+id: documents
+title: Convert documents to PDF, built in
+sidebar_label: Convert documents
+---
+
+import Extensions from "@site/src/components/documentation/Extensions";
+
+Converts Word, Excel, PowerPoint, OpenDocument, CSV, text and picture files to PDF. Gotenberg does it itself, without LibreOffice, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
+
+<Endpoint path="/forms/convert" />
+
+## Convert a document
+
+<Request route="/forms/convert" files={["report.docx"]} output="report.pdf" />
+
+The PDF takes the document's name, `report.docx.pdf`, unless the `Gotenberg-Output-Filename` header names it. It is tagged for screen readers, has bookmarks for the headings, and keeps form controls as fields a reader can fill.
+
+## Convert several
+
+Upload several documents, of any of the formats, to get one PDF each in a ZIP. Add a `merge` stage for one PDF instead:
+
+<Request
+  route="/forms/convert"
+  files={["report.docx", "sales.xlsx"]}
+  stages={[{ op: "merge" }]}
+  output="documents.pdf"
+/>
+
+The documents merge in the alphanumeric order of their names.
+
+## Pick a converter
+
+|                 | `/forms/convert`                                    | [`/forms/libreoffice/convert`](/docs/libreoffice/convert)  |
+| :-------------- | :-------------------------------------------------- | :--------------------------------------------------------- |
+| Formats         | The ones below                                      | Over a hundred, `.doc`, `.xls`, `.ppt` and `.rtf` included |
+| Looks like      | Word, Excel and PowerPoint for their files          | LibreOffice                                                |
+| At once         | One document per CPU, and at least two              | One document                                               |
+| What is missing | Named in [`Gotenberg-Warnings`](#read-the-warnings) | Not reported, fonts and pictures aside                     |
+
+This route is faster, except for a sheet of more than a few hundred rows, and LibreOffice reads more formats. Compare both on your own documents: neither draws every feature of every format. [Choose a converter](/docs/convert/choose) says more, and lists [what changes in the request](/docs/convert/choose#switch-from-libreoffice).
+
+## Read the warnings
+
+The answer names what the PDF lacks or draws otherwise, such as a font the server doesn't have:
+
+<Request
+  route="/forms/convert"
+  files={["fonts.docx"]}
+  output="fonts.pdf"
+  response={`HTTP/1.1 200 OK
+Content-Type: application/pdf
+Gotenberg-Warnings: missing-fonts`}
+/>
+
+[Warnings](/docs/reference/headers#warnings) lists the codes, and Gotenberg's logs give the details. Two fields turn a loss into an error: `failOnMissingFonts` answers 409, and `failOnLimitReached` answers 422 to what passes a limit rather than reduce it. Without the field, only a document still past [a limit](/docs/operate/limits#built-in-conversions) answers 422.
+
+## Set the page size
+
+<Request
+  route="/forms/convert"
+  files={["report.docx"]}
+  fields={{ paperSize: "A5" }}
+  output="report.pdf"
+/>
+
+A text document and a spreadsheet lay out again on the paper. A slide or a picture shrinks to fit it, centered, and never grows.
+
+- `paperSize` keeps the orientation of each page: in a report with one landscape page, that page stays in landscape.
+- `landscape: true` turns every page to landscape. `landscape: false` with `paperSize` turns every page to portrait, and alone changes nothing.
+- `paperWidth` and `paperHeight` give every page that exact size, whatever its orientation.
+
+Without a paper, each document keeps its own. A Word document that names none prints on Letter. A spreadsheet, a CSV or a text file that names none prints on A4, or on Letter when `locale` is a country that uses it, such as `en-US`: the same as on [the LibreOffice route](/docs/libreoffice/convert). `paperSize` wins over both.
+
+## Set the margins
+
+`marginTop`, `marginBottom`, `marginLeft` and `marginRight` replace the margins of a text document or a spreadsheet:
+
+<Request
+  route="/forms/convert"
+  files={["report.docx"]}
+  fields={{ marginLeft: "2cm", marginRight: "2cm" }}
+  output="report.pdf"
+/>
+
+A margin runs from the edge of the page to the content, as in Word and Excel. A side you leave out keeps the document's own, or 0.39 inches in a `.txt` file, and `0` removes it. Headers, footers, mirrored margins and gutters follow the [same rules](/docs/libreoffice/convert#set-the-margins) as on the LibreOffice route. A presentation or a picture has no margins: without a text document or a spreadsheet in the request, the fields answer 400.
+
+## Print a workbook
+
+A workbook prints its visible sheets. `sheets` picks others, by name, such as `["Budget","2026"]`, or by number, such as `[1,3]`:
+
+<Request
+  route="/forms/convert"
+  files={["budget.xlsx"]}
+  fields={{ sheets: ["Budget"] }}
+  output="budget.pdf"
+/>
+
+Numbers start at 1 and count the hidden sheets. The sheets print in the order of the workbook, a hidden one included when the list names it. `exportHiddenSheets` prints all the hidden ones, without a list. A sheet the workbook doesn't have answers 400.
+
+### Fit the pages
+
+`singlePage` puts each sheet on one page the size of its content:
+
+<Request
+  route="/forms/convert"
+  files={["sales.xlsx"]}
+  fields={{ singlePage: true }}
+  output="sales.pdf"
+/>
+
+The page has no margins, unless you [send some](#set-the-margins): they go around the sheet, and the page grows by as much.
+
+`fitToPagesWide` and `fitToPagesTall` keep the paper size, and shrink each sheet to at most that many pages across or down. `budget.xlsx` prints on six pages, its columns split over three. One page across keeps them together:
+
+<Request
+  route="/forms/convert"
+  files={["budget.xlsx"]}
+  fields={{ fitToPagesWide: 1, landscape: true }}
+  output="budget.pdf"
+/>
+
+The PDF has two pages. The fields replace the scale and the fit the workbook sets. A sheet prints at 100% or less. One that would need less than 10% takes more pages, and the answer [warns](#read-the-warnings) with `page-setup-unsupported`. The fields answer 400 with `singlePage`.
+
+### Repeat the header rows
+
+`repeatRows` prints the first rows of each sheet again at the top of every page. `printGridlines` and `printHeadings` draw the lines between the cells, the letters of the columns and the numbers of the rows:
+
+<Request
+  route="/forms/convert"
+  files={["budget.xlsx"]}
+  fields={{
+    repeatRows: 1,
+    printGridlines: true,
+    fitToPagesWide: 1,
+    landscape: true,
+  }}
+  output="budget.pdf"
+/>
+
+Without these fields, each sheet follows the workbook. `false` leaves out the lines or the headings a workbook asks for. `repeatRows` answers 400 with `singlePage`; the other two work with it.
+
+### Compute the formulas
+
+The PDF shows the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens: Gotenberg does it, without a field. `recalculate` computes any other workbook again. A formula Gotenberg doesn't know keeps the result the file stores, and the answer [warns](#read-the-warnings) with `content-unsupported`.
+
+## Print a CSV file
+
+Gotenberg finds the character that separates the fields: a comma, a semicolon, a tab or a bar. A `.tsv` file uses tabs. A first line such as `sep=;`, which Excel reads too, names it and doesn't print. `csvSeparators` wins over both. `csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros:
+
+<Request
+  route="/forms/convert"
+  files={["stock.csv"]}
+  fields={{ csvDetectTypes: false }}
+  output="stock.pdf"
+/>
+
+The fields for spreadsheets above apply too, except `sheets`, `exportHiddenSheets` and `recalculate`. `locale` sets how a cell reads numbers and dates: with `fr-FR`, `4,50` is a number.
+
+A `.csv`, `.tsv` or `.txt` file is read with its byte order mark, or as UTF-8, or else with the Windows code page of `locale`, such as Windows-1250 for `cs-CZ`. A file that fits none is read as Windows-1252, for Western European languages, and the answer [warns](#read-the-warnings) with `encoding-guessed`: check its accents, or send its `locale`.
+
+## Print a text document on one page {#print-a-text-document-on-one-page}
+
+`singlePage` also prints a Word or OpenDocument text on one page, as tall as its content, for reading on a screen:
+
+<Request
+  route="/forms/convert"
+  files={["report.docx"]}
+  fields={{ singlePage: true }}
+  output="report.pdf"
+/>
+
+The page keeps the width and the margins of the document, or those you send. It doesn't combine with `pages`. A `.txt` file and a presentation don't take it.
+
+## Show tracked changes
+
+A document with tracked changes prints as if every change were accepted. `showTrackedChanges` marks them instead:
+
+<Request
+  route="/forms/convert"
+  files={["changes.docx"]}
+  fields={{ showTrackedChanges: true }}
+  output="changes.pdf"
+/>
+
+Two more fields are for text documents. `updateIndexes: false` keeps the tables of contents as the file stores them. `skipEmptyPages` leaves out the blank pages Word adds so that a section starts on an odd or an even page.
+
+## Print comments
+
+`exportNotes` turns the comments of an Office or OpenDocument file into PDF annotations. `exportNotesInMargin` prints those of a text document beside the text instead. A request sets one or the other. Without them, comments don't print.
+
+## Print the speaker notes
+
+`exportNotesPages` adds a page of notes per slide after the slides, and `exportOnlyNotesPages` prints these pages alone. `exportHiddenSlides` adds the slides the show skips.
+
+## Print handouts
+
+`slidesPerPage` prints several slides on a page, to hand out:
+
+<Request
+  route="/forms/convert"
+  files={["slides.pptx"]}
+  fields={{ slidesPerPage: 6 }}
+  output="handout.pdf"
+/>
+
+It takes `1`, `2`, `3`, `4`, `6` or `9`. With `3`, ruled lines beside each slide leave room for notes. `paperSize` and `landscape` set the page of the handout. It doesn't combine with the notes pages.
+
+## Open a protected document
+
+<Request
+  route="/forms/convert"
+  files={["protected.docx"]}
+  fields={{ password: "secret" }}
+  output="report.pdf"
+/>
+
+Without the password, or with a wrong one, Gotenberg answers 400 and says which.
+
+## Make it archival and accessible
+
+The `remediate` stage makes the PDF conform, and reports what it couldn't fix:
+
+<Request
+  route="/forms/convert"
+  files={["report.docx"]}
+  stages={[
+    {
+      op: "remediate",
+      profile: ["PDF/A-2b", "PDF/UA-1"],
+      title: "Annual report",
+    },
+  ]}
+  output="report.pdf"
+  response={`HTTP/1.1 200 OK
+Content-Type: application/pdf
+Gotenberg-Remediation-Residual: 0
+Gotenberg-Remediation-Rolled-Back: 0`}
+/>
+
+[Stages](/docs/pdf/pipe) lists what else can run on the PDF.
+
+## Formats
+
+<Extensions of="convert" />
+
+A file with another extension answers 400, and the message names the route that reads it, such as [`/forms/convert/html`](/docs/convert/html) for an HTML file. So does a field that applies to none of the documents, such as `sheets` with a `.docx` alone.

@@ -20,6 +20,7 @@ The route is off until you set [`--api-enable-debug-route`](/docs/configuration#
     modules: [
       "api",
       "chromium",
+      "convert",
       "libreoffice",
       "libreoffice-api",
       "pdf",
@@ -31,12 +32,12 @@ The route is off until you set [`--api-enable-debug-route`](/docs/configuration#
       pdf: { litho_version: "v…" },
     },
     flags: {
-      "api-body-limit": "",
+      "api-body-limit": "none",
       "api-port": "3000",
       "api-timeout": "30s",
-      "chromium-max-concurrency": "6",
+      "chromium-max-concurrency": "auto",
     },
   }}
 />
 
-lok is the library that drives LibreOffice, litho the one that edits PDFs. The answer gives their versions in full, and lists every flag; the example shows four. It reveals your configuration, so keep the route away from the public: with [authentication](/docs/configuration#api-enable-basic-auth) on, it needs credentials like the other routes. Gotenberg doesn't log or trace it, unless [`--api-disable-debug-route-telemetry`](/docs/configuration#api-disable-debug-route-telemetry) is `false`.
+lok is the library that drives LibreOffice, litho the one that edits PDFs. The answer gives their versions in full, and lists every flag; the example shows four. It reveals your configuration, so keep the route away from the public: with [authentication](/docs/configuration#api-enable-basic-auth) on, it needs credentials like the other routes. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

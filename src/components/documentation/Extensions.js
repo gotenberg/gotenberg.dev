@@ -1,11 +1,12 @@
 import React from "react";
 import data from "@site/src/data/routes.json";
 
-// The extensions LibreOffice converts, as one line of code spans.
-export default function Extensions() {
+// The extensions a conversion route takes, as one line of code spans: the ones
+// of LibreOffice, or of /forms/convert with of="convert".
+export default function Extensions({ of = "libreoffice" }) {
   return (
     <p>
-      {data.libreofficeExtensions.map((extension, i) => (
+      {data[`${of}Extensions`].map((extension, i) => (
         <React.Fragment key={extension}>
           {i > 0 && " "}
           <code>.{extension}</code>

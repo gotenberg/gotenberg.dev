@@ -5,7 +5,8 @@
 // The answer of a route or stage whose data names none: a PDF, or a ZIP.
 export const DEFAULT_PRODUCES = ["application/pdf", "application/zip"];
 
-// A stage's own route: /forms/pdf/<op>, its options as form fields.
+// A stage's own route: /forms/pdf/<op>, its options as form fields, after the
+// fields the route alone takes (routeInput).
 export function stageEndpoint(stages, op) {
   const stage = stages.stages.find((s) => s.op === op);
   if (!stage) throw new Error(`no stage "${op}" in src/data/stages.json`);
@@ -19,6 +20,7 @@ export function stageEndpoint(stages, op) {
     to: `/docs/pdf/${op}`,
     input: [
       { name: "files", type: "file[]", required: true, description: files },
+      ...(stage.routeInput ?? []),
     ],
     sections: [{ key: "options", fields: stage.options }],
     response:
@@ -28,7 +30,9 @@ export function stageEndpoint(stages, op) {
 }
 
 // A route of routes.json, its field groups split into sections, each keyed
-// by its section, or by its group when it has none.
+// by its section, or by its group when it has none. A field several routes
+// share can have a description for those that take another group, under
+// "descriptions".
 export function routeEndpoint(routes, path) {
   const r = routes.routes.find((x) => x.path === path);
   if (!r) throw new Error(`no route "${path}" in src/data/routes.json`);
@@ -38,7 +42,12 @@ export function routeEndpoint(routes, path) {
     const bySection = [...new Set(fields.map((f) => f.section))];
     return bySection.map((section) => ({
       key: section ?? group,
-      fields: fields.filter((f) => f.section === section),
+      fields: fields
+        .filter((f) => f.section === section)
+        .map((f) => {
+          const own = r.groups.find((g) => f.descriptions?.[g]);
+          return own ? { ...f, description: f.descriptions[own] } : f;
+        }),
     }));
   });
   return {

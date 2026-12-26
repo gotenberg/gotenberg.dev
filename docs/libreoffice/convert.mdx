@@ -6,7 +6,7 @@ sidebar_label: Convert to PDF
 
 import Extensions from "@site/src/components/documentation/Extensions";
 
-Converts Word, Excel, PowerPoint and OpenDocument files, and over a hundred other formats, to PDF with LibreOffice.
+Converts Word, Excel, PowerPoint and OpenDocument files, and over a hundred other formats, to PDF with LibreOffice. [`/forms/convert`](/docs/convert/documents) converts the most common ones faster, large sheets aside, and without it: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/libreoffice/convert" />
 
@@ -65,7 +65,30 @@ LibreOffice takes the `paperSize`, `paperWidth`, `paperHeight` and `landscape` f
   output="report.pdf"
 />
 
-Without them, each document keeps the page size it defines, and a spreadsheet, CSV or text file that defines none comes out A4. Without `paperSize`, set both `paperWidth` and `paperHeight`, or neither. The margins, headers and footers come from the document.
+Without them, each document keeps the page size it defines, and a spreadsheet, CSV or text file that defines none comes out A4. Without `paperSize`, set both `paperWidth` and `paperHeight`, or neither.
+
+- `paperSize` keeps the orientation of each page: in a report with one landscape page, that page stays in landscape.
+- `landscape: true` turns every page to landscape. `landscape: false` with `paperSize` turns every page to portrait, and alone changes nothing.
+- `paperWidth` and `paperHeight` give every page that exact size, whatever its orientation.
+- A text document and a spreadsheet lay out again on the paper. A slide, a drawing or a picture shrinks to fit it, centered, and never grows.
+
+## Set the margins
+
+`marginTop`, `marginBottom`, `marginLeft` and `marginRight` replace the margins of a text document or a spreadsheet, on every page. A length is in inches, or has a unit:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  fields={{ marginLeft: "2cm", marginRight: "2cm" }}
+  output="report.pdf"
+/>
+
+A margin runs from the edge of the page to the content, as in Word and Excel. A side you leave out keeps the document's own, and `0` removes it.
+
+- A header or a footer keeps its distance from the edge. When the margin gets too small for it, it moves toward the edge, then pushes the content.
+- In a document with mirrored margins, `marginLeft` is the inside margin. A margin also replaces a gutter on its side.
+- A presentation, a drawing or a picture has no margins, and ignores the fields.
+- Margins that leave no room for the content answer 400, and the message names the fields to lower.
 
 ## Format for a locale
 
@@ -80,7 +103,7 @@ Some formats follow the reader's locale: Excel's short and long dates, its thous
 
 The dates read `08.01.2026` and the amounts `1.234.567,89 €`. Content that carries its own language, such as a Word document written in French, keeps it. The locale also sets the page size of a document that defines none: Letter for `en-US`, A4 for most others.
 
-## Fit a spreadsheet on one page
+## Fit a spreadsheet to its pages {#fit-a-spreadsheet-on-one-page}
 
 A spreadsheet spreads over as many pages as its print settings ask. `sales.csv` gives three. `singlePage` puts each sheet on one page:
 
@@ -90,6 +113,104 @@ A spreadsheet spreads over as many pages as its print settings ask. `sales.csv` 
   fields={{ singlePage: true }}
   output="sales.pdf"
 />
+
+The page takes the size of the sheet, without the margins the workbook sets. [The margins you send](#set-the-margins) go around the sheet, and the page grows by as much. To print on paper, shrink the sheet with `fitToPagesWide` and `fitToPagesTall` instead. `budget.xlsx` has a column per month, and prints on six A4 pages, its columns split over three. One page across keeps them together, on as many pages down as the rows need:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["budget.xlsx"]}
+  fields={{ fitToPagesWide: 1, landscape: true }}
+  output="budget.pdf"
+/>
+
+The PDF has two pages. `landscape` and [smaller margins](#set-the-margins) leave more room, so the text shrinks less.
+
+The fields replace the scale and the fit the workbook sets, on every sheet. A sheet prints at 100% or less, and one that would need less than 10% takes more pages. With both fields, it fits both ways. They answer 400 with `singlePage`.
+
+A sheet whose only column is wider than the page counts as one page across, so LibreOffice cuts it: use `singlePage`.
+
+## Pick the sheets
+
+A workbook prints its visible sheets. `sheets` picks others, by name or by number:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["budget.xlsx"]}
+  fields={{ sheets: ["Budget"] }}
+  output="budget.pdf"
+/>
+
+- Numbers start at 1 and count the hidden sheets: `[1,3]`. A list holds names or numbers, not both.
+- The sheets print in the order of the workbook, whatever the order of the list.
+- A hidden sheet that the list names prints. `exportHiddenSheets` prints them all, without a list.
+- A sheet the workbook doesn't have answers 400. With several workbooks, each needs every sheet of the list.
+- In a request that mixes documents, `sheets` applies to the workbooks alone. Without a workbook, it answers 400.
+
+A link to a sheet that doesn't print keeps its text and leads nowhere.
+
+## Repeat the header rows
+
+`repeatRows` prints the first rows of each sheet again at the top of every page. `printGridlines` and `printHeadings` draw the lines between the cells, the letters of the columns and the numbers of the rows:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["budget.xlsx"]}
+  fields={{
+    repeatRows: 1,
+    printGridlines: true,
+    fitToPagesWide: 1,
+    landscape: true,
+  }}
+  output="budget.pdf"
+/>
+
+Without these fields, each sheet follows the workbook. `false` leaves out the lines or the headings a workbook asks for. `repeatRows`, and the other two at `true`, answer 400 with `singlePage`.
+
+## Compute the formulas
+
+LibreOffice prints the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens: LibreOffice does it, without a field. It changes nothing when more than 2,000 formulas would give an error.
+
+`recalculate` computes the formulas of any spreadsheet, such as a workbook that a program changed without marking it:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["budget.xlsx"]}
+  fields={{ recalculate: true }}
+  output="budget.pdf"
+/>
+
+Either way, a formula LibreOffice can't compute keeps the result the file stores, and a large workbook takes longer.
+
+## Read a CSV file
+
+In a `.csv` file, commas, semicolons and tabs all separate the fields, and in a `.tsv` file, tabs. A first line such as `sep=;`, which Excel reads too, names another and doesn't print. Any other file with decimal commas needs `csvSeparators`, or `4,50` takes two cells. `csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros. This file needs both:
+
+```csv title="stock.csv"
+Code;Product;Price
+00123;Espresso cup;4,50
+00124;Milk jug;12,90
+01050;Café filter;3,20
+```
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["stock.csv"]}
+  fields={{ csvSeparators: ";", csvDetectTypes: false }}
+  output="stock.pdf"
+/>
+
+cURL cuts a value at a `;`, so it sends this one with `--form-string`. `\t` stands for a tab. Without a `.csv` or a `.tsv` file, both fields answer 400.
+
+### Text encodings
+
+Gotenberg finds the encoding of a `.csv`, `.tsv` or `.txt` file in this order:
+
+1. The byte order mark of the file.
+2. UTF-8, when the file is valid UTF-8.
+3. The Windows code page of [`locale`](#locale), such as Windows-1250 for `cs-CZ`.
+4. Windows-1252, when the text looks Western European. LibreOffice guesses otherwise.
+
+If accents come out wrong, save the file as UTF-8, or send its `locale`.
 
 ## Show tracked changes
 
@@ -104,9 +225,33 @@ A document with tracked changes converts as if every change were accepted: delet
 
 The PDF shows the deleted sentence struck through and the inserted one underlined, with a bar in the margin next to the changed line.
 
+## Print comments and speaker notes
+
+- `exportNotes` turns comments into PDF annotations, and `exportNotesInMargin` prints them beside the text.
+- `exportNotesPages` adds the notes pages of a presentation after its slides. `exportOnlyNotesPages` prints them without the slides:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["slides.pptx"]}
+  fields={{ exportOnlyNotesPages: true }}
+  output="notes.pdf"
+/>
+
+`exportHiddenSlides` prints the slides the show skips. [`slidesPerPage`](/docs/convert/documents#print-handouts), for handouts, is on `/forms/convert` only.
+
+## Pick pages
+
+`nativePages` exports a selection, which is faster than the whole document. It counts pages before anything is left out:
+
+- In a presentation, the hidden slides count. Slide 3 is `3`, whether or not slide 2 is hidden.
+- In a workbook, only the pages of the sheets that print count.
+- A selection with no page to print, such as one past the end or a hidden slide alone, answers 400.
+
+A link to a page left out keeps its text and leads nowhere. The [`select` stage](/docs/pdf/select) picks pages of the PDF instead.
+
 ## Fail on missing fonts
 
-A document that uses a font the server lacks converts with a replacement font, which can change its line breaks and page count. Gotenberg logs a warning naming the fonts. `failOnMissingFonts` fails the request instead:
+A document that uses a font the server lacks converts with a replacement font, which can change its line breaks and page count. Gotenberg logs a warning naming the fonts, and the answer lists `missing-fonts` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). `failOnMissingFonts` fails the request instead:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -205,7 +350,7 @@ Encryption comes last: only `optimize` and `render` may follow it.
   output="report.pdf"
 />
 
-A PDF/A or Factur-X can't be encrypted, and an encrypted PDF can't be signed: the [order rules](/docs/pdf/pipe#order-rules) answer 400 first.
+A PDF/A or Factur-X can't be encrypted, and a list doesn't combine `encrypt` with `sign`: the [order rules](/docs/pdf/pipe#order-rules) answer 400 first.
 
 `render` previews the document. This request answers the PDF and a thumbnail of its first page:
 

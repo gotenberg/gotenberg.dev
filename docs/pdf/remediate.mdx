@@ -48,7 +48,7 @@ Pick the level your archive or portal asks for. Without one, PDF/A-4 is the late
 <Request
   route="/forms/pdf/remediate"
   files={["report.pdf"]}
-  fields={{ profile: "PDF/UA-1", language: "en-US" }}
+  fields={{ profile: "PDF/UA-1", title: "Annual report", language: "en-US" }}
   output="report.pdf"
   response={`HTTP/1.1 200 OK
 Content-Type: application/pdf
@@ -56,7 +56,10 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-- `language` sets the document's language, `en` by default. Screen readers pick their voice from it.
+PDF/UA requires a title and a language. Gotenberg invents neither: the residual counts the one that's missing.
+
+- `title` names a PDF that has no title. A PDF that has one keeps it: change it with [`set-metadata`](/docs/pdf/set-metadata).
+- `language` sets the language of a PDF that states none. Screen readers pick their voice from it.
 - `figureAltText` gives a description to the figures that lack one. Better, write the `alt` text in your HTML.
 
 ## Make it PDF/A and PDF/UA
@@ -66,7 +69,11 @@ A PDF can be archival and accessible at once. Give `profile` a PDF/A profile and
 <Request
   route="/forms/pdf/remediate"
   files={["report.pdf"]}
-  fields={{ profile: ["PDF/A-2b", "PDF/UA-1"], language: "en-US" }}
+  fields={{
+    profile: ["PDF/A-2b", "PDF/UA-1"],
+    title: "Annual report",
+    language: "en-US",
+  }}
   output="report.pdf"
   response={`HTTP/1.1 200 OK
 Content-Type: application/pdf

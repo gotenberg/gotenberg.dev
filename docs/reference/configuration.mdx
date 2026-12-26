@@ -27,12 +27,30 @@ services:
     image: gotenberg/gotenberg:9
     environment:
       API_TIMEOUT: 60s
-      CHROMIUM_DENY_PRIVATE_IPS: "true"
+      OUTBOUND_DENY: private
 ```
 
 - The variable wins when you set both.
-- A list takes repeated flags, or comma-separated values: `WEBHOOK_ALLOW_LIST=^https://hooks\.example\.com/,^https://events\.example\.com/`. A list you set replaces its default.
-- A duration takes a unit: `30s`, `5m`. A size takes one too: `5MB`, `1GB`.
+- A list takes repeated flags, or comma-separated values: `OUTBOUND_DENY=private,.corp.example`.
+- A duration takes a unit: `30s`, `5m`. A size takes one too: `5MB`, `1GiB`.
+- `auto` lets Gotenberg work the value out, from the container's memory and CPU for most flags, and it logs what it chose at startup. `none` sets no limit. A value you set always wins.
+
+## Start with these
+
+Most deployments need none of the flags, or a few of these:
+
+| To                                     | Set                                                                                                                                                                                                                                    |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Change the port                        | [`--api-port`](/docs/configuration#api-port)                                                                                                                                                                                           |
+| Bound a request                        | [`--api-timeout`](/docs/configuration#api-timeout), [`--api-body-limit`](/docs/configuration#api-body-limit)                                                                                                                           |
+| Turn features off                      | [`--api-disable`](/docs/configuration#api-disable), [`--chromium-disable-javascript`](/docs/configuration#chromium-disable-javascript)                                                                                                 |
+| Keep requests off your private network | [`--outbound-deny`](/docs/configuration#outbound-deny), [`--outbound-deny-except`](/docs/configuration#outbound-deny-except)                                                                                                           |
+| Start the engines with the container   | [`--chromium-auto-start`](/docs/configuration#chromium-auto-start), [`--libreoffice-auto-start`](/docs/configuration#libreoffice-auto-start)                                                                                           |
+| Convert more, or less, at once         | [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency), [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency)                                                                               |
+| Refuse work past a queue length        | [`--chromium-max-queue-size`](/docs/configuration#chromium-max-queue-size), [`--libreoffice-max-queue-size`](/docs/configuration#libreoffice-max-queue-size), [`--convert-max-queue-size`](/docs/configuration#convert-max-queue-size) |
+| Log more, or less                      | [`--log-level`](/docs/configuration#log-level)                                                                                                                                                                                         |
+
+The others tune what already adapts to the container, or serve one precise need.
 
 ## Flags
 
@@ -46,6 +64,16 @@ The HTTP server: port, limits, timeouts, authentication, and the files Gotenberg
 
 <ConfigReference module="api" />
 
+### Outbound requests
+
+What Gotenberg may reach when a request names a URL. [Restrict outbound requests](/docs/operate/outbound) explains them.
+
+<ConfigReference module="outbound" />
+
+### Shared
+
+<ConfigReference module="shared" />
+
 ### Chromium
 
 <ConfigReference module="chromium" />
@@ -54,9 +82,15 @@ The HTTP server: port, limits, timeouts, authentication, and the files Gotenberg
 
 <ConfigReference module="libreoffice" />
 
+### Conversions
+
+The `/forms/convert` routes.
+
+<ConfigReference module="convert" />
+
 ### PDF
 
-How litho processes PDFs, and the timestamp authorities the `sign` and `timestamp` stages may call.
+How litho processes PDFs.
 
 <ConfigReference module="pdf" />
 
@@ -70,6 +104,6 @@ How litho processes PDFs, and the timestamp authorities the `sign` and `timestam
 
 ### Gotenberg
 
-The process itself: startup banner, debug data, graceful shutdown.
+The process itself: graceful shutdown.
 
 <ConfigReference module="gotenberg" />

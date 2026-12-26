@@ -30,7 +30,7 @@
     },
     {
       "op": "split",
-      "summary": "Cuts each PDF into several, which come back in a ZIP: `report_0.pdf`, `report_1.pdf`… The stages after it run on each part.",
+      "summary": "Cuts each PDF into several, which come back in a ZIP: `report_0.pdf`, `report_1.pdf`… The stages after it run on each part. One request makes 1,000 parts at most, or one per page when it has more pages.",
       "options": [
         {
           "name": "every",
@@ -642,7 +642,15 @@
             "op": "flatten-transparency"
           }
         ]
-      }
+      },
+      "routeInput": [
+        {
+          "name": "failOnLimitReached",
+          "type": "boolean",
+          "default": "false",
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`."
+        }
+      ]
     },
     {
       "op": "convert-colors",
@@ -708,7 +716,7 @@
     },
     {
       "op": "autotag",
-      "summary": "Infers a structure tree for an untagged PDF, so screen readers can follow it. PDF/UA requires one.",
+      "summary": "Infers a structure tree for an untagged PDF, so screen readers can follow it. PDF/UA requires one. A PDF it can't tag stays as it is, with a `not-tagged` [warning](/docs/reference/headers#warnings): put `autotag` before the stamps, which mark the content of the pages.",
       "options": [],
       "example": {
         "files": ["report.pdf"],
@@ -853,13 +861,13 @@
     },
     {
       "op": "optimize",
-      "summary": "Rewrites the PDF to shrink it. Every option is on unless you turn it off. A signed PDF answers 400 unless `dropSignatures` is on, and an encrypted one unless the stages decrypt or encrypt it.",
+      "summary": "Rewrites the PDF to shrink it. The passes that lose nothing are on unless you turn them off. `imageQuality` and `maxImageDpi` trade image quality for size, and are off unless you set them. A signed PDF answers 400 unless `dropSignatures` is on, and an encrypted one unless the stages decrypt or encrypt it.",
       "options": [
         {
           "name": "objectStreams",
           "type": "boolean",
           "default": "true",
-          "description": "Packs objects into compressed object streams."
+          "description": "Packs objects into compressed object streams. When off, a PDF that already has object streams keeps them."
         },
         {
           "name": "dedup",
@@ -872,6 +880,16 @@
           "type": "boolean",
           "default": "true",
           "description": "Recompresses images without losing quality."
+        },
+        {
+          "name": "imageQuality",
+          "type": "integer",
+          "description": "Encodes the images again as JPEG, at this quality, from 1 to 100, when that makes them clearly smaller. `75` suits photos on screen and on paper. Images of a few colors, such as logos and scans in black and white, stay lossless, and a JPEG at this quality or below stays as it is."
+        },
+        {
+          "name": "maxImageDpi",
+          "type": "integer",
+          "description": "Shrinks the images drawn at more than one and a half times this resolution down to it, in dots per inch, 1 or more: `150` for a screen, `300` for print."
         },
         {
           "name": "compressStreams",
@@ -984,10 +1002,14 @@
           "description": "`PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. A list pairs a PDF/A profile, or `Factur-X`, with the PDF/UA profile of its PDF version: PDF/A-1 to PDF/A-3 with `PDF/UA-1`, PDF/A-4 with `PDF/UA-2`."
         },
         {
+          "name": "title",
+          "type": "string",
+          "description": "The title of a PDF that has none. A PDF that states one keeps it. PDF/UA requires one."
+        },
+        {
           "name": "language",
           "type": "string",
-          "default": "en",
-          "description": "The document's language, as a BCP 47 tag such as `de-DE`."
+          "description": "The language of a PDF that states none, as a BCP 47 tag such as `de-DE`. PDF/UA requires one."
         },
         {
           "name": "aggressive",
@@ -1122,7 +1144,7 @@
     },
     {
       "op": "render",
-      "summary": "Draws pages as images, which come back in a ZIP next to the PDF: `report_1.png`. `/forms/pdf/render` returns the images alone.",
+      "summary": "Draws pages as images, which come back in a ZIP next to the PDF: `report_1.png`. `/forms/pdf/render` returns the images alone. One request draws 1,000 images at most, or one per page when it has more pages.",
       "options": [
         {
           "name": "pages",
@@ -1161,7 +1183,15 @@
         "output": "report.zip"
       },
       "response": "The image, or a ZIP of the images when there are several.",
-      "produces": ["image/png", "image/jpeg", "application/zip"]
+      "produces": ["image/png", "image/jpeg", "application/zip"],
+      "routeInput": [
+        {
+          "name": "failOnLimitReached",
+          "type": "boolean",
+          "default": "false",
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`."
+        }
+      ]
     }
   ]
 }

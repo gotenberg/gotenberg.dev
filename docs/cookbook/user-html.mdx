@@ -10,16 +10,13 @@ You let your users write HTML, such as an invoice or a letter template, and prin
 ```yaml title="compose.yaml"
 services:
   gotenberg:
-    image: gotenberg/gotenberg:9
+    image: gotenberg/gotenberg:9-slim
     environment:
-      CHROMIUM_DENY_PRIVATE_IPS: "true"
-      CHROMIUM_DISABLE_JAVASCRIPT: "true"
-      API_DISABLE_DOWNLOAD_FROM: "true"
-      WEBHOOK_DENY_PRIVATE_IPS: "true"
-      PDF_DENY_PRIVATE_IPS: "true"
+      OUTBOUND_DENY: private
+      API_DISABLE: download-from,webhook
       API_BODY_LIMIT: 20MB
       API_TIMEOUT: 30s
-      CHROMIUM_MAX_QUEUE_SIZE: "20"
+      CONVERT_MAX_QUEUE_SIZE: "20"
 ```
 
 ## Request
@@ -27,7 +24,7 @@ services:
 Your backend sends the user's HTML as usual:
 
 <Request
-  route="/forms/chromium/convert/html"
+  route="/forms/convert/html"
   files={["index.html", "style.css"]}
   output="invoice.pdf"
 />
@@ -38,13 +35,14 @@ The PDF prints as before. An image or a style sheet the HTML points at an intern
 
 ## How it works
 
-- `CHROMIUM_DENY_PRIVATE_IPS` keeps the HTML's images, style sheets, fonts and iframes off your private network, and a cloud's metadata service: see [Restrict outbound requests](/docs/operate/outbound).
-- `CHROMIUM_DISABLE_JAVASCRIPT` stops the user's scripts, which could call any URL or loop forever.
-- `API_DISABLE_DOWNLOAD_FROM`, `WEBHOOK_DENY_PRIVATE_IPS` and `PDF_DENY_PRIVATE_IPS` close the other ways a request reaches a URL: a download, a webhook, and the timestamp authority of a `sign` or `timestamp` stage.
+- [`/forms/convert/html`](/docs/convert/html) runs no script, and the slim image has no browser to attack: the user's scripts can neither call a URL nor loop forever.
+- `OUTBOUND_DENY` keeps the HTML's images, style sheets, fonts and iframes off your private network, and a cloud's metadata service: see [Restrict outbound requests](/docs/operate/outbound).
+- `API_DISABLE` turns off two other ways a request names a URL: a download and a webhook.
 - The size limit, the timeout and the queue cap keep one request, or a burst, from exhausting the container: see [Limit resources](/docs/operate/limits).
 
 ## Variations
 
-- The templates need your own assets: upload them with the page, or allow your asset host with `CHROMIUM_ALLOW_LIST`, together with `^file:///tmp/` for the files uploaded with the page.
-- The templates need scripts: keep JavaScript on, and keep the timeout short.
+- The templates need your own assets: upload them with the page, or let your asset host through with `OUTBOUND_DENY_EXCEPT`.
+- The templates need all of Chromium's CSS: use the full image and [`/forms/chromium/convert/html`](/docs/chromium/convert-html), with `CHROMIUM_DISABLE_JAVASCRIPT: "true"` and `CHROMIUM_MAX_QUEUE_SIZE`.
+- The templates need scripts: the same, with JavaScript on and a short timeout.
 - Users send URLs, not HTML: the same settings apply to `/forms/chromium/convert/url`.

@@ -40,6 +40,8 @@ Without `pages`, Gotenberg draws them all:
 
 The ZIP holds `report_1.png`, `report_2.png` and `report_3.png`.
 
+One request may draw 1,000 images, or one per page of its PDFs when that is more: a long PDF always renders whole. A request that asks for more answers 400 before it writes any. [Splits and images](/docs/operate/limits#splits-and-images) says how they count.
+
 ## Render after other stages
 
 `render` comes last in a list of stages. On its own, it answers the images only. After other stages, the ZIP holds the PDF too, next to its images:

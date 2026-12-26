@@ -5,6 +5,7 @@ sidebar_label: Convert URL
 ---
 
 import Url from "./_shared/_url.mdx";
+import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
 import PageSize from "./_shared/_page-size.mdx";
 import HeadersFooters from "./_shared/_headers-footers.mdx";
@@ -43,6 +44,12 @@ The URL starts with `http://` or `https://`. A `file://` URL answers 400: upload
 />
 
 <Print
+  route="/forms/chromium/convert/url"
+  fields={{ url: "https://example.com" }}
+  output="example.pdf"
+/>
+
+<Emulate
   route="/forms/chromium/convert/url"
   fields={{ url: "https://example.com" }}
   output="example.pdf"

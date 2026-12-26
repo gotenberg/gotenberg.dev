@@ -53,7 +53,7 @@ List URLs in `downloadFrom` and Gotenberg downloads them before it starts, as if
   run={false}
 />
 
-Gotenberg names each file by its `filename`, else by the server's `Content-Disposition` header, else by the end of the URL path when it has an extension, as object stores such as S3 serve it. Nothing naming the file answers 400. A `url` that isn't an absolute `http` or `https` one answers 400, naming `downloadFrom` and the entry. Operators can turn the feature off with [`--api-disable-download-from`](/docs/configuration#api-disable-download-from).
+Gotenberg names each file by its `filename`, else by the server's `Content-Disposition` header, else by the end of the URL path when it has an extension, as object stores such as S3 serve it. Nothing naming the file answers 400. A `url` that isn't an absolute `http` or `https` one answers 400, naming `downloadFrom` and the entry. Operators can turn the feature off with [`--api-disable`](/docs/configuration#api-disable)`=download-from`.
 
 ## Add stages
 
@@ -71,7 +71,7 @@ A stage is one operation on a PDF: merge, stamp, sign, make PDF/A, and so on. Li
 
 - Gotenberg runs the stages in order, on the PDFs the request makes.
 - A stage that needs a file, such as an image to stamp, names it: upload the file with the others.
-- `stages` works on the Chromium conversion routes, the LibreOffice route and `/forms/pdf/pipe`. The screenshot routes, the single-stage routes such as `/forms/pdf/merge`, and the read routes answer 400 to it.
+- `stages` works on the routes that convert to PDF and on `/forms/pdf/pipe`. The screenshot routes, the single-stage routes such as `/forms/pdf/merge`, and the read routes answer 400 to it.
 
 [Run stages](/docs/pdf/pipe) lists them all, and each has its own page.
 

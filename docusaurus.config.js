@@ -181,7 +181,7 @@ module.exports = {
               href: "pathname:///openapi.yaml",
             },
             {
-              label: "Upgrade from 8.x",
+              label: "Upgrade",
               to: "/docs/getting-started/upgrade",
             },
             {

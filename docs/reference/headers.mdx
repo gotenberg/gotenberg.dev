@@ -15,11 +15,56 @@ The routes read the request headers below, and their answers carry the response 
 
 <HeaderTable kind="response" />
 
+## Warnings
+
+`Gotenberg-Warnings` says what an output lacks, or draws otherwise than its input. The PDF is there, with a 200: read the header to decide whether it will do. Each entry is a code, then what to do about it. Ten entries at most, in alphabetical order, cover all the documents of the request:
+
+```text
+Gotenberg-Warnings: missing-fonts: some fonts are not installed and others replace them; send failOnMissingFonts=true to get their names, script-not-run: this route runs no script; use the Chromium routes on an image with Chromium if the page needs them
+```
+
+To read it in a program, split the header at `, `, then each entry at its first `: `. Test the code: it stays the same, while the text after it may change.
+
+| Code                         | Meaning                                                                                                                                   |
+| :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing-fonts`              | A font the document uses is not on the server. Another draws its text.                                                                    |
+| `font-not-loaded`            | A font the document carries, or its CSS names, does not load.                                                                             |
+| `missing-glyph`              | No font has a character, which prints as an empty box, or blank for an emoji.                                                             |
+| `text-not-laid-out`          | A text could not be laid out, and is left out.                                                                                            |
+| `css-unsupported`            | A CSS rule this route does not apply.                                                                                                     |
+| `css-invalid`                | A CSS value that is not valid.                                                                                                            |
+| `resource-refused`           | A style sheet, a picture or a font at a place the page may not read.                                                                      |
+| `resource-http-status`       | A server answered a resource with an error status.                                                                                        |
+| `resource-failed`            | A resource that does not exist, does not load, or that an [outbound rule](/docs/operate/outbound) refuses.                                |
+| `script-not-run`             | The page has scripts, which only [Chromium](/docs/chromium/convert-html) runs.                                                            |
+| `picture-format-unsupported` | A picture in a format Gotenberg does not read. It is left out.                                                                            |
+| `picture-missing`            | A picture the document links to, but does not hold.                                                                                       |
+| `picture-unreadable`         | A damaged picture. It is left out.                                                                                                        |
+| `image-reduced`              | A stage drew a large image at a lower resolution.                                                                                         |
+| `not-tagged`                 | `autotag` could not tag a PDF, which stays without tags.                                                                                  |
+| `pictures-downscaled`        | LibreOffice route: `downscaleImagesTo` shrank pictures.                                                                                   |
+| `pictures-not-downscaled`    | LibreOffice route: `downscaleImagesTo` could not shrink a picture, which stays as it is.                                                  |
+| `chart-no-cache`             | A chart whose file does not store its values. Save the document again to store them.                                                      |
+| `part-malformed`             | A damaged part of the document, left out or drawn with defaults.                                                                          |
+| `form-widget-omitted`        | A form control prints as its text, as an empty frame, or not at all.                                                                      |
+| `form-field-omitted`         | A form control prints, but can't be filled in.                                                                                            |
+| `link-unresolved`            | A link to a place the document does not have. Its text prints.                                                                            |
+| `value-format-unsupported`   | A number, a date or a list numbering prints in a default format.                                                                          |
+| `page-setup-unsupported`     | A page size, a margin, a header or a footer prints otherwise, or a sheet takes more pages than `fitToPagesWide` or `fitToPagesTall` asks. |
+| `content-unsupported`        | Another feature of the document is left out or drawn simpler.                                                                             |
+| `single-page-split`          | Chromium routes: the content is too tall for the page of `singlePage`, and takes several.                                                 |
+| `encoding-guessed`           | A text or CSV file does not say its encoding, and Gotenberg read it as Windows-1252. Check its accents.                                   |
+| `limit-reached`              | Content past a limit is left out, cut short or drawn simpler.                                                                             |
+
+Gotenberg's logs give the details at warn level, such as the name of the font. The [`/forms/convert`](/docs/convert/documents) routes give most of these codes. The [Chromium routes](/docs/chromium/convert-html#fail-on-missing-fonts) give `missing-fonts`, and `single-page-split` for a PDF. The [LibreOffice route](/docs/libreoffice/convert) gives `missing-fonts` and its own two. The `autotag` stage gives `not-tagged`. The `render` stage gives `image-reduced` and `missing-glyph`, and `flatten-transparency` gives `image-reduced`, and `picture-unreadable` for a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) too. New codes may come with a minor release: ignore the ones you don't know.
+
+`failOnMissingFonts` and `failOnLimitReached` turn some of these warnings into errors, on the routes that take them.
+
 ## Webhook requests
 
 With `Gotenberg-Webhook-Url`, Gotenberg makes two requests once the work is done.
 
-The upload sends the result to `Gotenberg-Webhook-Url`, with the method of `Gotenberg-Webhook-Method`. It carries the result's `Content-Type`, `Content-Disposition`, `Gotenberg-Trace`, `Gotenberg-Version`, the remediation headers when they apply, and your extra headers.
+The upload sends the result to `Gotenberg-Webhook-Url`, with the method of `Gotenberg-Webhook-Method`. It carries the result's `Content-Type`, `Content-Disposition`, `Gotenberg-Trace`, `Gotenberg-Version`, the warnings and the remediation headers when they apply, and your extra headers.
 
 The event goes to `Gotenberg-Webhook-Events-Url` as a JSON `POST`, with `Gotenberg-Trace`, `Gotenberg-Version` and your extra headers:
 
