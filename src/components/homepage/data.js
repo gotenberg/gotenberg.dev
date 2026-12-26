@@ -85,14 +85,14 @@ export const PARTS = [
   {
     figure: "Stages",
     count: STAGES.stages.length,
-    title: `${STAGES.stages.length} stages on any PDF.`,
-    text: "Merge, split, stamp, sign, encrypt, redact. List them in the stages field: Gotenberg runs them in order, on a PDF or right after a conversion.",
+    title: `${STAGES.stages.length} operations on any PDF.`,
+    text: "Merge, split, stamp, sign, encrypt, redact. Chain them in one request, on your own PDF or right after a conversion.",
     links: [
       ["Pipe stages", "/docs/pdf/pipe"],
       ["Every route", "/docs/getting-started/routes"],
       ["Sign a contract", "/docs/cookbook/sign-contract"],
     ],
-    bar: "litho · /forms/pdf/pipe",
+    bar: "Gotenberg · /forms/pdf/pipe",
     request: curl(
       "/forms/pdf/pipe",
       [
@@ -115,15 +115,15 @@ export const PARTS = [
   },
   {
     figure: "Conform",
-    title: "Validate, then remediate.",
-    text: "Checks a PDF against PDF/A, PDF/UA and Factur-X, clause by clause. Remediation repairs it until it conforms and reports what it couldn't fix.",
+    title: "Check and repair PDFs.",
+    text: "Lists what breaks PDF/A for archiving, PDF/UA for accessibility or Factur-X for e-invoices. Then repairs it, and reports what it couldn't fix.",
     links: [
       ["Validate", "/docs/pdf/validate"],
       ["Remediate", "/docs/pdf/remediate"],
       ["Autotag", "/docs/pdf/autotag"],
       ["Archive documents", "/docs/cookbook/archive-documents"],
     ],
-    bar: "litho · /forms/pdf/validate",
+    bar: "Gotenberg · /forms/pdf/validate",
     request: curl(
       "/forms/pdf/validate",
       [
@@ -155,8 +155,9 @@ export const PARTS = [
   },
   {
     figure: "Invoice",
-    title: "Factur-X, ZUGFeRD, XRechnung.",
-    text: "Send the invoice with its Cross-Industry Invoice XML. One remediate stage returns a PDF/A-3 hybrid invoice.",
+    // The word joiner keeps "Factur-X" on one line.
+    title: "E-invoices: Factur-\u2060X, ZUGFeRD.",
+    text: "Send the invoice and its XML. Gotenberg returns one PDF that people read and accounting software parses.",
     links: [
       ["E-invoice from HTML", "/docs/cookbook/e-invoice"],
       ["Remediate", "/docs/pdf/remediate"],
@@ -188,15 +189,15 @@ export const PARTS = [
   {
     figure: "Deliver",
     title: "Straight to your bucket.",
-    text: "Gotenberg fetches the source from a presigned URL and answers 204. Once the work is done, it uploads the PDF to your bucket, then posts an event.",
+    text: "Give Gotenberg a link to the source and one for the result. It answers right away, uploads the PDF when it's ready, then notifies your API.",
     links: [
       ["Webhooks", "/docs/webhook-download"],
       ["Upload results to S3", "/docs/cookbook/s3-upload"],
       ["Headers", "/docs/reference/headers"],
     ],
-    bar: "LibreOffice · /forms/libreoffice/convert",
+    bar: "Gotenberg · /forms/convert",
     request: curl(
-      "/forms/libreoffice/convert",
+      "/forms/convert",
       [
         [
           "form",
@@ -227,7 +228,7 @@ export const PARTS = [
     figure: "Images",
     count: TAGS.length,
     title: "Twelve images, five architectures.",
-    text: "The full image carries Chromium and LibreOffice, two others one of them, the slim one neither. AWS Lambda and Cloud Run get their own.",
+    text: "The full image has Chromium and LibreOffice. Pick a smaller one with only one of them, or slim with just the built-in converter. AWS Lambda and Cloud Run get their own.",
     links: [
       ["Install", "/docs/getting-started/installation"],
       ["Production", "/docs/operate/production"],

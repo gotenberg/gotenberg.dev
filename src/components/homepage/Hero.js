@@ -17,8 +17,7 @@ export default function Hero() {
         </h1>
         <p className={cx("hero__lede")}>
           A Docker-based API for PDF. It converts web pages and office
-          documents, then remediates, signs and delivers them in the same
-          request.
+          documents, then edits, signs and delivers the PDF in the same request.
         </p>
         <div className={cx("btns")}>
           <StartButton />
