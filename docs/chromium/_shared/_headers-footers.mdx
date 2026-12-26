@@ -63,7 +63,7 @@ Chromium renders the header and footer apart from the page, with rules of their 
 
 ### Make room
 
-The header and footer print inside the top and bottom margins, 0.39 inches by default. A taller one covers the text of the page, so widen the margin for it:
+The header and footer print inside the top and bottom margins, 0.39 inches by default. A header or footer taller than its margin covers the text of the page, so widen that margin:
 
 <Request
   route={props.route}
@@ -73,6 +73,6 @@ The header and footer print inside the top and bottom margins, 0.39 inches by de
   output={props.output}
 />
 
-[`/forms/convert/html`](/docs/convert/html#add-a-header-and-a-footer) widens the margins itself. It also picks the pages that show each one, and the number of the first page.
+[`/forms/convert/html`](/docs/convert/html#add-a-header-and-a-footer) widens the margins for you. There, you can also choose which pages show the header and the footer, and the number of the first page.
 
 On any PDF, the [`stamp-text` stage](/docs/pdf/stamp-text) writes the same text on every page, but it can't number them.

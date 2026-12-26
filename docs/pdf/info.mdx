@@ -4,7 +4,7 @@ title: Read the info
 sidebar_label: Info
 ---
 
-Reads the page count, the PDF version, and whether a PDF is encrypted, tagged, linearized, signed or holds form fields.
+Reads the page count and the version of a PDF, and tells whether it is encrypted, tagged, linearized or signed, and whether it holds form fields.
 
 <Endpoint path="/forms/pdf/info" />
 
@@ -24,11 +24,15 @@ Reads the page count, the PDF version, and whether a PDF is encrypted, tagged, l
   }}
 />
 
-`tagged` says whether the PDF carries a structure for screen readers, and `linearized` whether it's built for fast web view. `signed` says whether it carries a digital signature, without checking it: an empty signature field doesn't count. Each PDF answers under its name.
+The response holds one entry per PDF, under its file name.
+
+- `tagged`: the PDF carries a structure for screen readers.
+- `linearized`: the PDF is built for fast web view.
+- `signed`: the PDF carries a digital signature. Gotenberg doesn't check that it is valid. An empty signature field doesn't count.
 
 ## Read an encrypted PDF
 
-Every read route takes a `password` field to open encrypted PDFs. A wrong one answers 400, and so does a missing one when the PDF has a user password; a PDF with an owner password only opens without it:
+Send `password` to open an encrypted PDF. Every route that answers JSON about a PDF takes this field. A wrong password answers 400, and so does a missing one when the PDF needs a password to open. A PDF with only an owner password opens without one:
 
 <Request
   route="/forms/pdf/info"

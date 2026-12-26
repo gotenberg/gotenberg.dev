@@ -8,7 +8,7 @@ import ConfigReference, {
   FlagFilter,
 } from "@site/src/components/documentation/ConfigReference";
 
-Gotenberg needs no configuration to start. Flags and environment variables tune it: every flag has a variable, so `--api-timeout` is `API_TIMEOUT`.
+Gotenberg needs no configuration to start. Flags and environment variables tune it. Every flag is also an environment variable: `--api-timeout` is `API_TIMEOUT`.
 
 ## Set a flag
 
@@ -33,7 +33,8 @@ services:
 - The variable wins when you set both.
 - A list takes repeated flags, or comma-separated values: `OUTBOUND_DENY=private,.corp.example`.
 - A duration takes a unit: `30s`, `5m`. A size takes one too: `5MB`, `1GiB`.
-- `auto` lets Gotenberg work the value out, from the container's memory and CPU for most flags, and it logs what it chose at startup. `none` sets no limit. A value you set always wins.
+- `auto` lets Gotenberg pick the value, for most flags from the container's memory and CPU. It logs its choice at startup. Gotenberg never changes a value you set yourself.
+- `none` sets no limit.
 
 ## Start with these
 
@@ -42,15 +43,16 @@ Most deployments need none of the flags, or a few of these:
 | To                                     | Set                                                                                                                                                                                                                                    |
 | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Change the port                        | [`--api-port`](/docs/configuration#api-port)                                                                                                                                                                                           |
-| Bound a request                        | [`--api-timeout`](/docs/configuration#api-timeout), [`--api-body-limit`](/docs/configuration#api-body-limit)                                                                                                                           |
+| Require a username and password        | [`--api-enable-basic-auth`](/docs/configuration#api-enable-basic-auth): see [Authenticate requests](/docs/operate/secure#authenticate-requests)                                                                                        |
+| Limit a request's time and size        | [`--api-timeout`](/docs/configuration#api-timeout), [`--api-body-limit`](/docs/configuration#api-body-limit)                                                                                                                           |
 | Turn features off                      | [`--api-disable`](/docs/configuration#api-disable), [`--chromium-disable-javascript`](/docs/configuration#chromium-disable-javascript)                                                                                                 |
 | Keep requests off your private network | [`--outbound-deny`](/docs/configuration#outbound-deny), [`--outbound-deny-except`](/docs/configuration#outbound-deny-except)                                                                                                           |
-| Start the engines with the container   | [`--chromium-auto-start`](/docs/configuration#chromium-auto-start), [`--libreoffice-auto-start`](/docs/configuration#libreoffice-auto-start)                                                                                           |
+| Start Chromium and LibreOffice early   | [`--chromium-auto-start`](/docs/configuration#chromium-auto-start), [`--libreoffice-auto-start`](/docs/configuration#libreoffice-auto-start)                                                                                           |
 | Convert more, or less, at once         | [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency), [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency)                                                                               |
 | Refuse work past a queue length        | [`--chromium-max-queue-size`](/docs/configuration#chromium-max-queue-size), [`--libreoffice-max-queue-size`](/docs/configuration#libreoffice-max-queue-size), [`--convert-max-queue-size`](/docs/configuration#convert-max-queue-size) |
 | Log more, or less                      | [`--log-level`](/docs/configuration#log-level)                                                                                                                                                                                         |
 
-The others tune what already adapts to the container, or serve one precise need.
+You rarely need the others: many already adapt to the container, and the rest serve one precise need.
 
 ## Flags
 
@@ -70,7 +72,7 @@ What Gotenberg may reach when a request names a URL. [Restrict outbound requests
 
 <ConfigReference module="outbound" />
 
-### Shared
+### Shared memory {#shared}
 
 <ConfigReference module="shared" />
 
@@ -82,7 +84,7 @@ What Gotenberg may reach when a request names a URL. [Restrict outbound requests
 
 <ConfigReference module="libreoffice" />
 
-### Conversions
+### Built-in conversions {#conversions}
 
 The `/forms/convert` routes.
 
@@ -90,7 +92,7 @@ The `/forms/convert` routes.
 
 ### PDF
 
-How litho processes PDFs.
+How litho, Gotenberg's PDF library, processes PDFs.
 
 <ConfigReference module="pdf" />
 

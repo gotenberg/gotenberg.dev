@@ -29,11 +29,11 @@ Gotenberg answers `204 No Content` at once. When the PDF is ready, it uploads it
 ## How it works
 
 - `Gotenberg-Webhook-Method: PUT` sends the PDF as the request body, which is what a presigned `PUT` expects. Gotenberg keeps the URL's query string, signature included.
-- The events URL is required: it tells your system the object is there, or why it isn't. See [Deliver with webhooks](/docs/webhook-download).
-- The presigned URL keeps your credentials out of Gotenberg: it can write that one object, until it expires.
+- The events URL is required: its event tells your system that the object is there, or why it isn't. Send your own `Gotenberg-Trace` to know which object: the event carries it as `correlationId`. See [Deliver with webhooks](/docs/webhook-download).
+- The presigned URL keeps your credentials out of Gotenberg, which can only write that one object, until the URL expires. Send one request per document: several documents in one request arrive as one ZIP.
 
 ## Variations
 
-- A URL that signs a `Content-Type`: sign `application/pdf`, the type Gotenberg sends with one PDF, or `application/zip` for several files.
-- Your events endpoint checks a secret: send it with `Gotenberg-Webhook-Extra-Http-Headers`, which reaches the upload too.
-- A private bucket endpoint, or an internal store such as MinIO: let its host through with [`--outbound-deny-except`](/docs/configuration#outbound-deny-except) when [`--outbound-deny`](/docs/configuration#outbound-deny) refuses it.
+- Your URL signs a `Content-Type`: sign the one Gotenberg sends, `application/pdf` for one PDF, or `application/zip` for several files.
+- Your events endpoint checks a secret: send it with `Gotenberg-Webhook-Extra-Http-Headers`. The upload gets these headers too, so don't name yours `Authorization`: S3 refuses it on a presigned URL.
+- A private bucket endpoint, or an internal store such as MinIO: if [`--outbound-deny`](/docs/configuration#outbound-deny) refuses it, let its host through with [`--outbound-deny-except`](/docs/configuration#outbound-deny-except).

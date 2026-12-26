@@ -6,7 +6,7 @@ sidebar_label: Split
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Cuts a PDF into several, which come back in a ZIP.
+Cuts a PDF into several PDFs, which come back in a ZIP. To keep some pages in one PDF instead, [select them](/docs/pdf/select).
 
 <Endpoint op="split" />
 
@@ -19,7 +19,9 @@ Cuts a PDF into several, which come back in a ZIP.
   output="report.zip"
 />
 
-The answer is a ZIP of `report_0.pdf`, `report_1.pdf` and `report_2.pdf`. `every: 2` cuts every two pages instead, and `every` is at least 1. A split that yields one part answers that PDF, not a ZIP: `every: 5` on this three-page report answers `report_0.pdf`.
+This report has three pages, so the answer is a ZIP of `report_0.pdf`, `report_1.pdf` and `report_2.pdf`. `every: 2` cuts every two pages instead. The lowest value is 1.
+
+When a split yields one part, you get that PDF, not a ZIP: `every: 5` returns `report_0.pdf`.
 
 ## Split by ranges
 
@@ -32,9 +34,9 @@ The answer is a ZIP of `report_0.pdf`, `report_1.pdf` and `report_2.pdf`. `every
   output="report.zip"
 />
 
-## Cut a long PDF
+## Limit on the number of PDFs {#cut-a-long-pdf}
 
-One request may ask for 1,000 PDFs, or for one per page of what it splits when that is more: `every: 1` always fits, and so does one range per page. A request that asks for more answers 400 before it writes any. [Splits and images](/docs/operate/limits#splits-and-images) says how they count.
+One request can make up to 1,000 PDFs. When the PDFs you send have more than 1,000 pages in total, the limit is that page count. So `every: 1` always fits, and so does one range per page. Past the limit, Gotenberg answers 400 before it writes any PDF. [Splits and images](/docs/operate/limits#splits-and-images) explains how it counts.
 
 ## Process each part
 
@@ -62,5 +64,3 @@ Each part is a new file, which a signature can't cover, so a signed PDF answers 
 />
 
 <AsStage op="split" />
-
-To keep some pages in one PDF rather than cut it, [select them](/docs/pdf/select).

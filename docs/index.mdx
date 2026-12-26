@@ -5,17 +5,17 @@ sidebar_label: Gotenberg Docs
 slug: /
 ---
 
-Gotenberg is a Docker-based API for PDF. It converts web pages and office documents to PDF, then merges, stamps and signs them, makes them archival or accessible, and delivers them.
+Gotenberg is a Docker-based API that makes and processes PDFs. It converts web pages and office documents to PDF. It can then merge, stamp and sign them, make them archival (PDF/A) or accessible (PDF/UA), and upload them to your server.
 
 ## Run it
 
-Gotenberg ships as a Docker image. Start it with one command:
+Start Gotenberg with one command:
 
 ```bash
 docker run --rm -p "3000:3000" gotenberg/gotenberg:9
 ```
 
-Then send it a request. This one prints a web page to PDF:
+Leave it running, and send it a request from another terminal. This one saves a web page as `example.pdf`:
 
 <Request
   route="/forms/chromium/convert/url"
@@ -23,7 +23,7 @@ Then send it a request. This one prints a web page to PDF:
   output="example.pdf"
 />
 
-Gotenberg needs no configuration to start. Flags tune it for production when you get there.
+Gotenberg needs no configuration to start. For production, tune it with [flags](/docs/configuration).
 
 ## Where to go next
 
@@ -32,16 +32,18 @@ Gotenberg needs no configuration to start. Flags tune it for production when you
     Convert a URL, an HTML file and a Word document, then process the result.
   </Card>
   <Card title="How Gotenberg works" to="/docs/about">
-    Engines, routes, stages, and when to pick a native field or a stage.
+    What runs inside Gotenberg, what you send it, and what comes back.
   </Card>
   <Card title="Routes" to="/docs/getting-started/routes">
-    Every route, and which takes which feature.
+    Every route, and the features each one supports.
   </Card>
   <Card title="Choose a converter" to="/docs/convert/choose">
-    Built in, Chromium or LibreOffice: which one your document needs.
+    Gotenberg's own converter, Chromium or LibreOffice: which one your document
+    needs.
   </Card>
   <Card title="Convert documents" to="/docs/convert/documents">
-    Word, Excel, PowerPoint, HTML and Markdown to PDF, on every image.
+    Word, Excel, PowerPoint, HTML and Markdown to PDF, without Chromium or
+    LibreOffice.
   </Card>
   <Card title="Chromium" to="/docs/chromium/convert-html">
     Web pages, HTML and Markdown to PDF, and screenshots.
@@ -50,7 +52,8 @@ Gotenberg needs no configuration to start. Flags tune it for production when you
     Word, Excel, PowerPoint and over a hundred other formats to PDF.
   </Card>
   <Card title="Process PDFs" to="/docs/pdf/pipe">
-    Merge, split, stamp, redact, fill, attach and compress any PDF.
+    Merge, split, stamp, sign, redact and compress any PDF, fill its forms,
+    attach files.
   </Card>
   <Card title="Standards" to="/docs/pdf/remediate">
     Archival PDF/A, accessible PDF/UA, and Factur-X e-invoices.
@@ -58,7 +61,7 @@ Gotenberg needs no configuration to start. Flags tune it for production when you
   <Card title="Secure your deployment" to="/docs/operate/secure">
     Authentication, outbound requests, limits, and the risks behind them.
   </Card>
-  <Card title="Cookbook" to="/docs/cookbook/e-invoice">
+  <Card title="Cookbook" to="/docs/cookbook">
     Whole tasks in one request: e-invoices, archives, reports, contracts.
   </Card>
   <Card title="Install" to="/docs/getting-started/installation">
@@ -67,6 +70,12 @@ Gotenberg needs no configuration to start. Flags tune it for production when you
   <Card title="Upgrade" to="/docs/getting-started/upgrade">
     What changed in Gotenberg 9, what to change in your requests, and what 9.17
     adds.
+  </Card>
+  <Card title="Clients and SDKs" to="/docs/getting-started/clients">
+    The PHP client, community clients and the OpenAPI description.
+  </Card>
+  <Card title="Troubleshooting" to="/docs/troubleshooting">
+    Wrong fonts, missing content, and 400, 422, 429 or 503 answers.
   </Card>
   <Card title="Gotenberg 8.x" to="/docs/8.x/getting-started/introduction">
     The documentation of the previous major version.

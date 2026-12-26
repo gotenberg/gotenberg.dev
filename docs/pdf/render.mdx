@@ -19,7 +19,7 @@ Draws the pages of a PDF as PNG or JPEG images: thumbnails, previews, social car
   output="report_1.png"
 />
 
-One image answers on its own, named after the PDF and the page: `report_1.png`. Several come back in a ZIP.
+A single image comes back as is, named after the PDF and the page: `report_1.png`. Several images come back in a ZIP.
 
 ## Pick the resolution and the format
 
@@ -30,7 +30,9 @@ One image answers on its own, named after the PDF and the page: `report_1.png`. 
   output="report_1.jpeg"
 />
 
-`dpi` sets the resolution, 150 by default. At 72, a pixel stands for a point, so a Letter page gives a 612 by 792 image. `quality`, from 1 to 100, applies to JPEG: with `png`, it answers 400. A `dpi` under 1 answers 400. So does a page too large to draw at that resolution, past [`--pdf-max-render-pixels`](/docs/configuration#pdf-max-render-pixels).
+`format` is `png`, the default, or `jpeg`. `quality`, from 1 to 100, applies to JPEG only: with `png`, it answers 400.
+
+`dpi` sets the resolution, 150 by default. At 72, one pixel is one point, 1/72 of an inch, so a Letter page gives a 612 by 792 image. A `dpi` under 1 answers 400. So does a page too large to draw at that resolution, past [`--pdf-max-render-pixels`](/docs/configuration#pdf-max-render-pixels).
 
 ## Render every page
 
@@ -40,7 +42,7 @@ Without `pages`, Gotenberg draws them all:
 
 The ZIP holds `report_1.png`, `report_2.png` and `report_3.png`.
 
-One request may draw 1,000 images, or one per page of its PDFs when that is more: a long PDF always renders whole. A request that asks for more answers 400 before it writes any. [Splits and images](/docs/operate/limits#splits-and-images) says how they count.
+One request draws 1,000 images at most. When your PDFs have more than 1,000 pages, the maximum is their number of pages, so you can always render every page. A request for more answers 400 before it writes any image. [Splits and images](/docs/operate/limits#splits-and-images) says how they count.
 
 ## Render after other stages
 
@@ -56,6 +58,6 @@ One request may draw 1,000 images, or one per page of its PDFs when that is more
   output="report.zip"
 />
 
-Fonts the PDF doesn't embed, such as the stamp's Helvetica, draw with the fonts in Gotenberg's image. A conversion renders too: [preview an office document](/docs/libreoffice/convert#add-stages) with its first page. To capture a web page rather than a PDF, [take a screenshot](/docs/chromium/screenshot-url).
+When the PDF doesn't embed a font, such as the Helvetica of this stamp, Gotenberg draws the text with the fonts installed in its Docker image. The conversion routes take `render` too: [preview an office document](/docs/libreoffice/convert#add-stages) with its first page. To capture a web page rather than a PDF, [take a screenshot](/docs/chromium/screenshot-url).
 
 <AsStage op="render" />

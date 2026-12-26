@@ -6,7 +6,7 @@ sidebar_label: Convert to PDF
 
 import Extensions from "@site/src/components/documentation/Extensions";
 
-Converts Word, Excel, PowerPoint and OpenDocument files, and over a hundred other formats, to PDF with LibreOffice. [`/forms/convert`](/docs/convert/documents) converts the most common ones faster, large sheets aside, and without it: see [Choose a converter](/docs/convert/choose).
+Converts Word, Excel, PowerPoint and OpenDocument files, and over a hundred other formats, to PDF with LibreOffice. For the most common formats, [`/forms/convert`](/docs/convert/documents) doesn't need LibreOffice and is faster, except on large sheets: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/libreoffice/convert" />
 
@@ -20,7 +20,7 @@ Converts Word, Excel, PowerPoint and OpenDocument files, and over a hundred othe
 
 The PDF takes the document's name, `report.docx.pdf`, unless the `Gotenberg-Output-Filename` header names it. [Formats](#formats) lists every format.
 
-## Convert several
+## Convert several documents {#convert-several}
 
 Upload several documents to get one PDF each, in a ZIP:
 
@@ -30,9 +30,9 @@ Upload several documents to get one PDF each, in a ZIP:
   output="documents.zip"
 />
 
-## Merge them
+## Merge the documents {#merge-them}
 
-Add a `merge` stage for one PDF instead:
+For one PDF instead, add a `merge` [stage](/docs/pdf/pipe), a step that Gotenberg runs after the conversion:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -52,11 +52,11 @@ The documents merge in the alphanumeric order of their names, so `annex.docx` co
   output="report.pdf"
 />
 
-Without the password, or with a wrong one, Gotenberg answers 400 and says which. A legacy `.doc`, `.xls` or `.ppt` hides its encryption, so without the password Gotenberg only says LibreOffice couldn't read it.
+Without the password, or with a wrong one, Gotenberg answers 400, and the message says which of the two it is. For a legacy `.doc`, `.xls` or `.ppt`, Gotenberg can't tell that the file is protected: without the password, it only says that LibreOffice couldn't read the document.
 
 ## Set the page size
 
-LibreOffice takes the `paperSize`, `paperWidth`, `paperHeight` and `landscape` fields of the Chromium routes:
+`paperSize` takes a name, such as `A4` or `Letter`. `paperWidth` and `paperHeight` take lengths, and `landscape` turns the pages:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -65,12 +65,12 @@ LibreOffice takes the `paperSize`, `paperWidth`, `paperHeight` and `landscape` f
   output="report.pdf"
 />
 
-Without them, each document keeps the page size it defines, and a spreadsheet, CSV or text file that defines none comes out A4. Without `paperSize`, set both `paperWidth` and `paperHeight`, or neither.
+Without them, each document keeps the page size it defines, and a spreadsheet, CSV or text file that defines none comes out A4, or Letter with a [`locale`](#format-for-a-locale) such as `en-US`. Without `paperSize`, set both `paperWidth` and `paperHeight`, or neither.
 
 - `paperSize` keeps the orientation of each page: in a report with one landscape page, that page stays in landscape.
-- `landscape: true` turns every page to landscape. `landscape: false` with `paperSize` turns every page to portrait, and alone changes nothing.
+- `landscape: true` turns every page to landscape. `landscape: false` with `paperSize` turns every page to portrait. Without `paperSize`, `landscape: false` changes nothing.
 - `paperWidth` and `paperHeight` give every page that exact size, whatever its orientation.
-- A text document and a spreadsheet lay out again on the paper. A slide, a drawing or a picture shrinks to fit it, centered, and never grows.
+- The text of a document and the rows of a spreadsheet flow again to fit the paper. A slide, a drawing or a picture shrinks to fit it, centered, and never grows.
 
 ## Set the margins
 
@@ -85,14 +85,14 @@ Without them, each document keeps the page size it defines, and a spreadsheet, C
 
 A margin runs from the edge of the page to the content, as in Word and Excel. A side you leave out keeps the document's own, and `0` removes it.
 
-- A header or a footer keeps its distance from the edge. When the margin gets too small for it, it moves toward the edge, then pushes the content.
-- In a document with mirrored margins, `marginLeft` is the inside margin. A margin also replaces a gutter on its side.
+- A header or a footer keeps its distance from the edge of the page. When the margin gets too small, the header or footer moves toward the edge. If that is not enough, it pushes the content.
+- In a document with mirrored margins, `marginLeft` is the inside margin. A margin also replaces the gutter, the space left for binding, on its side.
 - A presentation, a drawing or a picture has no margins, and ignores the fields.
 - Margins that leave no room for the content answer 400, and the message names the fields to lower.
 
 ## Format for a locale
 
-Some formats follow the reader's locale: Excel's short and long dates, its thousands and decimal separators and its currency, and date fields in text documents and presentations. Without `locale`, they come out as in the US, `1/8/2026` and `$1,234,567.89`. `locale` takes a BCP 47 language tag:
+Some dates and numbers are written according to the reader's locale: Excel's short and long dates, its thousands and decimal separators and its currency, and date fields in text documents and presentations. Without `locale`, they come out as in the US, `1/8/2026` and `$1,234,567.89`. `locale` takes a BCP 47 language tag:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -101,20 +101,13 @@ Some formats follow the reader's locale: Excel's short and long dates, its thous
   output="sales.pdf"
 />
 
-The dates read `08.01.2026` and the amounts `1.234.567,89 €`. Content that carries its own language, such as a Word document written in French, keeps it. The locale also sets the page size of a document that defines none: Letter for `en-US`, A4 for most others.
+The dates read `08.01.2026` and the amounts `1.234.567,89 €`. Content that carries its own language, such as a Word document written in French, keeps the formats of that language. The locale also sets the page size of a document that defines none: Letter for `en-US`, A4 for most others.
 
-## Fit a spreadsheet to its pages {#fit-a-spreadsheet-on-one-page}
+## Spreadsheets
 
-A spreadsheet spreads over as many pages as its print settings ask. `sales.csv` gives three. `singlePage` puts each sheet on one page:
+### Fit a spreadsheet to its pages {#fit-a-spreadsheet-on-one-page}
 
-<Request
-  route="/forms/libreoffice/convert"
-  files={["sales.csv"]}
-  fields={{ singlePage: true }}
-  output="sales.pdf"
-/>
-
-The page takes the size of the sheet, without the margins the workbook sets. [The margins you send](#set-the-margins) go around the sheet, and the page grows by as much. To print on paper, shrink the sheet with `fitToPagesWide` and `fitToPagesTall` instead. `budget.xlsx` has a column per month, and prints on six A4 pages, its columns split over three. One page across keeps them together, on as many pages down as the rows need:
+A spreadsheet prints on as many pages as its print settings ask, and a sheet too wide for the paper continues on other pages. `budget.xlsx` has a column per month, and prints on six A4 pages, its columns split over three. `fitToPagesWide: 1` keeps the columns together, on as many pages down as the rows need:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -125,13 +118,26 @@ The page takes the size of the sheet, without the margins the workbook sets. [Th
 
 The PDF has two pages. `landscape` and [smaller margins](#set-the-margins) leave more room, so the text shrinks less.
 
-The fields replace the scale and the fit the workbook sets, on every sheet. A sheet prints at 100% or less, and one that would need less than 10% takes more pages. With both fields, it fits both ways. They answer 400 with `singlePage`.
+`fitToPagesTall` limits the pages down in the same way, and with both fields a sheet fits both ways. The two fields replace the scale and the fit that the workbook sets, on every sheet:
 
-A sheet whose only column is wider than the page counts as one page across, so LibreOffice cuts it: use `singlePage`.
+- A sheet prints at 100% or less.
+- A sheet that would need less than 10% takes more pages.
+- A sheet whose only column is wider than the page is still cut: use `singlePage` for it.
 
-## Pick the sheets
+`singlePage` puts each sheet on one page, as large as the sheet. Without it, `sales.csv` prints on three pages:
 
-A workbook prints its visible sheets. `sheets` picks others, by name or by number:
+<Request
+  route="/forms/libreoffice/convert"
+  files={["sales.csv"]}
+  fields={{ singlePage: true }}
+  output="sales.pdf"
+/>
+
+The page ignores the margins the workbook sets. [The margins you send](#set-the-margins) go around the sheet, and the page grows by as much. To print on paper, use `fitToPagesWide` and `fitToPagesTall` instead: with `singlePage`, they answer 400.
+
+### Pick the sheets
+
+A workbook prints its visible sheets. `sheets` picks which sheets print, by name or by number:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -142,15 +148,15 @@ A workbook prints its visible sheets. `sheets` picks others, by name or by numbe
 
 - Numbers start at 1 and count the hidden sheets: `[1,3]`. A list holds names or numbers, not both.
 - The sheets print in the order of the workbook, whatever the order of the list.
-- A hidden sheet that the list names prints. `exportHiddenSheets` prints them all, without a list.
+- A hidden sheet that the list names prints. Without a list, `exportHiddenSheets` prints every hidden sheet.
 - A sheet the workbook doesn't have answers 400. With several workbooks, each needs every sheet of the list.
 - In a request that mixes documents, `sheets` applies to the workbooks alone. Without a workbook, it answers 400.
 
 A link to a sheet that doesn't print keeps its text and leads nowhere.
 
-## Repeat the header rows
+### Print header rows and gridlines {#repeat-the-header-rows}
 
-`repeatRows` prints the first rows of each sheet again at the top of every page. `printGridlines` and `printHeadings` draw the lines between the cells, the letters of the columns and the numbers of the rows:
+`repeatRows` prints the first rows of each sheet again at the top of every page. `printGridlines` draws the lines between the cells. `printHeadings` prints the column letters and the row numbers:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -164,11 +170,11 @@ A link to a sheet that doesn't print keeps its text and leads nowhere.
   output="budget.pdf"
 />
 
-Without these fields, each sheet follows the workbook. `false` leaves out the lines or the headings a workbook asks for. `repeatRows`, and the other two at `true`, answer 400 with `singlePage`.
+Without these fields, each sheet follows the workbook. `false` leaves out the lines or the headings a workbook asks for. With `singlePage`, `repeatRows` answers 400, and so do `printGridlines` and `printHeadings` at `true`.
 
-## Compute the formulas
+### Compute the formulas
 
-LibreOffice prints the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens: LibreOffice does it, without a field. It changes nothing when more than 2,000 formulas would give an error.
+LibreOffice prints the formula results that a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute those results. They mark the workbook to be computed when it opens, and LibreOffice then computes it, without any field. If more than 2,000 formulas would give an error, LibreOffice keeps all the stored results.
 
 `recalculate` computes the formulas of any spreadsheet, such as a workbook that a program changed without marking it:
 
@@ -181,9 +187,9 @@ LibreOffice prints the results a workbook stores. Libraries such as openpyxl and
 
 Either way, a formula LibreOffice can't compute keeps the result the file stores, and a large workbook takes longer.
 
-## Read a CSV file
+### Read a CSV file
 
-In a `.csv` file, commas, semicolons and tabs all separate the fields, and in a `.tsv` file, tabs. A first line such as `sep=;`, which Excel reads too, names another and doesn't print. Any other file with decimal commas needs `csvSeparators`, or `4,50` takes two cells. `csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros. This file needs both:
+This file uses semicolons between its fields and decimal commas, and its codes start with zeros. It needs two fields:
 
 ```csv title="stock.csv"
 Code;Product;Price
@@ -199,18 +205,19 @@ Code;Product;Price
   output="stock.pdf"
 />
 
-cURL cuts a value at a `;`, so it sends this one with `--form-string`. `\t` stands for a tab. Without a `.csv` or a `.tsv` file, both fields answer 400.
+- `csvSeparators` names the characters that separate the cells. By default, commas, semicolons and tabs all do in a `.csv` file, so `4,50` would take two cells. A `.tsv` file splits on tabs only. `\t` stands for a tab.
+- `csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros.
+
+A first line such as `sep=;`, which Excel reads too, names the separator without any field, and doesn't print. The command uses `--form-string` because `-F` cuts a value at a `;`. Without a `.csv` or a `.tsv` file, both fields answer 400.
 
 ### Text encodings
 
-Gotenberg finds the encoding of a `.csv`, `.tsv` or `.txt` file in this order:
+If accents come out wrong, save the file as UTF-8, or send the `locale` of its language. Gotenberg finds the encoding of a `.csv`, `.tsv` or `.txt` file in this order:
 
 1. The byte order mark of the file.
 2. UTF-8, when the file is valid UTF-8.
 3. The Windows code page of [`locale`](#locale), such as Windows-1250 for `cs-CZ`.
 4. Windows-1252, when the text looks Western European. LibreOffice guesses otherwise.
-
-If accents come out wrong, save the file as UTF-8, or send its `locale`.
 
 ## Show tracked changes
 
@@ -228,7 +235,7 @@ The PDF shows the deleted sentence struck through and the inserted one underline
 ## Print comments and speaker notes
 
 - `exportNotes` turns comments into PDF annotations, and `exportNotesInMargin` prints them beside the text.
-- `exportNotesPages` adds the notes pages of a presentation after its slides. `exportOnlyNotesPages` prints them without the slides:
+- `exportNotesPages` adds the speaker notes: the notes pages of a presentation, after its slides. `exportOnlyNotesPages` prints the notes pages without the slides:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -237,17 +244,72 @@ The PDF shows the deleted sentence struck through and the inserted one underline
   output="notes.pdf"
 />
 
-`exportHiddenSlides` prints the slides the show skips. [`slidesPerPage`](/docs/convert/documents#print-handouts), for handouts, is on `/forms/convert` only.
+`exportHiddenSlides` also prints the hidden slides. [`slidesPerPage`](/docs/convert/documents#print-handouts), for handouts, is on `/forms/convert` only.
 
 ## Pick pages
 
-`nativePages` exports a selection, which is faster than the whole document. It counts pages before anything is left out:
+`nativePages` exports only some pages, such as `1-4` or `1,3,5-7`, which is faster than exporting the whole document:
 
-- In a presentation, the hidden slides count. Slide 3 is `3`, whether or not slide 2 is hidden.
-- In a workbook, only the pages of the sheets that print count.
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  fields={{ nativePages: "1" }}
+  output="report.pdf"
+/>
+
+Page numbers are counted before anything is left out:
+
+- In a presentation, hidden slides count: slide 3 is `3`, even when slide 2 is hidden.
+- In a workbook, only the sheets that print have page numbers.
 - A selection with no page to print, such as one past the end or a hidden slide alone, answers 400.
 
-A link to a page left out keeps its text and leads nowhere. The [`select` stage](/docs/pdf/select) picks pages of the PDF instead.
+A link to a page left out keeps its text and leads nowhere. The [`select` stage](/docs/pdf/select) picks pages of the finished PDF instead.
+
+## Make the PDF smaller
+
+Lower the quality and the resolution of the images while LibreOffice converts:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  fields={{
+    nativeQuality: 70,
+    nativeReduceImageResolution: true,
+    nativeMaxImageResolution: 150,
+  }}
+  output="report.pdf"
+/>
+
+`nativeQuality` is the JPEG quality, from 1 to 100, 90 by default. `nativeMaxImageResolution` takes `75`, `150`, `300`, `600` or `1200` DPI, and applies with `nativeReduceImageResolution`. The [`optimize` stage](/docs/pdf/optimize#lower-the-image-quality) lowers the quality of the finished PDF instead.
+
+## Convert a document with many pictures
+
+LibreOffice decodes every picture at its full size, so large pictures need a lot of memory, whatever the file size. Two fields bound it:
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  fields={{ downscaleImagesTo: 3072, pagesPerExport: 10 }}
+  output="report.pdf"
+/>
+
+`downscaleImagesTo` shrinks the JPEG and PNG pictures before LibreOffice reads them. They keep their place, size and crop on the page. A picture stays as it is, and the answer lists `pictures-not-downscaled` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), when it is:
+
+- neither JPEG nor PNG
+- in CMYK colors
+- over 100 million pixels
+- too large for half of the memory the container has left
+- carrying more than 16 MiB of metadata
+
+`pagesPerExport` exports a document with more pages than its value in parts of that size, each from a fresh load, and merges them. LibreOffice keeps every picture it decodes until an export ends, so a part only holds the pictures of its pages. Each part lays out the whole document again, so these convert in one export:
+
+- a document whose pictures fit [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory), or else half the container's memory limit
+- a spreadsheet
+- a text document with `skipEmptyPages`
+- a presentation with `exportNotesPages`, unless `exportOnlyNotesPages` is set
+- a document whose `nativePages` selects over 100,000 pages, more than it has
+
+The parts follow `nativePages`, and leave out hidden slides unless `exportHiddenSlides` is set. Bookmarks, tags and links carry over. For an OOXML or ODF document, one more export with placeholder pictures, which costs about one layout, restores the links from one part to another. Other formats, such as `.doc` or `.ppt`, lose those links.
 
 ## Fail on missing fonts
 
@@ -263,9 +325,9 @@ A document that uses a font the server lacks converts with a replacement font, w
 
 The message names the fonts. A metric-compatible replacement, such as Carlito for Calibri or Liberation Sans for Arial, keeps the layout and doesn't count. To convert with the right fonts, [install them](/docs/troubleshooting#install-fonts).
 
-## Make it archival
+## Make it archival: PDF/A {#make-it-archival}
 
-LibreOffice writes PDF/A itself with `nativePdfa`:
+LibreOffice writes PDF/A, the archival standard, with `nativePdfa`:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -287,11 +349,11 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-Both PDFs pass Gotenberg's own PDF/A-2b [validation](/docs/pdf/validate). Nothing checks `nativePdfa`'s output, though, and a stage after it, such as `stamp-text`, can break its conformance. `remediate` comes after the other stages and reports what's left.
+Both PDFs pass Gotenberg's own PDF/A-2b [validation](/docs/pdf/validate). With other stages, prefer `remediate`. A stage such as `stamp-text` can break the PDF/A that `nativePdfa` wrote, and nothing checks it. `remediate` comes after the other stages and reports what's left.
 
-## Make it archival and accessible
+## Make it archival and accessible: PDF/UA {#make-it-archival-and-accessible}
 
-`nativePdfa` and `nativePdfua` together make a PDF/A that is also PDF/UA-1. PDF/UA needs a title, which `report.docx` lacks, so a `set-metadata` stage gives it one:
+`nativePdfa` and `nativePdfua` together make a PDF/A that is also PDF/UA-1, the accessibility standard. PDF/UA needs a title, which `report.docx` lacks, so a `set-metadata` stage gives it one:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -301,19 +363,32 @@ Both PDFs pass Gotenberg's own PDF/A-2b [validation](/docs/pdf/validate). Nothin
   output="report.pdf"
 />
 
-The PDF passes Gotenberg's validation against both. With `nativePdfa: PDF/A-4`, LibreOffice claims PDF/UA-2 without meeting it, so Gotenberg answers 400: pair the profiles in [`remediate`](/docs/pdf/remediate#make-it-pdfa-and-pdfua) instead, which checks the result too. PDF/UA also asks for alt text on images: a document with an image that lacks it makes a PDF that fails PDF/UA validation.
+The PDF passes Gotenberg's validation against both. `nativePdfua` with `nativePdfa` set to `PDF/A-4` answers 400, because LibreOffice would claim PDF/UA-2 without meeting it. Pair `PDF/A-4` and `PDF/UA-2` in the [`remediate` stage](/docs/pdf/remediate#make-it-pdfa-and-pdfua) instead, which checks the result too.
+
+PDF/UA also asks for alt text on images: one image without it makes the PDF fail PDF/UA validation.
 
 ## Fill forms
 
 LibreOffice exports a document's form fields as fields a reader can fill, unless [`exportFormFields`](#exportFormFields) is `false`. Add the [`set-form` stage](/docs/pdf/set-form) to fill them in the same request.
 
-## Native fields or stages
+## Add a watermark {#native-fields-or-stages}
 
-A field whose name starts with `native` asks LibreOffice itself. A stage does the same job on the PDF afterwards, the same way for every route: `nativeWatermarkText` has `stamp-text`, `nativePdfa` has `remediate`.
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  fields={{ nativeWatermarkText: "DRAFT" }}
+  output="report.pdf"
+/>
+
+`nativeWatermarkText` draws the text across every page, and `nativeTiledWatermarkText` repeats it in a grid.
+
+A field whose name starts with `native`, such as these two, works inside LibreOffice during the conversion. A [stage](/docs/pdf/pipe) does a similar job on the PDF afterwards, the same way on every route: [`stamp-text`](/docs/pdf/stamp-text) for a watermark, [`remediate`](/docs/pdf/remediate) for PDF/A. [Native field or stage](/docs/about#native-field-or-stage) says which to pick.
 
 ## Add stages
 
-Stages run on the PDFs LibreOffice makes, in order, before Gotenberg answers. A stamp, for example:
+Stages run on the PDFs LibreOffice makes, in order, before Gotenberg answers. [Run stages](/docs/pdf/pipe) lists every stage.
+
+### Stamp text
 
 <Request
   route="/forms/libreoffice/convert"
@@ -332,7 +407,7 @@ Stages run on the PDFs LibreOffice makes, in order, before Gotenberg answers. A 
   output="report.pdf"
 />
 
-Or the document's metadata:
+### Set the metadata
 
 <Request
   route="/forms/libreoffice/convert"
@@ -341,7 +416,7 @@ Or the document's metadata:
   output="report.pdf"
 />
 
-Encryption comes last: only `optimize` and `render` may follow it.
+### Encrypt the PDF with a password
 
 <Request
   route="/forms/libreoffice/convert"
@@ -350,9 +425,11 @@ Encryption comes last: only `optimize` and `render` may follow it.
   output="report.pdf"
 />
 
-A PDF/A or Factur-X can't be encrypted, and a list doesn't combine `encrypt` with `sign`: the [order rules](/docs/pdf/pipe#order-rules) answer 400 first.
+Only `optimize`, `render`, `extract-attachments` and `extract-text` may follow `encrypt`. You can't encrypt a PDF/A or a Factur-X invoice, or use `encrypt` with `sign` or `timestamp`: Gotenberg answers 400. See the [order rules](/docs/pdf/pipe#order-rules).
 
-`render` previews the document. This request answers the PDF and a thumbnail of its first page:
+### Preview the first page
+
+The `render` stage draws pages as images. This request answers the PDF and a thumbnail of its first page:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -361,12 +438,21 @@ A PDF/A or Factur-X can't be encrypted, and a list doesn't combine `encrypt` wit
   output="report.zip"
 />
 
-The ZIP holds `report.docx.pdf` and `report.docx_1.png`. [Stages](/docs/pdf/pipe) lists every stage.
+The ZIP holds `report.docx.pdf` and `report.docx_1.png`.
 
-[`extract-text`](/docs/pdf/extract-text#extract-as-markdown) with `format` set to `markdown` makes LibreOffice export a tagged PDF, whatever `nativeTaggedPdf` says, so the Markdown keeps the document's headings, lists and tables.
+### Get the document as Markdown
+
+<Request
+  route="/forms/libreoffice/convert"
+  files={["report.docx"]}
+  stages={[{ op: "extract-text", format: "markdown" }]}
+  output="report.zip"
+/>
+
+The ZIP holds `report.docx.pdf` and `report.docx.md`. The Markdown keeps the document's headings, lists and tables: for it, LibreOffice exports a tagged PDF, whatever `nativeTaggedPdf` says. See [`extract-text`](/docs/pdf/extract-text#extract-as-markdown).
 
 ## Formats
 
-LibreOffice converts the files with these extensions, and skips the others. A request with none answers 400. The extension only decides whether Gotenberg takes a file: LibreOffice reads the format from the content, so a `.rtf` file that holds HTML converts as HTML, and requests the style sheets it links. See [Restrict outbound requests](/docs/operate/outbound) for what those requests may reach.
+LibreOffice converts the files with these extensions, and skips the others. A request without any of these files answers 400. The extension only decides whether Gotenberg takes a file: LibreOffice reads the format from the content, so a `.rtf` file that holds HTML converts as HTML, and LibreOffice fetches the style sheets that the file links to. See [Restrict outbound requests](/docs/operate/outbound) for what those requests may reach.
 
 <Extensions />

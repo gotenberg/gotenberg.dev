@@ -11,9 +11,9 @@ Gotenberg does what its callers ask: it loads the URLs they name, runs the scrip
 
 1. Only your backend calls Gotenberg, with content your code controls: keep Gotenberg off the public network. That's enough.
 2. Other services share its network: [authenticate the requests](#authenticate-requests), and [serve HTTPS](#serve-https).
-3. Requests carry what your users wrote, such as a URL to print, an HTML template or a document: also [restrict outbound requests](/docs/operate/outbound) and [limit resources](/docs/operate/limits).
+3. Requests carry what your users wrote, such as a URL to print, an HTML template or a document: also [restrict outbound requests](/docs/operate/outbound) and [limit resources](/docs/operate/limits). [Print user-supplied HTML safely](/docs/cookbook/user-html) shows a whole setup for HTML.
 
-One call comes from no request: Chromium [asks Google for updates](/docs/operate/outbound#what-chromium-asks-google) each time it starts.
+Chromium also makes a call that no request asks for: it [asks Google for updates](/docs/operate/outbound#what-chromium-asks-google) each time it starts.
 
 ## Authenticate requests
 
@@ -41,7 +41,7 @@ curl \
 
 A request without valid credentials answers 401. `/health` stays open, so probes need none.
 
-OIDC bearer tokens work instead: set [`--api-enable-oidc-auth`](/docs/configuration#api-enable-oidc-auth), the issuer with [`--api-oidc-issuer`](/docs/configuration#api-oidc-issuer), and the audience the tokens carry with [`--api-oidc-audience`](/docs/configuration#api-oidc-audience). Gotenberg finds the signing keys from the issuer's configuration.
+To use OIDC bearer tokens instead, set [`--api-enable-oidc-auth`](/docs/configuration#api-enable-oidc-auth), the issuer with [`--api-oidc-issuer`](/docs/configuration#api-oidc-issuer), and the audience the tokens carry with [`--api-oidc-audience`](/docs/configuration#api-oidc-audience). Gotenberg finds the signing keys from the issuer's configuration.
 
 ## Serve HTTPS
 
@@ -60,14 +60,14 @@ Gotenberg then serves HTTPS only, on the same port. Kubernetes probes need `sche
 
 ## Keep the debug route off
 
-`/debug` answers every flag's value. It's off by default: leave [`--api-enable-debug-route`](/docs/configuration#api-enable-debug-route) unset where callers you don't trust can reach Gotenberg.
+`/debug` returns the value of every flag. It's off by default: leave [`--api-enable-debug-route`](/docs/configuration#api-enable-debug-route) unset where callers you don't trust can reach Gotenberg.
 
 ## Turn off what you don't use
 
 [`--api-disable`](/docs/configuration#api-disable) takes the features to turn off, such as `API_DISABLE=chromium,webhook`:
 
 - `chromium`, `libreoffice`, `convert` and `pdf` remove their routes, which then answer 404. A disabled engine never starts.
-- `stages` refuses `stages` on the conversion routes, which then only convert. With `pdf` too, no request runs PDF processing.
+- `stages` refuses `stages` on the conversion routes, which then only convert. Turn off `pdf` as well, and no request can run PDF processing.
 - `download-from` turns off `downloadFrom`, and `webhook` turns off webhooks. A webhook sends a request, with headers the caller picks, to any URL the caller names.
 
 `CHROMIUM_DISABLE_JAVASCRIPT` stops the scripts of the pages Chromium prints, and of their iframes.
@@ -76,14 +76,14 @@ Gotenberg then serves HTTPS only, on the same port. Kubernetes probes need `sche
 
 Each of these flags trades a protection for a feature. Turn one on only when every caller is trusted:
 
-| Flag                                                                                                   | What it gives up                                                                                    |
-| :----------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
-| [`--chromium-proxy-server`](/docs/configuration#chromium-proxy-server)                                 | The protection against DNS rebinding, and the outbound checks on the WebSockets a Web Worker opens. |
-| [`--chromium-shared-browser-context`](/docs/configuration#chromium-shared-browser-context)             | The isolation of cookies, cache and storage between conversions.                                    |
-| [`--chromium-disable-web-security`](/docs/configuration#chromium-disable-web-security)                 | The same-origin policy in the pages Chromium prints.                                                |
-| [`--chromium-allow-file-access-from-files`](/docs/configuration#chromium-allow-file-access-from-files) | The barrier between local files a page may read.                                                    |
-| [`--chromium-ignore-certificate-errors`](/docs/configuration#chromium-ignore-certificate-errors)       | The TLS checks of the URLs Chromium loads.                                                          |
-| [`--libreoffice-enable-macros`](/docs/configuration#libreoffice-enable-macros)                         | The barrier against code in documents: macros run inside the container.                             |
+| Flag                                                                                                   | What it gives up                                                                                                                                     |
+| :----------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`--chromium-proxy-server`](/docs/configuration#chromium-proxy-server)                                 | The protection against DNS rebinding (a host that changes its address after the check), and the outbound rules on the WebSockets a Web Worker opens. |
+| [`--chromium-shared-browser-context`](/docs/configuration#chromium-shared-browser-context)             | The isolation of cookies, cache and storage between conversions.                                                                                     |
+| [`--chromium-disable-web-security`](/docs/configuration#chromium-disable-web-security)                 | The same-origin policy in the pages Chromium prints.                                                                                                 |
+| [`--chromium-allow-file-access-from-files`](/docs/configuration#chromium-allow-file-access-from-files) | The rule that stops a local file from reading other local files.                                                                                     |
+| [`--chromium-ignore-certificate-errors`](/docs/configuration#chromium-ignore-certificate-errors)       | The TLS checks of the URLs Chromium loads.                                                                                                           |
+| [`--libreoffice-enable-macros`](/docs/configuration#libreoffice-enable-macros)                         | The barrier against code in documents: macros run inside the container.                                                                              |
 
 The image already runs as an unprivileged user, `gotenberg`, UID 1001.
 

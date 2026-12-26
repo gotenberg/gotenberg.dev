@@ -23,7 +23,7 @@ Keeps the pages you list, in the order you list them.
 
 ## Reorder pages
 
-`select` keeps the pages in the order you list them:
+List the pages in the order you want them. A page listed twice comes out once:
 
 <Request
   route="/forms/pdf/select"
@@ -34,7 +34,7 @@ Keeps the pages you list, in the order you list them.
 
 ## Exclude pages
 
-A `!` drops the pages of the part it precedes. `!1` keeps every page but the first:
+A `!` in front of a page, a range or a keyword such as `last` drops those pages. `!1` keeps every page but the first:
 
 <Request
   route="/forms/pdf/select"

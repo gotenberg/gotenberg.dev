@@ -25,7 +25,7 @@ Gotenberg removes the content under each region from the file itself: the "Page 
 
 ## Measure the region
 
-A region's `x`, `y`, `width` and `height` count in points from the bottom-left corner of the page, 72 points to the inch. The pages of this report measure 446 by 631 points, and its label sits about 440 points up from the bottom.
+`x` and `y` place the bottom-left corner of a region, counted from the bottom-left corner of the page. `width` and `height` set its size. All four are in points, 72 to the inch. The pages of this report measure 446 by 631 points, and its label sits about 440 points up from the bottom.
 
 ## Mark the redaction
 
@@ -52,6 +52,6 @@ Stamp a black box over the region to show where content was. A one-pixel black P
   output="report.pdf"
 />
 
-Redact first: a stamp only covers what's under it.
+Keep `redact` first in the list. The stamp removes nothing: it only hides what's under it.
 
 <AsStage op="redact" />

@@ -1,6 +1,8 @@
 ## Wait for the page
 
-Scripts run, unless the operator turned them off with [`--chromium-disable-javascript`](/docs/configuration#chromium-disable-javascript). Chromium {props.kind === "convert" ? "prints" : "captures"} the page as soon as it loads, though. A page that draws later with JavaScript, such as a chart or a table filled from an API, needs a wait. The examples upload this page, whose chart draws a second after it loads, to the HTML route; the fields work the same on every Chromium route:
+Chromium {props.kind === "convert" ? "prints" : "captures"} the page as soon as it loads. A page that draws later with JavaScript, such as a chart or a table filled from an API, needs a wait. Scripts run unless the operator turned them off with [`--chromium-disable-javascript`](/docs/configuration#chromium-disable-javascript).
+
+The examples upload the page below to the HTML route. Its chart draws one second after the page loads. The wait fields work the same on every Chromium route:
 
 ```html title="index.html"
 <!doctype html>
@@ -35,7 +37,7 @@ Without a wait, the result reads "Loading…":
   output={props.kind === "convert" ? "report.pdf" : "report.png"}
 />
 
-Each wait below gets "Revenue: 42,000 EUR" instead.
+Each of the next four waits gets "Revenue: 42,000 EUR" instead.
 
 ### Wait for an element
 
@@ -49,11 +51,11 @@ Chromium waits until an element matching the CSS selector is visible:
   output={props.kind === "convert" ? "report.pdf" : "report.png"}
 />
 
-Mark the page ready from your own code, and wait for the mark. It's the most precise signal.
+The most precise signal is one your own code sends. Here, the script adds the class `ready` once the chart is drawn.
 
 ### Wait for an expression
 
-Chromium evaluates the JavaScript expression until it returns true:
+Chromium evaluates the JavaScript expression again and again, until it returns true:
 
 <Request
   route={`/forms/chromium/${props.kind}/html`}
@@ -91,7 +93,7 @@ A delay is the last resort. Too short, the chart is missing. Too long, every req
 
 ### Wait for the network
 
-`skipNetworkIdleEvent=false` waits until the page stops making requests, for pages that fetch their content once they load:
+By default, Chromium doesn't wait for the network. For a page that fetches its content after it loads, send `skipNetworkIdleEvent=false`: Chromium then waits until the page stops making requests.
 
 <Request
   route={`/forms/chromium/${props.kind}/url`}
@@ -101,7 +103,7 @@ A delay is the last resort. Too short, the chart is missing. Too long, every req
 
 ### Order and limits
 
-Chromium waits for the page to load, then for `waitForWindowStatus`, `waitForExpression`, `waitForSelector` and `waitDelay`, in that order. Every wait counts against [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. A wait that never ends answers `503 Service Unavailable` then, and names itself:
+Chromium waits for the page to load, then for `waitForWindowStatus`, `waitForExpression`, `waitForSelector` and `waitDelay`, in that order. Every wait counts against [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. A wait still pending at that limit answers `503 Service Unavailable`, and the message names it:
 
 ```text
 The selector '#never' (waitForSelector) did not become visible within the time limit of 30s. Increase it with --api-timeout (API_TIMEOUT), or check the selector.

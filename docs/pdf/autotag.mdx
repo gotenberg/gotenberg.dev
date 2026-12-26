@@ -6,7 +6,7 @@ sidebar_label: Autotag
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Infers a structure tree for an untagged PDF, so screen readers can follow it.
+Tags an untagged PDF, so screen readers can follow it. Gotenberg guesses the headings, paragraphs, lists, tables and figures from the page layout.
 
 <Endpoint op="autotag" />
 
@@ -18,6 +18,8 @@ Infers a structure tree for an untagged PDF, so screen readers can follow it.
   output="report.pdf"
 />
 
-[`/forms/pdf/info`](/docs/pdf/info) then answers `"tagged": true`. A PDF you make tags better at the source, from its HTML or its document: Chromium and LibreOffice take [`nativeTaggedPdf`](/docs/chromium/convert-html#tags). For PDF/UA, [remediate](/docs/pdf/remediate#make-it-pdfua) the PDF, which tags it too.
+[`/forms/pdf/info`](/docs/pdf/info) then answers `"tagged": true`. When Gotenberg can't tag a PDF, the PDF stays without tags and the response carries a `not-tagged` [warning](/docs/reference/headers#warnings). A stamped PDF is one such case: run `autotag` before the stamps.
+
+If you make the PDF yourself, tag it during the conversion instead, so the tags follow your HTML or document: Chromium and LibreOffice take [`nativeTaggedPdf`](/docs/chromium/convert-html#tags). For PDF/UA, [remediate](/docs/pdf/remediate#make-it-pdfua) the PDF, which tags it too.
 
 <AsStage op="autotag" />

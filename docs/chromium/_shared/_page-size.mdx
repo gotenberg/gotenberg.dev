@@ -10,7 +10,7 @@
   output={props.output}
 />
 
-`paperSize` takes `A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`. Chromium prints on Letter without it.
+`paperSize` takes `A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`. Without `paperSize`, Chromium prints on Letter.
 
 ### Turn it sideways
 
@@ -34,7 +34,7 @@
   output={props.output}
 />
 
-Next to `paperSize`, each overrides one side.
+With `paperSize`, each one replaces that side of the paper.
 
 ### Set the margins
 
@@ -52,11 +52,11 @@ Next to `paperSize`, each overrides one side.
   output={props.output}
 />
 
-Each margin is 0.39 inches by default. A negative margin, `paperWidth` or `paperHeight` answers 400. [Headers and footers](#add-a-header-and-a-footer) print inside the top and bottom ones.
+Each margin is 0.39 inches by default. A negative margin, `paperWidth` or `paperHeight` answers 400. [Headers and footers](#add-a-header-and-a-footer) print inside the top and bottom margins. A margin that the page's own CSS `@page` rule sets wins over these fields.
 
 ### Let the CSS decide
 
-`preferCssPageSize` takes the size from the page's CSS `@page` rule. This page, sent to the HTML route, sets `size: A5`:
+`preferCssPageSize` takes the size from the page's CSS `@page` rule. This example always uses the HTML route. Its stylesheet, [`print.css`](#style-the-print), sets `size: A5`:
 
 <Request
   route="/forms/chromium/convert/html"
@@ -66,11 +66,11 @@ Each margin is 0.39 inches by default. A negative margin, `paperWidth` or `paper
   output="handbook.pdf"
 />
 
-Without it, Chromium takes the size from the fields, but keeps the orientation of the `@page` size: a portrait rule keeps the PDF portrait, over `landscape`.
+Without it, Chromium takes the size from the fields, but keeps the orientation of the `@page` size. A portrait `@page` size stays portrait, even with `landscape`.
 
 ### Fit the content on one page
 
-`singlePage` prints the whole page on one page, as tall as the content, such as a receipt. A page of a few lines leaves room at the bottom of the sheet: [`/forms/convert/html`](/docs/convert/html) cuts it to the content. Page breaks don't apply, and `nativePages` has no effect:
+`singlePage` puts the whole document on one PDF page, as tall as the content. Use it for a receipt, for instance. Page breaks don't apply, and `nativePages`, which picks the pages to print, has no effect. A few lines of content still leave empty space at the bottom. [`/forms/convert/html`](/docs/convert/html) cuts the PDF page to the content instead.
 
 <Request
   route={props.route}
@@ -80,8 +80,10 @@ Without it, Chromium takes the size from the fields, but keeps the orientation o
   output={props.output}
 />
 
-The page takes its width from the fields. With `preferCssPageSize`, it takes the width of the `@page` rule, and is at least as tall as the rule says.
+The PDF page takes its width from the fields. With `landscape`, its width follows the content instead, so a wide table stays whole. With `preferCssPageSize`, it takes the width of the `@page` rule, and is at least as tall as the rule says.
 
 Chromium prints a page of 65,535 points at most, about 23 meters. Longer content takes several pages, and the answer lists `single-page-split` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). Lower `scale` to make it fit.
+
+### Scale the content
 
 `scale` shrinks or enlarges the content, from `0.1` to `2`. A `scale` outside that range answers 400.

@@ -6,11 +6,9 @@ sidebar_label: Insert pages
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Inserts the pages of another PDF.
+Inserts the pages of another PDF after the page you choose.
 
 <Endpoint op="insert" />
-
-Insert the pages of another PDF after a given page:
 
 <Request
   route="/forms/pdf/insert"
@@ -19,6 +17,6 @@ Insert the pages of another PDF after a given page:
   output="report.pdf"
 />
 
-`at: 0` inserts before the first page, and `sourcePages` picks the pages of `annex.pdf` to insert. The stage reads `annex.pdf`, so Gotenberg doesn't process it as a PDF of its own.
+Here, `annex.pdf` goes in after page 1 of `report.pdf`. `source` names the PDF to take the pages from, so Gotenberg doesn't process `annex.pdf` on its own. Set `at` to `0` to insert before the first page. `sourcePages` picks some pages of `annex.pdf`, as a [page selection](/docs/pdf/pipe#page-selections).
 
 <AsStage op="insert" />

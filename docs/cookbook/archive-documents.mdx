@@ -24,7 +24,7 @@ Gotenberg-Remediation-Rolled-Back: 0`}
 
 ## Result
 
-One PDF/A-2b of four pages: the annex, then the report.
+One PDF/A-2b of four pages: the annex, then the report. `Gotenberg-Remediation-Residual: 0` says it conforms: Gotenberg answers 200 even when violations remain.
 
 ## How it works
 
@@ -36,6 +36,6 @@ One PDF/A-2b of four pages: the annex, then the report.
 ## Variations
 
 - One PDF/A per document: drop `merge`, and the answer is a ZIP.
-- Keep the sources with the archive: make it `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files in a second request, with `relationship: "Source"` to keep the conformance. In the same request they wouldn't be converted, and `attach` can't follow `remediate`.
+- Keep the sources with the archive: set the profile to `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files in a second request. `relationship: "Source"` keeps the conformance. One request can't do both: Gotenberg doesn't convert a file that a stage names, and `attach` can't follow `remediate`.
 - Mixed formats: the route takes spreadsheets, presentations, text and pictures in the same request.
 - Older formats, such as `.doc` or `.rtf`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert).

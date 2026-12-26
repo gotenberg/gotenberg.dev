@@ -6,6 +6,7 @@ sidebar_label: Convert HTML
 
 import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
+import Fail from "./_shared/_fail.mdx";
 import PageSize from "./_shared/_page-size.mdx";
 import HeadersFooters from "./_shared/_headers-footers.mdx";
 import Print from "./_shared/_print.mdx";
@@ -30,7 +31,7 @@ Gotenberg keeps the names of the files and drops their folders. Link each file b
 
 ## Send a ZIP
 
-A page with many assets travels better as one ZIP. Upload it under `archives`, and Gotenberg unpacks it:
+A page with many assets is easier to send as one ZIP. Upload it under `archives`, and Gotenberg unpacks it:
 
 <Request
   route="/forms/chromium/convert/html"
@@ -38,9 +39,17 @@ A page with many assets travels better as one ZIP. Upload it under `archives`, a
   output="invoice.pdf"
 />
 
-The entries lose their folders too, so the links stay bare names.
+Gotenberg drops the folders inside the ZIP too, so link each file by its name alone.
 
 <Wait kind="convert" />
+
+## Fail on errors
+
+<Fail
+  route="/forms/chromium/convert/html"
+  files={["index.html", "style.css"]}
+  output="invoice.pdf"
+/>
 
 <PageSize
   route="/forms/chromium/convert/html"

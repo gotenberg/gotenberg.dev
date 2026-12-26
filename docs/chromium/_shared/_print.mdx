@@ -23,7 +23,7 @@ h2 {
 }
 ```
 
-Sent with its page to the HTML route:
+Send it to the HTML route with the `index.html` that links it:
 
 <Request
   route="/forms/chromium/convert/html"
@@ -32,11 +32,11 @@ Sent with its page to the HTML route:
   output="handbook.pdf"
 />
 
-The PDF has two pages and no navigation. `emulatedMediaType=screen` prints the page as a screen shows it instead, navigation included. The `@page` size waits for `preferCssPageSize`: see [Let the CSS decide](#let-the-css-decide).
+The PDF has two pages and no navigation. `emulatedMediaType=screen` prints the page as a screen shows it instead, navigation included. The `size: A5` of the `@page` rule applies only with `preferCssPageSize`: see [Let the CSS decide](#let-the-css-decide).
 
 ### Print backgrounds
 
-Chromium prints the backgrounds of elements, such as table fills and colored boxes, whatever the field. `printBackground` decides the page's own background, the one set on `html` and `body`: Chromium leaves it out by default, as a browser's print dialog does. Turn it on:
+Table fills, colored boxes and the other backgrounds of elements always print. The page's own background, the one set on `html` and `body`, doesn't: Chromium leaves it out by default, as a browser's print dialog does. Turn it on with `printBackground`:
 
 <Request
   route={props.route}

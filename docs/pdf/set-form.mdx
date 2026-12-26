@@ -12,7 +12,7 @@ Fills the fields of a PDF form.
 
 ## Fill the fields
 
-[`/forms/pdf/form`](/docs/pdf/form) lists a form's fields, with the values each takes. This form has a checkbox `agree`, whose state is `Yes`, and a combo `color`, with the options `Red` and `Green`:
+[`/forms/pdf/form`](/docs/pdf/form) lists a form's fields, with the values each takes. This form has a checkbox `agree`, checked with `Yes`, and a `combo` (a drop-down) `color`, with the options `Red` and `Green`:
 
 <Request
   route="/forms/pdf/set-form"
@@ -21,13 +21,17 @@ Fills the fields of a PDF form.
   output="fields.pdf"
 />
 
-`fields` keys each value by the field's name, as `/forms/pdf/form` lists them: `name`, or `address.city` for a field `city` inside a field `address`. A checkbox takes one of its states, a choice field one of its options. The fields stay editable. A field the PDF marks read-only takes its value too.
+Each key of `fields` is a field's name, as `/forms/pdf/form` lists it. A field `city` inside a field `address` is `address.city`. A checkbox or a radio group takes one of its `states`, or `Off`. A `combo` or a `list` takes one of its `options`, and an `editable` combo takes any text.
 
-A text field or a combo shows its new value in every viewer: Gotenberg draws it into each of the field's widgets, on one line in the field's font. A value outside Western European text, Cyrillic or Chinese for instance, is drawn with a font installed in the image. A viewer that lays fields out itself still aligns, wraps or spaces the value as the field asks. A value no installed font has the characters of is left for the viewer to draw, and Gotenberg logs a warning naming the field.
+The fields stay editable, and a field marked read-only takes a value too. To lock the values into the page, [flatten the form](/docs/pdf/flatten-form).
+
+A text field or a combo shows the new value in every viewer, because Gotenberg draws it into the field, in the field's font. It follows the field's settings: the alignment, line wrapping in a multiline field, one character per box in a comb field.
+
+Text beyond Western European characters, such as Cyrillic or Chinese, is drawn with a font installed in the image. When no installed font has the characters, Gotenberg leaves the viewer to draw the value, and logs a warning that names the field.
 
 ## Select several items
 
-A list that selects several takes an array:
+A list that allows several selections takes an array:
 
 <Request
   route="/forms/pdf/set-form"
@@ -38,7 +42,7 @@ A list that selects several takes an array:
 
 ## Values a field can't hold
 
-A value the field can't hold answers 400, and says what the field takes:
+A value the field can't hold gets a 400 that says what the field takes:
 
 <Request
   route="/forms/pdf/set-form"
@@ -51,12 +55,10 @@ Content-Type: text/plain; charset=UTF-8
 Stage 'set-form' failed on 'fields.pdf': value the form field cannot hold: "Blue" for field "color": "Blue" is none of its options: Red, Green`}
 />
 
-A name the PDF doesn't have answers 400 too, with the names it has. Signature fields and push buttons take no value.
+A field name the PDF doesn't have gets a 400 too, which lists the PDF's fields. Signature fields and push buttons take no value.
 
 ## Fill a converted document
 
 LibreOffice exports a document's form fields as fields a reader can fill, unless [`exportFormFields`](/docs/libreoffice/convert#exportFormFields) is `false`. Add the `set-form` stage to the conversion to fill them in the same request.
 
 <AsStage op="set-form" />
-
-To lock the values into the page, [flatten the form](/docs/pdf/flatten-form).

@@ -6,7 +6,7 @@ sidebar_label: Optimize
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Rewrites a PDF to make it smaller. It loses no quality, unless you let it lower the one of the images.
+Rewrites a PDF to make it smaller. It loses no quality, unless you ask it to lower the quality of the images.
 
 <Endpoint op="optimize" />
 
@@ -16,7 +16,15 @@ Rewrites a PDF to make it smaller. It loses no quality, unless you let it lower 
   output="report.pdf"
 />
 
-Gotenberg rewrites the whole file. It packs objects into compressed streams, stores identical streams once, recompresses images without losing quality, compresses the streams a producer left uncompressed, and keeps only the glyphs the document shows. This report goes from 23 to 20 KB. A page with large images shrinks more: a Chromium page with a few loses a third.
+Gotenberg rewrites the whole file, in five steps:
+
+- `objectStreams` packs the objects of the file into compressed blocks.
+- `dedup` stores identical data once.
+- `recompressImages` compresses the images again, without losing quality.
+- `compressStreams` compresses the data that the file's producer left uncompressed.
+- `subsetFonts` keeps only the characters of each font that the document shows.
+
+This report goes from 23 to 20 KB. A PDF with large images shrinks more: a page printed by Chromium with a few of them loses a third.
 
 ## Optimize what you make
 
@@ -58,9 +66,9 @@ A Word document with one photo makes a PDF of 4.1 MB. `optimize` alone brings it
 
 LibreOffice can also lower the quality while it converts, with [`nativeQuality` and `nativeReduceImageResolution`](/docs/libreoffice/convert#nativeQuality).
 
-## Turn a pass off
+## Turn a step off {#turn-a-pass-off}
 
-Each of these passes runs unless you turn it off: `objectStreams`, `dedup`, `recompressImages`, `compressStreams` and `subsetFonts`. Recompressing large images takes time, for instance:
+All five steps run by default. Set one to `false` to skip it. Recompressing large images takes time, for instance:
 
 <Request
   route="/forms/pdf/optimize"
@@ -69,9 +77,13 @@ Each of these passes runs unless you turn it off: `objectStreams`, `dedup`, `rec
   output="report.pdf"
 />
 
+A PDF/A-1 you upload stays conformant: Gotenberg leaves out the object streams PDF/A-1 forbids. When the same list makes the PDF/A-1, with `remediate`, set `objectStreams` to `false`, or the request answers 400.
+
 ## Signed and encrypted PDFs
 
-A rewrite removes signatures, so a signed PDF answers 400: optimize first, then sign, or set `dropSignatures` to remove them. A rewrite also writes an encrypted PDF decrypted, so an encrypted PDF answers 400 unless the stages decrypt or encrypt it as well:
+A rewrite would remove signatures, so a signed PDF answers 400. Optimize first and sign after, or set `dropSignatures` to remove the signatures.
+
+A rewrite would also remove encryption, so an encrypted PDF answers 400. Add a `decrypt` stage to remove the encryption, or an `encrypt` stage to set new passwords:
 
 <Request
   route="/forms/pdf/pipe"
@@ -79,7 +91,5 @@ A rewrite removes signatures, so a signed PDF answers 400: optimize first, then 
   stages={[{ op: "decrypt", password: "secret" }, { op: "optimize" }]}
   output="report.pdf"
 />
-
-A PDF/A-1 stays conformant: Gotenberg leaves out the object streams PDF/A-1 forbids.
 
 <AsStage op="optimize" />

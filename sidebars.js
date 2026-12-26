@@ -39,7 +39,7 @@ module.exports = {
     },
     {
       type: "category",
-      label: "Convert",
+      label: "Built-in converter",
       collapsed: true,
       items: [
         "convert/choose",
@@ -103,7 +103,7 @@ module.exports = {
           "convert-colors",
           "flatten-transparency",
         ]),
-        group("Conformance", ["validate", "remediate", "autotag"]),
+        group("PDF/A & PDF/UA", ["validate", "remediate", "autotag"]),
         group("Security", ["decrypt", "encrypt", "sign", "timestamp"]),
       ],
     },
@@ -135,6 +135,12 @@ module.exports = {
       type: "category",
       label: "Cookbook",
       collapsed: true,
+      link: {
+        type: "generated-index",
+        title: "Cookbook",
+        description: "Complete recipes, from the request to the result.",
+        slug: "/cookbook",
+      },
       items: [
         "cookbook/e-invoice",
         "cookbook/archive-documents",

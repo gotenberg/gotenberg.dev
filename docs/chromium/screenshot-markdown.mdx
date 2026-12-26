@@ -7,6 +7,7 @@ sidebar_label: Screenshot Markdown
 import Screenshot from "./_shared/_screenshot.mdx";
 import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
+import Fail from "./_shared/_fail.mdx";
 
 Captures Markdown files, laid out by your own HTML page, as a PNG, JPEG or WebP image.
 
@@ -14,9 +15,24 @@ Captures Markdown files, laid out by your own HTML page, as a PNG, JPEG or WebP 
 
 ## Capture the page
 
-Upload an `index.html` that places each Markdown file with `{{ toHTML "<name>" }}`, the Markdown files and the page's assets, as on [the Markdown conversion](/docs/chromium/convert-markdown):
+Upload the same files as for [the Markdown conversion](/docs/chromium/convert-markdown):
+
+- an `index.html` that places each Markdown file with `{{ toHTML "<name>" }}`,
+- the Markdown files,
+- the page's assets.
 
 <Request
+  route="/forms/chromium/screenshot/markdown"
+  dir="markdown"
+  files={["index.html", "notes.md", "style.css"]}
+  output="notes.png"
+/>
+
+<Wait kind="screenshot" />
+
+## Fail on errors
+
+<Fail
   route="/forms/chromium/screenshot/markdown"
   dir="markdown"
   files={["index.html", "notes.md", "style.css"]}
@@ -36,5 +52,3 @@ Upload an `index.html` that places each Markdown file with `{{ toHTML "<name>" }
   files={["index.html", "notes.md", "style.css"]}
   output="notes.png"
 />
-
-<Wait kind="screenshot" />

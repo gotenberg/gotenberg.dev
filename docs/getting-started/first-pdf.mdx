@@ -3,11 +3,13 @@ id: first-pdf
 title: Your first PDF
 ---
 
-Three requests, three PDFs: a web page, your own HTML, and a Word document. Start Gotenberg first:
+Three requests, three PDFs: a web page, your own HTML, and a Word document. You need Docker and cURL. Start Gotenberg first:
 
 ```bash
 docker run --rm -p "3000:3000" gotenberg/gotenberg:9
 ```
+
+Leave it running, and send the requests from a second terminal.
 
 ## Print a web page
 
@@ -19,40 +21,68 @@ Send the URL. Chromium loads the page as a browser would, then prints it:
   output="example.pdf"
 />
 
-`-o example.pdf` saves the answer. Without it, cURL prints the PDF's bytes to your terminal.
+`-o example.pdf` saves the PDF in your current folder. A page that draws with JavaScript needs a [wait](/docs/chromium/convert-url#wait-for-the-page).
 
 ## Convert your own HTML
 
-Upload an `index.html` and the files it links to. Gotenberg serves them side by side, so a relative link such as `style.css` resolves:
+Create these two files in a folder:
+
+```html title="index.html"
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoice 2026-0042</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Invoice 2026-0042</h1>
+    <p>Thank you for your order.</p>
+  </body>
+</html>
+```
+
+```css title="style.css"
+body {
+  font-family: sans-serif;
+  margin: 2cm;
+}
+
+h1 {
+  color: #4338ca;
+}
+```
+
+Run this command from that folder. Gotenberg puts the uploaded files side by side, so `index.html` links to `style.css` by its name alone:
 
 <Request
-  route="/forms/chromium/convert/html"
+  route="/forms/convert/html"
   files={["index.html", "style.css"]}
   output="invoice.pdf"
 />
 
 The entry file must be named `index.html`. The other files keep their names.
 
+Gotenberg converts this page itself, without a browser. A page that draws itself with JavaScript goes to [the Chromium route](/docs/chromium/convert-html) instead.
+
 ## Convert a Word document
 
-LibreOffice converts Word, Excel, PowerPoint, OpenDocument and many more formats:
+Gotenberg converts Word, Excel, PowerPoint and OpenDocument files itself. Copy a Word document of yours to the same folder, and name it `report.docx`:
 
-<Request
-  route="/forms/libreoffice/convert"
-  files={["report.docx"]}
-  output="report.pdf"
-/>
+<Request route="/forms/convert" files={["report.docx"]} output="report.pdf" />
 
 Upload several documents to get one PDF each, in a ZIP.
 
-Gotenberg also converts the common formats itself, without LibreOffice: [Choose a converter](/docs/convert/choose) says when to pick which.
+[LibreOffice](/docs/libreoffice/convert) converts `.doc`, `.xls`, `.rtf` and many other formats, and helps when the PDF lacks something you need: see [Choose a converter](/docs/convert/choose).
 
 ## Add a stage
 
-A conversion can go further in the same request. The `stages` field lists the steps to run on the PDF, in order. This one makes the report a PDF/A-4, the ISO standard for archives: the file carries its fonts and colors, so it opens the same in decades.
+A stage is one operation on a PDF, such as a merge or a signature. The `stages` field lists the stages to run after the conversion, in order.
+
+This request turns the report into PDF/A-4, an ISO standard for archives. The file carries its fonts and colors, so it looks the same decades from now.
 
 <Request
-  route="/forms/libreoffice/convert"
+  route="/forms/convert"
   files={["report.docx"]}
   stages={[{ op: "remediate", profile: "PDF/A-4" }]}
   output="report.pdf"
@@ -62,8 +92,8 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-`Gotenberg-Remediation-Residual: 0` means no violation is left: the PDF conforms to PDF/A-4.
+The `remediate` stage repairs the PDF until it conforms. Add `--dump-header -` to the command to see the response headers: `Gotenberg-Remediation-Residual: 0` means no violation is left, so the PDF conforms to PDF/A-4.
 
 ## Next
 
-[How requests work](/docs/getting-started/requests) covers the rest of a request: archives, files to download, output names, ZIP answers and errors.
+[How requests work](/docs/getting-started/requests) covers archives, files to download, output names, ZIP answers and errors, and [Clients and SDKs](/docs/getting-started/clients) covers calls from your code.

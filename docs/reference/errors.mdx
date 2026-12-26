@@ -5,7 +5,7 @@ title: Errors
 
 import StatusTable from "@site/src/components/documentation/StatusTable";
 
-An error answers with a status and a plain-text message that says what failed and how to fix it:
+An error answers with a status and a plain-text message. Most messages say what failed and how to fix it:
 
 <Request
   route="/forms/chromium/convert/url"
@@ -17,15 +17,19 @@ Content-Type: text/plain; charset=UTF-8
 Invalid form data: form field 'paperSize' is invalid (got 'A9', want A0, A1, A2, A3, A4, A5, B4, B5, Letter, Legal or Tabloid)`}
 />
 
-With a webhook, the error reaches the events URL instead: see [Webhook requests](/docs/reference/headers#webhook-requests).
+With a webhook, an error that happens after the `204` goes to the events URL instead: see [Webhook requests](/docs/reference/headers#webhook-requests).
 
 ## Status codes
 
 <StatusTable />
 
+[Troubleshooting](/docs/troubleshooting) gives the fix for the common ones.
+
 ## Messages
 
-A form field names itself, the value you sent, and what it wants:
+### Form fields
+
+The message names the field, the value you sent, and what it wants:
 
 ```text
 Invalid form data: form field 'url' is required
@@ -47,14 +51,16 @@ Invalid form data: form field 'nativePages' is unknown to this route; this route
 Invalid form data: form field 'nativePdfa' is unknown to this route; only /forms/libreoffice/convert takes it
 ```
 
-A field that applies to none of the documents of the request says which ones take it. `/forms/convert` checks every field this way, and `/forms/libreoffice/convert` most of the ones for spreadsheets:
+A field that no document of the request can use answers 400 too, and says which documents take it. `/forms/convert` checks every field this way. `/forms/libreoffice/convert` checks most of the spreadsheet fields this way:
 
 ```text
 Invalid form data: form field 'repeatRows' applies to spreadsheets, and the request has none
 Invalid form data: form field 'csvSeparators' applies to .csv and .tsv files, and the request has none
 ```
 
-A sheet, or rows to repeat, that a workbook has no room for name the workbook:
+### Documents
+
+A sheet the workbook doesn't have, or repeated rows that leave no room on a page, name the workbook:
 
 ```text
 Invalid form data for the document 'budget.xlsx': the workbook has no sheet named "Rates"
@@ -65,16 +71,29 @@ The rows to repeat leave no room for the others on a page of the document 'budge
 
 ```text
 The page uses fonts that are not installed: Avenir Next. Install them on the server, load them with the page, or remove the 'failOnMissingFonts' form field to convert with replacement fonts.
+The document 'report.docx' uses fonts that are not installed: Avenir Next. Install them on the server, or remove the 'failOnMissingFonts' form field to convert with replacement fonts.
 ```
 
-Margins that leave no room for the content name the fields, or the document when they are too large for its own page:
+Margins that leave no room for the content name the fields to lower. When only the page of a document is too small for them, the message names that document too:
 
 ```text
 Invalid form data: 'marginTop' and 'marginBottom' leave no room for the content: want less than the height of the page, 11.69in
 The margins leave no room for the content on a page of the document 'report.docx'. Lower the 'marginLeft' form field.
 ```
 
-A field sent as a file, such as with a `filename`, is not read:
+A protected or unreadable document answers 400, and the message names it:
+
+```text
+The document 'report.docx' is password-protected. Provide its password in the 'password' form field.
+The password for the document 'report.docx' is incorrect. Check the 'password' form field.
+LibreOffice could not read the document 'report.docx'. Ensure the file is not corrupted and that its extension matches its actual format.
+```
+
+The `/forms/convert` routes start the last message with `Gotenberg` instead of `LibreOffice`.
+
+### Files and URLs
+
+A field sent with a `filename` counts as a file, and is not read:
 
 ```text
 Invalid form data: form field 'stages' arrived as a file; send it as text, without a filename
@@ -95,7 +114,7 @@ Invalid 'Gotenberg-Webhook-Url' header: the host 'storage.example.invalid' does 
 Invalid form data: form field 'downloadFrom' entry 0 is invalid (the host 'nonexistent.invalid' does not resolve)
 ```
 
-A URL that isn't absolute, with an `http` or `https` scheme and a host, names the header or the entry, and shows one that works. Each webhook header needs the other:
+A webhook URL or a `downloadFrom` URL must be absolute, with an `http` or `https` scheme and a host. If not, the message names the header or the entry, and shows a URL that works. Each webhook header needs the other:
 
 ```text
 Invalid 'Gotenberg-Webhook-Url' header: want an absolute URL with an http or https scheme and a host, such as https://example.com/upload
@@ -103,20 +122,27 @@ Invalid form data: form field 'downloadFrom' entry 1 is invalid (want an absolut
 The 'Gotenberg-Webhook-Url' header is required with 'Gotenberg-Webhook-Events-Url'
 ```
 
-A download that nothing names, neither its entry, nor its server, nor its URL path, says how to name it:
+A downloaded file needs a name, from its entry, its server or its URL path. Without one, the message says how to set it:
 
 ```text
 Unable to download file from 'https://example.com/': nothing names the file. Set 'filename' on the entry, such as [{"url":"https://example.com/file","filename":"file.pdf"}], or make the server send a 'Content-Disposition' header with a filename
 ```
 
-A route or a method Gotenberg doesn't serve names it:
+A URL the [outbound rules](/docs/operate/outbound) refuse answers 403, with `Forbidden` as the whole message: see [403 Forbidden](/docs/troubleshooting#403-forbidden).
+
+### Routes
+
+For an unknown route or a wrong method, the message names it:
 
 ```text
 The route '/nope' does not exist. Check the path, and that this image includes the module that serves it
 The route '/forms/pdf/merge' does not accept the GET method. Use one of: OPTIONS, POST
+Gotenberg 9 replaced /forms/pdfengines/merge with /forms/pdf/merge
 ```
 
-A list of stages names the stage, counted from 0, and the rule it breaks:
+### Stages
+
+An error in `stages` names the stage, counted from 0, and the rule it breaks:
 
 ```text
 Invalid form data: form field 'stages' is invalid: stage 0: rotate: "angle" is invalid (got "x", want an integer)
@@ -124,18 +150,18 @@ Invalid form data: form field 'stages' is invalid: stage 0: rotate: "angle" must
 Invalid form data: form field 'stages' is invalid: stage 1: "rotate" cannot follow "encrypt": only optimize, render, extract-attachments and extract-text may
 ```
 
-On an instance started with [`--api-disable`](/docs/configuration#api-disable)`=stages`, the conversion routes refuse `stages`:
-
-```text
-Invalid form data: form field 'stages' is disabled on this instance; send the request without it
-```
-
-An unknown operation lists the ones Gotenberg runs, an unknown option the ones the stage takes, and an option out of range says what it takes:
+The message also says what is accepted: the operations, the options of the stage, or the range of the option:
 
 ```text
 Invalid form data: form field 'stages' is invalid: stage 0: unknown operation "nope"; the operations are attach, autotag, clear-metadata, compose, convert-colors, decrypt, delete, detach, encrypt, extract-attachments, extract-text, flatten-form, flatten-transparency, insert, merge, optimize, redact, remediate, render, rotate, select, set-bookmarks, set-form, set-metadata, sign, split, stamp-image, stamp-pdf, stamp-text, timestamp
 Invalid form data: form field 'stages' is invalid: stage 0: render: "dpi" must be at least 1, got 0
 Invalid form data: form field 'stages' is invalid: stage 0: rotate: unknown option "degrees"; the options are angle and pages
+```
+
+On an instance started with [`--api-disable`](/docs/configuration#api-disable)`=stages`, the conversion routes refuse `stages`:
+
+```text
+Invalid form data: form field 'stages' is disabled on this instance; send the request without it
 ```
 
 A stage that fails on a file names both. A file that isn't a PDF, or a truncated or corrupt one, fails the same way on every PDF route:
@@ -146,7 +172,15 @@ Stage 'decrypt' failed on 'encrypted.pdf': the PDF is encrypted, and the 'passwo
 Stage 'info' failed on 'report.pdf': not a valid PDF document: trailer missing /Root
 ```
 
-Stages that split into more PDFs, or render more images, than [one request may ask for](/docs/operate/limits#splits-and-images) fail before any of them runs:
+An encrypted PDF needs a `decrypt` stage first:
+
+```text
+Stage 'rotate' failed on 'foo.pdf': the PDF is encrypted; open it with a "decrypt" stage first, such as [{"op":"decrypt","password":"..."},{"op":"rotate"}] on /forms/pdf/pipe
+```
+
+### Limits
+
+A request that asks for [too many PDFs or images](/docs/operate/limits#splits-and-images) fails before any stage runs:
 
 ```text
 Stage 'split' brings the request to 1331 documents, past the maximum of 1000: one per page of its PDFs, or 1000 when they have fewer pages. List fewer "ranges", or send several requests
@@ -164,4 +198,30 @@ On the `/forms/convert` routes, a document that isn't damaged but passes a limit
 ```text
 The document 'report.docx' takes too much memory to convert. Convert a smaller document, reduce its pictures, or give the server more memory: --convert-max-memory (env CONVERT_MAX_MEMORY), now 1GiB
 The document 'data.csv' is too large to convert: source exceeds 16777216 bytes. Split it into smaller documents
+```
+
+When LibreOffice runs out of memory, the answer is 422. A request over the size limit answers 413:
+
+```text
+LibreOffice ran out of memory converting the document 'slides.pptx'. Convert it in smaller parts with the 'pagesPerExport' form field, reduce its pictures with 'downscaleImagesTo', or give the server more memory: the container's memory limit, or --libreoffice-max-memory (env LIBREOFFICE_MAX_MEMORY).
+The request is over the size limit of 50MB, which counts its files, what its archives unpack to and what downloadFrom fetches. Raise it with --api-body-limit (API_BODY_LIMIT), or send a smaller request.
+```
+
+### Timeouts and queues
+
+A request past its time limit, and an engine that doesn't start in time, answer 503. A full queue answers 429:
+
+```text
+The request exceeded the time limit of 30s. Increase it with --api-timeout (API_TIMEOUT), or reduce the workload.
+The selector '#never' (waitForSelector) did not become visible within the time limit of 30s. Increase it with --api-timeout (API_TIMEOUT), or check the selector.
+The request queue is full: it holds 5 requests, running ones included, and the limit is 5. Retry shortly, or raise the limit with --chromium-max-queue-size (CHROMIUM_MAX_QUEUE_SIZE).
+Chromium did not start within 20s. Retry shortly; if it happens again, raise --chromium-start-timeout (CHROMIUM_START_TIMEOUT), or give the container more CPU.
+```
+
+### Chromium and LibreOffice failures
+
+```text
+Chromium failed to print the PDF; this usually happens when the page is too large
+Chromium crashed while processing the request. Retry, or reduce the workload if the problem persists.
+LibreOffice failed to convert the document 'report.docx'. This is usually a resource issue: increase the container's memory and CPU, or reduce the document's size. The request is valid and may be retried.
 ```

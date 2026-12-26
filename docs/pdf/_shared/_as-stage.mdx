@@ -2,6 +2,6 @@ import StageExample from "@site/src/components/documentation/StageExample";
 
 ## In a list of stages
 
-The stage also runs in a list on [`/forms/pdf/pipe`](/docs/pdf/pipe), and on the PDFs a [Chromium](/docs/chromium/convert-html#add-stages) or [LibreOffice](/docs/libreoffice/convert#add-stages) conversion makes, in its `stages` field:
+You can also run this operation as a stage, one step in a list that runs in order. Send the list in the `stages` field of [`/forms/pdf/pipe`](/docs/pdf/pipe). A [`/forms/convert`](/docs/convert/documents), [Chromium](/docs/chromium/convert-html#add-stages) or [LibreOffice](/docs/libreoffice/convert#add-stages) conversion takes the field too, and runs the list on the converted PDF:
 
 <StageExample op={props.op} />

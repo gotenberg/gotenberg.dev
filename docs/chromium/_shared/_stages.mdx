@@ -1,6 +1,6 @@
 ## Add stages
 
-Stages run on the PDF Chromium prints, in order, before Gotenberg answers. List them in `stages`, each naming its operation in `op`, with its options beside it:
+A stage is one operation on the PDF, such as a stamp or a signature. Gotenberg runs your stages on the PDF Chromium prints, in order, before it answers. List them in `stages`. Each one has its operation in `op`, with its options beside it:
 
 <Request
   route={props.route}
@@ -14,6 +14,4 @@ Stages run on the PDF Chromium prints, in order, before Gotenberg answers. List 
   output={props.output}
 />
 
-Every stage works here: merge, stamp, redact, sign, make PDF/A, and so on. A stage that names a file, such as an image to stamp, takes it from the files you upload. [Stages](/docs/pdf/pipe) lists them all.
-
-[`extract-text`](/docs/pdf/extract-text#extract-as-markdown) with `format` set to `markdown` makes Chromium print a tagged PDF, whatever `nativeTaggedPdf` says, so the Markdown keeps the page's headings, lists and tables.
+Every stage works here: merge, stamp, redact, sign, make PDF/A, and so on. A stage that names a file, such as an image to stamp, takes it from the files you upload. [Run stages](/docs/pdf/pipe) lists them all.

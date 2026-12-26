@@ -6,7 +6,7 @@ sidebar_label: Flatten form
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Burns the form fields into the pages, which can then no longer be edited.
+Draws the form fields into the pages, so their values can no longer be edited.
 
 <Endpoint op="flatten-form" />
 
@@ -16,9 +16,13 @@ Burns the form fields into the pages, which can then no longer be edited.
   output="form.pdf"
 />
 
-The values become part of the page. No reader can change them, and [`/forms/pdf/info`](/docs/pdf/info) answers `"formFields": false`.
+[`/forms/pdf/info`](/docs/pdf/info) then answers `"formFields": false`.
 
-A field that stores no appearance is drawn from its value: one line in the form's font, over the background and the border the field declares. A value outside Western European text, Cyrillic or Chinese for instance, is drawn with a font installed in the image, embedded in the PDF. Letters that join or reorder, as Arabic and Devanagari do, come out one by one. A value no installed font has the characters of answers 400 and names the field: [install a font](/docs/troubleshooting#install-fonts) that does.
+Some PDFs hold a field's value but don't draw it. Gotenberg then draws the value on one line, in the form's font, over the background and the border the field declares.
+
+Text outside Western European languages, such as Cyrillic or Chinese, takes a font installed in the Gotenberg Docker image, and Gotenberg embeds that font in the PDF. When no installed font has the characters of a value, Gotenberg answers 400 and names the field: [install a font](/docs/troubleshooting#install-fonts) that has them.
+
+Scripts whose letters join or change order, such as Arabic and Devanagari, don't come out right: Gotenberg draws each letter on its own.
 
 ## Fill, then flatten
 

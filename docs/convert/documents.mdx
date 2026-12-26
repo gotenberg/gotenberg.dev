@@ -18,7 +18,7 @@ The PDF takes the document's name, `report.docx.pdf`, unless the `Gotenberg-Outp
 
 ## Convert several
 
-Upload several documents, of any of the formats, to get one PDF each in a ZIP. Add a `merge` stage for one PDF instead:
+Upload several documents, in any mix of formats, to get one PDF each in a ZIP. Add a `merge` stage for one PDF instead:
 
 <Request
   route="/forms/convert"
@@ -31,18 +31,11 @@ The documents merge in the alphanumeric order of their names.
 
 ## Pick a converter
 
-|                 | `/forms/convert`                                    | [`/forms/libreoffice/convert`](/docs/libreoffice/convert)  |
-| :-------------- | :-------------------------------------------------- | :--------------------------------------------------------- |
-| Formats         | The ones below                                      | Over a hundred, `.doc`, `.xls`, `.ppt` and `.rtf` included |
-| Looks like      | Word, Excel and PowerPoint for their files          | LibreOffice                                                |
-| At once         | One document per CPU, and at least two              | One document                                               |
-| What is missing | Named in [`Gotenberg-Warnings`](#read-the-warnings) | Not reported, fonts and pictures aside                     |
-
-This route is faster, except for a sheet of more than a few hundred rows, and LibreOffice reads more formats. Compare both on your own documents: neither draws every feature of every format. [Choose a converter](/docs/convert/choose) says more, and lists [what changes in the request](/docs/convert/choose#switch-from-libreoffice).
+`/forms/convert` draws Office files as Word, Excel and PowerPoint do. It is faster than LibreOffice, except for a sheet of more than a few hundred rows, and reads fewer formats: `.doc`, `.xls`, `.ppt` and `.rtf` need [the LibreOffice route](/docs/libreoffice/convert). Neither draws every feature of every format, so compare both on your own documents. [Choose a converter](/docs/convert/choose) says more, and lists [what changes in the request](/docs/convert/choose#switch-from-libreoffice).
 
 ## Read the warnings
 
-The answer names what the PDF lacks or draws otherwise, such as a font the server doesn't have:
+The response names what the PDF lacks or draws differently, such as a font the server doesn't have:
 
 <Request
   route="/forms/convert"
@@ -50,10 +43,10 @@ The answer names what the PDF lacks or draws otherwise, such as a font the serve
   output="fonts.pdf"
   response={`HTTP/1.1 200 OK
 Content-Type: application/pdf
-Gotenberg-Warnings: missing-fonts`}
+Gotenberg-Warnings: missing-fonts: some fonts are not installed and others replace them; send failOnMissingFonts=true to get their names`}
 />
 
-[Warnings](/docs/reference/headers#warnings) lists the codes, and Gotenberg's logs give the details. Two fields turn a loss into an error: `failOnMissingFonts` answers 409, and `failOnLimitReached` answers 422 to what passes a limit rather than reduce it. Without the field, only a document still past [a limit](/docs/operate/limits#built-in-conversions) answers 422.
+[Warnings](/docs/reference/headers#warnings) lists the codes, and Gotenberg's logs give the details. For a missing font, [install it](/docs/troubleshooting#install-fonts). Two fields turn a loss into an error. With `failOnMissingFonts`, a missing font answers 409. With `failOnLimitReached`, content past [a limit](/docs/operate/limits#built-in-conversions) answers 422. Without it, Gotenberg reduces that content, and answers 422 only if the document is still past the limit.
 
 ## Set the page size
 
@@ -64,13 +57,13 @@ Gotenberg-Warnings: missing-fonts`}
   output="report.pdf"
 />
 
-A text document and a spreadsheet lay out again on the paper. A slide or a picture shrinks to fit it, centered, and never grows.
+Gotenberg lays out a text document and a spreadsheet again to fit the paper. A slide or a picture shrinks to fit it, centered, and never grows.
 
 - `paperSize` keeps the orientation of each page: in a report with one landscape page, that page stays in landscape.
 - `landscape: true` turns every page to landscape. `landscape: false` with `paperSize` turns every page to portrait, and alone changes nothing.
 - `paperWidth` and `paperHeight` give every page that exact size, whatever its orientation.
 
-Without a paper, each document keeps its own. A Word document that names none prints on Letter. A spreadsheet, a CSV or a text file that names none prints on A4, or on Letter when `locale` is a country that uses it, such as `en-US`: the same as on [the LibreOffice route](/docs/libreoffice/convert). `paperSize` wins over both.
+Without `paperSize`, `paperWidth` and `paperHeight`, each document keeps its own page size. A Word document that names none prints on Letter. A spreadsheet, a `.csv` or a `.txt` file that names none prints on A4, or on Letter when `locale` is a country that uses it, such as `en-US`. [The LibreOffice route](/docs/libreoffice/convert) does the same.
 
 ## Set the margins
 
@@ -83,7 +76,7 @@ Without a paper, each document keeps its own. A Word document that names none pr
   output="report.pdf"
 />
 
-A margin runs from the edge of the page to the content, as in Word and Excel. A side you leave out keeps the document's own, or 0.39 inches in a `.txt` file, and `0` removes it. Headers, footers, mirrored margins and gutters follow the [same rules](/docs/libreoffice/convert#set-the-margins) as on the LibreOffice route. A presentation or a picture has no margins: without a text document or a spreadsheet in the request, the fields answer 400.
+A margin runs from the edge of the page to the content, as in Word and Excel. A side you leave out keeps the document's own margin, or 0.39 inches in a `.txt` file. `0` removes a margin. Headers, footers, mirrored margins and gutters follow the [same rules](/docs/libreoffice/convert#set-the-margins) as on the LibreOffice route. A presentation or a picture has no margins: without a text document or a spreadsheet in the request, the fields answer 400.
 
 ## Print a workbook
 
@@ -96,7 +89,7 @@ A workbook prints its visible sheets. `sheets` picks others, by name, such as `[
   output="budget.pdf"
 />
 
-Numbers start at 1 and count the hidden sheets. The sheets print in the order of the workbook, a hidden one included when the list names it. `exportHiddenSheets` prints all the hidden ones, without a list. A sheet the workbook doesn't have answers 400.
+Numbers start at 1 and count the hidden sheets. The sheets print in the order of the workbook, a hidden one included when the list names it. `exportHiddenSheets` prints every hidden sheet, so you don't need to list them. A sheet the workbook doesn't have answers 400.
 
 ### Fit the pages
 
@@ -111,7 +104,7 @@ Numbers start at 1 and count the hidden sheets. The sheets print in the order of
 
 The page has no margins, unless you [send some](#set-the-margins): they go around the sheet, and the page grows by as much.
 
-`fitToPagesWide` and `fitToPagesTall` keep the paper size, and shrink each sheet to at most that many pages across or down. `budget.xlsx` prints on six pages, its columns split over three. One page across keeps them together:
+`fitToPagesWide` and `fitToPagesTall` keep the paper size, and shrink each sheet to at most that many pages across or down. By default, `budget.xlsx` prints on six pages, its columns split over three pages across. One page across keeps the columns together:
 
 <Request
   route="/forms/convert"
@@ -120,7 +113,7 @@ The page has no margins, unless you [send some](#set-the-margins): they go aroun
   output="budget.pdf"
 />
 
-The PDF has two pages. The fields replace the scale and the fit the workbook sets. A sheet prints at 100% or less. One that would need less than 10% takes more pages, and the answer [warns](#read-the-warnings) with `page-setup-unsupported`. The fields answer 400 with `singlePage`.
+The PDF has two pages. The fields replace the scale and the fit the workbook sets. A sheet prints at 100% or less. A sheet that would need a scale under 10% takes more pages, and the answer [warns](#read-the-warnings) with `page-setup-unsupported`. The fields answer 400 with `singlePage`.
 
 ### Repeat the header rows
 
@@ -142,11 +135,13 @@ Without these fields, each sheet follows the workbook. `false` leaves out the li
 
 ### Compute the formulas
 
-The PDF shows the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens: Gotenberg does it, without a field. `recalculate` computes any other workbook again. A formula Gotenberg doesn't know keeps the result the file stores, and the answer [warns](#read-the-warnings) with `content-unsupported`.
+The PDF shows the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens. Gotenberg computes such a workbook without any field. `recalculate` computes any other workbook again. A formula Gotenberg doesn't know keeps the result the file stores, and the answer [warns](#read-the-warnings) with `content-unsupported`.
 
 ## Print a CSV file
 
-Gotenberg finds the character that separates the fields: a comma, a semicolon, a tab or a bar. A `.tsv` file uses tabs. A first line such as `sep=;`, which Excel reads too, names it and doesn't print. `csvSeparators` wins over both. `csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros:
+Gotenberg finds the character that separates the fields: a comma, a semicolon, a tab or a bar. A `.tsv` file uses tabs. A first line such as `sep=;`, which Excel reads too, names it and doesn't print. `csvSeparators` wins over that line and over what Gotenberg finds.
+
+`csvDetectTypes: false` keeps the text of each cell, so the code `00123` keeps its zeros:
 
 <Request
   route="/forms/convert"
@@ -157,7 +152,7 @@ Gotenberg finds the character that separates the fields: a comma, a semicolon, a
 
 The fields for spreadsheets above apply too, except `sheets`, `exportHiddenSheets` and `recalculate`. `locale` sets how a cell reads numbers and dates: with `fr-FR`, `4,50` is a number.
 
-A `.csv`, `.tsv` or `.txt` file is read with its byte order mark, or as UTF-8, or else with the Windows code page of `locale`, such as Windows-1250 for `cs-CZ`. A file that fits none is read as Windows-1252, for Western European languages, and the answer [warns](#read-the-warnings) with `encoding-guessed`: check its accents, or send its `locale`.
+Gotenberg reads a `.csv`, `.tsv` or `.txt` file with the encoding its byte order mark names, or as UTF-8. Otherwise, it uses the Windows code page of `locale`, such as Windows-1250 for `cs-CZ`. When none fits, it reads the file as Windows-1252, made for Western European languages, and the answer [warns](#read-the-warnings) with `encoding-guessed`: check the accents, or send the file's `locale`.
 
 ## Print a text document on one page {#print-a-text-document-on-one-page}
 
@@ -183,13 +178,15 @@ A document with tracked changes prints as if every change were accepted. `showTr
   output="changes.pdf"
 />
 
-Two more fields are for text documents. `updateIndexes: false` keeps the tables of contents as the file stores them. `skipEmptyPages` leaves out the blank pages Word adds so that a section starts on an odd or an even page.
+## Tables of contents and blank pages
+
+Gotenberg updates the tables of contents of a text document. `updateIndexes: false` keeps them as the file stores them. `skipEmptyPages` leaves out the blank pages Word adds so that a section starts on an odd or an even page.
 
 ## Print comments
 
-`exportNotes` turns the comments of an Office or OpenDocument file into PDF annotations. `exportNotesInMargin` prints those of a text document beside the text instead. A request sets one or the other. Without them, comments don't print.
+`exportNotes` turns the comments of an Office or OpenDocument file into PDF annotations. `exportNotesInMargin` prints those of a text document beside the text instead. Setting both answers 400. Without them, comments don't print.
 
-## Print the speaker notes
+## Print speaker notes and hidden slides {#print-the-speaker-notes}
 
 `exportNotesPages` adds a page of notes per slide after the slides, and `exportOnlyNotesPages` prints these pages alone. `exportHiddenSlides` adds the slides the show skips.
 
@@ -219,7 +216,7 @@ Without the password, or with a wrong one, Gotenberg answers 400 and says which.
 
 ## Make it archival and accessible
 
-The `remediate` stage makes the PDF conform, and reports what it couldn't fix:
+The `remediate` stage makes the PDF follow the profiles you name: here, PDF/A for archives and PDF/UA for accessibility. It reports what it couldn't fix:
 
 <Request
   route="/forms/convert"
@@ -238,10 +235,10 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-[Stages](/docs/pdf/pipe) lists what else can run on the PDF.
+[Run stages](/docs/pdf/pipe) lists what else can run on the PDF.
 
 ## Formats
 
 <Extensions of="convert" />
 
-A file with another extension answers 400, and the message names the route that reads it, such as [`/forms/convert/html`](/docs/convert/html) for an HTML file. So does a field that applies to none of the documents, such as `sheets` with a `.docx` alone.
+A file with another extension answers 400, and the message names the route that reads it, such as [`/forms/convert/html`](/docs/convert/html) for an HTML file. A field that applies to none of the documents also answers 400, such as `sheets` with only a `.docx`.

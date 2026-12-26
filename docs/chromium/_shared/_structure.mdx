@@ -16,7 +16,7 @@ The [`set-bookmarks` stage](/docs/pdf/set-bookmarks) writes bookmarks of your ow
 
 ### Tags
 
-A tagged PDF carries its structure, so screen readers can follow it: headings, paragraphs, lists, tables, figures. `nativeTaggedPdf` tags the PDF from the HTML:
+A tagged PDF records its structure (headings, paragraphs, lists, tables, figures), so screen readers can follow it. `nativeTaggedPdf` tags the PDF from the HTML:
 
 <Request
   route={props.route}
@@ -26,4 +26,4 @@ A tagged PDF carries its structure, so screen readers can follow it: headings, p
   output={props.output}
 />
 
-Write semantic HTML, with headings, lists, tables and `alt` text on images, and the tags follow it. The [`remediate` stage](/docs/pdf/remediate#make-it-pdfua) goes on to PDF/UA.
+Write semantic HTML, with headings, lists, tables and `alt` text on images, and the tags follow it. For PDF/UA, the standard for accessible PDF, add the [`remediate` stage](/docs/pdf/remediate#make-it-pdfua).

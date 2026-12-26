@@ -29,7 +29,7 @@ The file takes the name of the PDF: `report.txt`. A form feed separates the page
   output="report.txt"
 />
 
-`pages` takes a page selection, read in the order it gives.
+`pages` takes a [page selection](/docs/pdf/pipe#page-selections). The text follows the order you list the pages in.
 
 ## Extract as Markdown
 
@@ -42,9 +42,11 @@ The file takes the name of the PDF: `report.txt`. A form feed separates the page
   output="report.md"
 />
 
-A tagged PDF gives the structure it carries. An untagged one gives its layout alone, which Gotenberg reads as auto-tagging does: larger text becomes a heading, and the rest paragraphs. Markdown reads the pages in document order, without a form feed between them. An image comes as its alternative text, and a scanned page reads as empty.
+In a tagged PDF, the Markdown follows the tags. In an untagged one, Gotenberg guesses the structure from the layout, as [`autotag`](/docs/pdf/autotag) does: larger text becomes a heading, and lines laid out as a list or a table become a list or a table.
 
-For a web page or an office document, convert and extract in one request: the Chromium and LibreOffice routes print a tagged PDF when a stage asks for Markdown, whatever `nativeTaggedPdf` says. Turning a URL into Markdown for a language model takes one request:
+The pages come in document order, without a form feed between them. An image appears as its alternative text, and an image without one is left out.
+
+For a web page or an office document, convert and extract in one request. When a stage asks for Markdown, the Chromium and LibreOffice routes print a tagged PDF, whatever `nativeTaggedPdf` says. This request turns a URL into Markdown for a language model:
 
 <Request
   route="/forms/chromium/convert/url"
@@ -72,6 +74,6 @@ Gotenberg reads what the page shows. It leaves out:
 
 ## Extract after other stages
 
-`extract-text` comes last in a list of stages. On its own, it answers the text only. After other stages, the ZIP holds the PDF too. A conversion takes the stage too: a [LibreOffice](/docs/libreoffice/convert#add-stages) conversion with `extract-text` returns a Word document as a PDF and its text, in a ZIP.
+`extract-text` comes last in a list of stages. On its own, it returns the text only. After other stages, you get a ZIP with the PDF and its text. A conversion takes the stage too: a [LibreOffice](/docs/libreoffice/convert#add-stages) conversion of a Word document with `extract-text` returns a ZIP with the PDF and its text.
 
 <AsStage op="extract-text" />

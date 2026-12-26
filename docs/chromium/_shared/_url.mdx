@@ -1,3 +1,5 @@
+import Fail from "./_fail.mdx";
+
 ## Log in
 
 Send the cookies a session needs. Each takes a `name`, a `value` and a `domain`:
@@ -11,7 +13,7 @@ Send the cookies a session needs. Each takes a `name`, a `value` and a `domain`:
   output={props.output}
 />
 
-Or send a header, such as a token. End its value with `;scope=` and a regex, and Chromium sends it only to the URLs the regex matches, not to the third-party scripts the page loads:
+Or send a header, such as a token. To keep it from the third-party scripts the page loads, end its value with `;scope=` and a regex. Chromium then sends the header only to the URLs the regex matches:
 
 <Request
   route={props.route}
@@ -37,20 +39,14 @@ A page that answers a 4xx or 5xx status fails the request with `409 Conflict`, r
   status={409}
 />
 
-`failOnHttpStatusCodes` changes the statuses. The resources the page loads, failed loads and the console can fail the request too:
+`failOnHttpStatusCodes` changes which statuses fail.
 
-<Request
+<Fail
   route={props.route}
-  fields={{
-    url: "https://example.com",
-    failOnResourceHttpStatusCodes: [499, 599],
-    failOnConsoleExceptions: true,
-  }}
+  fields={{ url: "https://example.com" }}
   output={props.output}
 />
 
-`499` stands for every status from 400 to 499, and `599` for 500 to 599. `failOnResourceLoadingFailed` fails the request when a resource's load fails on the network, with a refused connection or a host that doesn't resolve for instance; a timeout or a certificate error doesn't count. `ignoreResourceHttpStatusDomains` and `ignoreResourceLoadingFailedDomains` leave out the resources of the domains they list, subdomains included, such as a third-party script that may fail: `["sentry.io"]`.
-
 ## Reach private addresses
 
-Chromium reaches any address Gotenberg's network reaches, private ones included, such as `http://intranet.local/report`. Operators restrict it with [`--outbound-deny`](/docs/configuration#outbound-deny): see [Restrict outbound requests](/docs/operate/outbound). A blocked URL answers 403.
+Chromium reaches any address Gotenberg's network reaches, private ones included, such as `http://intranet.local/report`. The operator of the server can block addresses with [`--outbound-deny`](/docs/configuration#outbound-deny): see [Restrict outbound requests](/docs/operate/outbound). A blocked URL answers 403.

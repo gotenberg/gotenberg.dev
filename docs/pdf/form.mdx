@@ -4,7 +4,7 @@ title: List the form fields
 sidebar_label: Form
 ---
 
-Lists a form's fields, with the values each takes, in the shape `set-form` fills.
+Lists the fields of a PDF form, with their values and the values they accept.
 
 <Endpoint path="/forms/pdf/form" />
 
@@ -33,18 +33,18 @@ Lists a form's fields, with the values each takes, in the shape `set-form` fills
   }}
 />
 
-Each field comes with its fully qualified `name`, its `type` (`text`, `checkbox`, `radio`, `button`, `combo`, `list` or `signature`), its `value`, and the `pages` it sits on:
+Each field has a `name`, a `type` (`text`, `checkbox`, `radio`, `button`, `combo`, `list` or `signature`), a `value` and the `pages` it sits on. The `name` is the full one: `address.city` for a field `city` inside a field `address`. Some fields have more keys:
 
 - `states` lists what a checkbox or a radio group takes besides `Off`.
-- `options` lists what a choice field takes.
-- A list that selects several has an array `value`.
-- `readOnly`, `required`, `multiSelect`, `editable` and `maxLength` show when they apply.
+- `options` lists the values a `combo` or a `list` field accepts.
+- A `list` field that accepts several selections has an array as its `value`.
+- `readOnly`, `required`, `multiSelect`, `maxLength` and `editable` (a `combo` that also takes typed text) appear only when they apply.
 
-A PDF without a form answers `[]`. [`set-form`](/docs/pdf/set-form) takes the names and the values as listed.
+A PDF without a form answers `[]`. Fields that exist only in XFA data, as in some Adobe LiveCycle forms, are not listed. [`set-form`](/docs/pdf/set-form) takes the names and the values as listed.
 
 ## List the fields of some pages
 
-`pages` keeps the fields on those pages, as a [page selection](/docs/pdf/pipe#page-selections):
+`pages` takes a [page selection](/docs/pdf/pipe#page-selections) and keeps only the fields on those pages:
 
 <Request
   route="/forms/pdf/form"

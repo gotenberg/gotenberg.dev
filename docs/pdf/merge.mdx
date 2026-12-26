@@ -18,11 +18,11 @@ Combines PDFs into one.
 
 Gotenberg merges the files in the alphanumeric order of their names, not in the order you upload them: `annex.pdf` comes first here. Name them `1-report.pdf` and `2-annex.pdf` to pick the order. The result takes the name of the first file.
 
-Each PDF keeps its bookmarks, pointed at the merged pages. An encrypted PDF [needs a `decrypt` stage first](/docs/pdf/pipe#encrypted-pdfs).
+Each PDF keeps its bookmarks, pointed at the merged pages. To convert and merge in one request, see [several office documents](/docs/libreoffice/convert#merge-them). This route can't merge an encrypted PDF: run a [`decrypt` stage before `merge`](/docs/pdf/pipe#encrypted-pdfs).
 
 ## Add a bookmark per file
 
-`fileBookmarks` adds one bookmark per PDF, at its first page, with the PDF's own bookmarks nested under it. `{}` labels each by its title, or by its filename without the extension when it has none:
+`fileBookmarks` adds one bookmark per PDF, at its first page, with the PDF's own bookmarks nested under it. `{}` labels each by its title, or by its file name without the extension when it has none:
 
 <Request
   route="/forms/pdf/merge"
@@ -31,7 +31,7 @@ Each PDF keeps its bookmarks, pointed at the merged pages. An encrypted PDF [nee
   output="merged.pdf"
 />
 
-`label` lists the sources to try, in order, among `title` and `filename`, which always comes last. `labels` sets the label of the PDFs it names:
+`label` lists where to take each label from, in order: `title`, `filename`, or both. Gotenberg adds `filename` at the end when you leave it out. `labels` sets the label of the PDFs you name:
 
 <Request
   route="/forms/pdf/merge"
@@ -44,6 +44,25 @@ Each PDF keeps its bookmarks, pointed at the merged pages. An encrypted PDF [nee
 
 A name in `labels` that matches no uploaded PDF answers 400. A single PDF gets its bookmark too.
 
-<AsStage op="merge" />
+## Merge and add a watermark
 
-Conversions merge too: a `merge` stage turns [several office documents](/docs/libreoffice/convert#merge-them) into one PDF.
+List a [`stamp-text`](/docs/pdf/stamp-text) stage after `merge` to do both in one request:
+
+<Request
+  route="/forms/pdf/pipe"
+  files={["report.pdf", "annex.pdf"]}
+  stages={[
+    { op: "merge" },
+    {
+      op: "stamp-text",
+      text: "DRAFT",
+      position: "center",
+      fontSize: 96,
+      opacity: 0.2,
+      rotation: 45,
+    },
+  ]}
+  output="merged.pdf"
+/>
+
+<AsStage op="merge" />

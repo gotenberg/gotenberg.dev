@@ -26,12 +26,12 @@ A four-page PDF: the cover, then the report's three pages.
 
 ## How it works
 
-- Each part has its own route: [`/forms/convert`](/docs/convert/documents) the document, [`/forms/convert/html`](/docs/convert/html) the page.
-- A conversion's stages see only the PDF it prints. `insert` brings in the uploaded `report.pdf` by name: see [Insert pages](/docs/pdf/insert).
+- Each part has its own route: [`/forms/convert`](/docs/convert/documents) converts the document, and [`/forms/convert/html`](/docs/convert/html) the page.
+- Stages run on the PDF the request prints, not on the PDFs you upload. `insert` adds `report.pdf` because it names it: see [Insert pages](/docs/pdf/insert).
 - `at: 1` inserts after the first page. `at: 0` puts the report before the cover.
 
 ## Variations
 
 - Several documents: convert them in one request with a [`merge` stage](/docs/convert/documents#convert-several), then insert the result.
-- The cover on each page instead: [`stamp-pdf`](/docs/pdf/stamp-pdf) draws one PDF's page over another's.
+- A letterhead on each page instead of a cover: [`stamp-pdf`](/docs/pdf/stamp-pdf) draws one PDF's page over the pages of another.
 - A cover at a URL, or one that needs JavaScript: print it on [the Chromium routes](/docs/chromium/convert-url), with the same `stages`.

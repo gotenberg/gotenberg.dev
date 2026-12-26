@@ -19,11 +19,11 @@ Protects a PDF with passwords, and restricts what readers may do with it.
   output="report.pdf"
 />
 
-A viewer asks for `secret` before it opens the PDF.
+A viewer asks for `secret` before it opens the PDF. To lift the protection, [decrypt the PDF](/docs/pdf/decrypt).
 
 ## Restrict what readers may do
 
-The owner password guards the permissions: printing, copying text, editing, filling forms, assembling pages. Turn off the ones you don't grant:
+Permissions say what a reader may do: print, copy text, edit, fill forms, or insert, rotate and delete pages. The owner password lifts these limits. Set each permission you refuse to `false`. Leave `userPassword` out to restrict a PDF that anyone can open.
 
 <Request
   route="/forms/pdf/encrypt"
@@ -40,12 +40,10 @@ The owner password guards the permissions: printing, copying text, editing, fill
 
 ## Pick the algorithm
 
-`algorithm` takes `aes256`, the default, `aes128`, `rc4-128` or `rc4-40`. Keep AES-256 unless an old reader can't open it.
+Keep `aes256`, the default, unless an old reader can't open the PDF. `algorithm` also takes `aes128`, `rc4-128` and `rc4-40`.
 
 ## Encrypt last
 
-Encryption comes last in a list of stages: only `optimize` and `render` may follow it. A PDF/A or Factur-X can't be encrypted, and a list doesn't combine `encrypt` with `sign`: the [order rules](/docs/pdf/pipe#order-rules) answer 400 first.
+Encryption comes last in a list of stages: only `optimize`, `render`, `extract-attachments` and `extract-text` may follow it. You can't encrypt a PDF/A or a Factur-X, or use `encrypt` with `sign` or `timestamp`. Gotenberg answers 400 before it runs any stage: see the [order rules](/docs/pdf/pipe#order-rules).
 
 <AsStage op="encrypt" />
-
-To lift the protection, [decrypt the PDF](/docs/pdf/decrypt).

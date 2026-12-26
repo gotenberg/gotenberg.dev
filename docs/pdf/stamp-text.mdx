@@ -7,11 +7,9 @@ sidebar_label: Stamp text
 import AsStage from "./_shared/_as-stage.mdx";
 import Place from "./_shared/_place.mdx";
 
-Draws a line of text over pages: a watermark, a label, a status.
+Draws a line of text over pages: a watermark, a label, a status. The content under it stays in the file: [redact](/docs/pdf/redact) to remove content for good.
 
 <Endpoint op="stamp-text" />
-
-<Place />
 
 <Request
   route="/forms/pdf/stamp-text"
@@ -28,7 +26,9 @@ Draws a line of text over pages: a watermark, a label, a status.
   output="report.pdf"
 />
 
-`rotation` turns the text counter-clockwise around `x` and `y`. `font` takes one of the 14 standard PDF fonts, `Helvetica` by default, which draw Western European text; `Symbol` and `ZapfDingbats` draw it as symbols. Other text, Cyrillic or Chinese for instance, is drawn with a font installed in the image, one of the family of `font` when it has the characters, embedded in the PDF. Letters that join or reorder, as Arabic and Devanagari do, come out one by one. Text no installed font has the characters of answers 400: [install a font](/docs/troubleshooting#install-fonts) that does.
+`rotation` turns the text counter-clockwise around `x` and `y`.
+
+<Place />
 
 ## Center a watermark
 
@@ -46,8 +46,14 @@ Draws a line of text over pages: a watermark, a label, a status.
   output="report.pdf"
 />
 
-`position` centers the turned text on each page, whatever its size or orientation, and `rotation` turns it around its center.
+`position: center` centers the text on every page, whatever the page's size or orientation. `rotation` then turns the text around its own center.
+
+## Fonts and languages
+
+`font` takes one of the 14 standard PDF fonts, `Helvetica` by default. These draw Western European text, and `Symbol` and `ZapfDingbats` draw it as symbols.
+
+Other text, such as Cyrillic or Chinese, uses a font installed in the image, from the same family as `font` when one has the characters. Gotenberg embeds it in the PDF. When no installed font has them, Gotenberg answers 400: [install a font](/docs/troubleshooting#install-fonts) that does.
+
+Letters that join or reorder, as in Arabic and Devanagari, come out one by one.
 
 <AsStage op="stamp-text" />
-
-A stamp only covers what's under it: [redact](/docs/pdf/redact) to remove content for good.

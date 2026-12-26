@@ -7,7 +7,7 @@ Answers what Gotenberg runs: its modules, the versions of Chromium, LibreOffice,
 
 <Endpoint path="/debug" />
 
-The route is off until you set [`--api-enable-debug-route`](/docs/configuration#api-enable-debug-route), and answers 404 before:
+The route answers 404 until you set [`--api-enable-debug-route`](/docs/configuration#api-enable-debug-route). Once it's on:
 
 <Request
   method="GET"
@@ -40,4 +40,4 @@ The route is off until you set [`--api-enable-debug-route`](/docs/configuration#
   }}
 />
 
-lok is the library that drives LibreOffice, litho the one that edits PDFs. The answer gives their versions in full, and lists every flag; the example shows four. It reveals your configuration, so keep the route away from the public: with [authentication](/docs/configuration#api-enable-basic-auth) on, it needs credentials like the other routes. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.
+lok is the library that drives LibreOffice, and litho the one that edits PDFs. The example cuts the versions short, and shows only four of the flags. The answer reveals your configuration, so keep the route away from the public: with [authentication](/docs/configuration#api-enable-basic-auth) on, it needs credentials like the other routes. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

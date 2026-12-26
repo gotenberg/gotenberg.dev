@@ -3,7 +3,7 @@ id: e-invoice
 title: E-invoice from an HTML template
 ---
 
-You have an invoice as HTML, and its data as Factur-X XML. You want one PDF that people read and accounting software parses, under the invoice's number.
+You have an invoice as HTML, and its data as Factur-X XML. You want one PDF, named after the invoice number, that people read and accounting software parses.
 
 ## Request
 
@@ -33,8 +33,8 @@ Gotenberg-Remediation-Rolled-Back: 0`}
 
 ## How it works
 
-- [`/forms/convert/html`](/docs/convert/html) prints the HTML. The page doesn't load `invoice.xml`, which the stage reads.
-- The [`remediate` stage](/docs/pdf/remediate#make-it-a-factur-x) embeds the XML and makes the PDF a Factur-X.
+- [`/forms/convert/html`](/docs/convert/html) prints the HTML. Only the stage reads `invoice.xml`: your page doesn't link to it.
+- The [`remediate` stage](/docs/pdf/remediate#make-it-a-factur-x) embeds the XML and makes the PDF a Factur-X. A `level` that doesn't fit your XML answers 400.
 - `Gotenberg-Output-Filename` names the result.
 
 ## Variations

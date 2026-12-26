@@ -12,18 +12,17 @@ A container runs one Chromium and one LibreOffice, both started on first use:
 - Chromium converts up to six pages at once, fewer when the container has less than 3 GiB of memory: [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency).
 - LibreOffice converts one document at a time.
 - `/forms/convert` converts a document per CPU, and at least two at once: [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency).
-- The PDF stages process a request's documents one per CPU: [`--pdf-max-concurrency`](/docs/configuration#pdf-max-concurrency). Requests wait for one another here only for [memory](/docs/operate/limits#memory).
+- The PDF stages process the documents of one request one per CPU: [`--pdf-max-concurrency`](/docs/configuration#pdf-max-concurrency). PDF stages of different requests wait for one another only when [memory](/docs/operate/limits#memory) runs out.
 
-The other requests wait in a queue. To serve more at once, run more containers behind a load balancer: Gotenberg keeps no state between requests.
+Requests past these limits wait in a queue. To serve more at once, run more containers behind a load balancer: Gotenberg keeps no state between requests.
 
 ## Bound the waits
 
-- [`--api-timeout`](/docs/configuration#api-timeout) bounds each request, 30 seconds by default, queue included. A request past it answers 503.
-- [`--chromium-max-queue-size`](/docs/configuration#chromium-max-queue-size), [`--libreoffice-max-queue-size`](/docs/configuration#libreoffice-max-queue-size) and [`--convert-max-queue-size`](/docs/configuration#convert-max-queue-size) cap the queues, without a limit by default. A request past the cap answers 429: retry it, or route it to another container.
+[`--api-timeout`](/docs/configuration#api-timeout) bounds each request, queue included: past it, a request answers 503. The [queue size flags](/docs/operate/limits#queues) cap the queues: past a cap, a request answers 429. Retry it, or route it to another container.
 
 ## Start fast
 
-`/forms/convert` and the PDF routes are ready as soon as Gotenberg is, in under a second. Chromium and LibreOffice start with the first request that needs them, which pays for it. Start them with the container instead:
+`/forms/convert` and the PDF routes are ready as soon as Gotenberg is, in under a second. Chromium and LibreOffice start with the first request that needs them, so that request is slower. To start them with the container instead:
 
 ```yaml title="compose.yaml"
 services:
@@ -46,7 +45,7 @@ Chromium restarts every 100 conversions and LibreOffice every 10, which keeps th
 
 ## Shut down gracefully
 
-On `SIGTERM` or `SIGINT`, Gotenberg stops taking requests and waits for the running ones, webhooks included, up to [`--gotenberg-graceful-shutdown-duration`](/docs/configuration#gotenberg-graceful-shutdown-duration): as long as `--api-timeout` by default, and at least 30 seconds. Give your orchestrator a grace period at least as long.
+On `SIGTERM` or `SIGINT`, Gotenberg stops taking requests and waits for the running ones, webhooks included. [`--gotenberg-graceful-shutdown-duration`](/docs/configuration#gotenberg-graceful-shutdown-duration) bounds this wait: by default, as long as `--api-timeout`, and at least 30 seconds. Give your orchestrator a grace period at least as long.
 
 ## Next
 

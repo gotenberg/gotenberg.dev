@@ -1,0 +1,18 @@
+An error status of a resource the page loads, or a JavaScript exception, can fail the request:
+
+<Request
+  route={props.route}
+  dir={props.dir}
+  files={props.files}
+  fields={{
+    ...props.fields,
+    failOnResourceHttpStatusCodes: [499, 599],
+    failOnConsoleExceptions: true,
+  }}
+  output={props.output}
+/>
+
+- `499` stands for every status from 400 to 499, and `599` for 500 to 599.
+- `failOnConsoleMessageTypes` fails the request on console messages of the types you list, such as `error`.
+- `failOnResourceLoadingFailed` fails the request when a resource doesn't load because of the network, such as a refused connection or a host that doesn't resolve. A timeout or a certificate error doesn't count.
+- `ignoreResourceHttpStatusDomains` and `ignoreResourceLoadingFailedDomains` skip the resources of the domains they list, subdomains included. For a third-party script that may fail, send `["sentry.io"]`.

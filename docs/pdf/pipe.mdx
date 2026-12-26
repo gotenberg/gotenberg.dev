@@ -1,12 +1,12 @@
 ---
 id: pipe
 title: Run stages
-sidebar_label: Pipe
+sidebar_label: Run stages
 ---
 
 import StageTable from "@site/src/components/documentation/StageTable";
 
-Runs a list of stages on the PDFs you upload, in order.
+Runs a list of stages on the PDFs you upload, in order. A stage is one operation on a PDF, such as a merge, a stamp or a signature.
 
 <Endpoint path="/forms/pdf/pipe" />
 
@@ -21,13 +21,17 @@ Runs a list of stages on the PDFs you upload, in order.
   output="report.pdf"
 />
 
+`stages` is a JSON array. Each item names its operation in `op`, with the options beside it. This request keeps pages 1 and 2 of `report.pdf`, stamps `DRAFT` on them, then makes the file smaller.
+
 ## How stages work
 
-- Each stage works on what the previous one produced, so its page numbers count from that PDF.
-- The stages take the PDFs in the alphanumeric order of their names.
-- A stage names the files it needs, such as an image to stamp or a certificate, by their uploaded names. Upload them under `files`: they don't count as PDFs to process.
-- `stages` works on this route and on the [Chromium](/docs/chromium/convert-html#add-stages), [LibreOffice](/docs/libreoffice/convert#add-stages) and [`/forms/convert`](/docs/convert/documents) conversions, where the stages run on the converted PDFs. The screenshot routes, the stages' own routes and the read routes answer 400 to it.
-- Each stage also has its own route, `/forms/pdf/<op>`, which takes its options as form fields, with a list or an object as JSON.
+- Each stage works on the result of the one before. After `select` keeps pages 3 to 5, page 1 is the old page 3.
+- With several PDFs, each stage runs on every one of them, and they come back in a ZIP. `merge` and `compose` make one PDF of them.
+- Gotenberg takes the PDFs in the alphanumeric order of their names.
+- A stage that needs a file, such as an image to stamp or a certificate, names it by its file name. Upload that file under `files` too. Gotenberg doesn't process it as one of your PDFs.
+- To run a single stage, you can call its own route, `/forms/pdf/<op>`. It takes the stage's options as form fields. Write a list or an object as JSON.
+- The [Chromium](/docs/chromium/convert-html#add-stages), [LibreOffice](/docs/libreoffice/convert#add-stages) and [`/forms/convert`](/docs/convert/documents) conversions take `stages` too, and run them on the converted PDFs.
+- The screenshot routes, the single-stage routes and the routes that answer JSON, such as `/forms/pdf/info`, answer 400 to `stages`.
 
 ## Every stage
 
@@ -44,9 +48,11 @@ Gotenberg checks the order of the stages before it runs any, and answers 400 wit
 - After `sign` or `timestamp`, only `sign`, `timestamp`, `render`, `extract-attachments` and `extract-text` may follow.
 - `encrypt` doesn't combine with `sign`, `timestamp`, or a PDF/A or Factur-X `remediate`.
 
-## What each stage does to the file
+## Signed PDFs {#what-each-stage-does-to-the-file}
 
-A stage either rewrites the PDF whole or appends an update to it. A signature covers the bytes of the file it was made in, so a rewrite can't keep it: on a signed PDF, those stages answer 400 unless they set `dropSignatures`, which removes the signatures and keeps their visible appearance on the page. Gotenberg decides on the file it writes: a `remediate` that only appends its repairs keeps the signatures and needs no option.
+Some stages can't keep the signatures of a signed PDF. A signature covers the bytes of the signed file. A stage that appends an update to the file keeps those bytes. A stage that rewrites the whole file doesn't, so it answers 400 on a signed PDF.
+
+Set `dropSignatures` on that stage to remove the signatures. Their visible appearance stays on the page. `remediate` is the exception: when it only needs to append its repairs, it keeps the signatures and needs no option.
 
 | The file                      | Stages                                                                                                                                                                                         |
 | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,7 +62,13 @@ A stage either rewrites the PDF whole or appends an update to it. A signature co
 
 ## Encrypted PDFs
 
-A PDF that needs a password to open answers 400 without a `decrypt` stage first. One with an owner password only opens without it, and its passwords and permissions stay on the result, except on a PDF/A or a Factur-X, which are never encrypted. `merge`, `insert`, `stamp-pdf` and `compose` can't carry the encryption of one PDF over to another, and `optimize` writes a PDF decrypted: they answer 400.
+A PDF that needs a password to open answers 400, unless `stages` starts with `decrypt`. A PDF with only an owner password opens without `decrypt`. The result keeps its passwords and permissions, unless you make it a PDF/A or a Factur-X: those are never encrypted.
+
+Without `decrypt`, some stages still answer 400 on an encrypted PDF:
+
+- `merge` and `compose`, which make one PDF out of several.
+- `insert` and `stamp-pdf`, when their `source` is the encrypted one.
+- `optimize`, which would write the PDF decrypted, unless an `encrypt` stage protects the result.
 
 Start `stages` with `decrypt` to remove the encryption. It needs no `password` when the PDF opens without one. End with `encrypt` to protect the result:
 
@@ -71,8 +83,18 @@ Start `stages` with `decrypt` to remove the encryption. It needs no `password` w
   output="protected.pdf"
 />
 
-`decrypt` works on the PDFs you process. One that `insert` or `stamp-pdf` names as `source`, and that needs a password to open, goes through [`/forms/pdf/decrypt`](/docs/pdf/decrypt) first.
+`decrypt` only opens the PDFs you process. If the `source` of `insert` or `stamp-pdf` needs a password to open, decrypt it first with [`/forms/pdf/decrypt`](/docs/pdf/decrypt).
 
 ## Page selections
 
-An option of type `pages` takes a comma-separated list of parts: a page (`3`), a range (`2-5`), a range open to the last page (`3-`) or from the first (`-3`), or `odd`, `even` or `last`. A `!` in front of a part excludes its pages: `!1` keeps every page but the first, `odd,!1` the odd pages after it, and `!last` every page but the last. Without an inclusion, the selection starts from every page. Pages count from 1. A page past the end, or a selection that leaves no page, answers 400. `all`, on its own, names every page.
+Options such as `pages` and `sourcePages` take a page selection: one or more parts, separated by commas. A part is:
+
+- A page: `3`.
+- A range: `2-5`.
+- A page and all that follow: `3-`.
+- Every page up to one: `-3`.
+- `odd`, `even` or `last`.
+
+A `!` in front of a part excludes its pages: `!1` keeps every page but the first, and `!last` every page but the last. `odd,!1` keeps the odd pages after the first. A selection made only of exclusions starts from every page.
+
+Pages count from 1. A page past the end, or a selection that leaves no page, answers 400. `all`, on its own, names every page.

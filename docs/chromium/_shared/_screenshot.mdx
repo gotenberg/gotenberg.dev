@@ -8,7 +8,7 @@
   output={`${props.name}.jpeg`}
 />
 
-`format` takes `png`, the default, `jpeg` or `webp`. `quality`, from 1 to 100, applies to JPEG and WebP.
+`format` takes `png` (the default), `jpeg` or `webp`. `quality`, from 1 to 100, applies to JPEG and WebP.
 
 ## Size the window
 
@@ -22,7 +22,7 @@
   output={`${props.name}.png`}
 />
 
-Without them, the image is 800 pixels wide and as tall as the page. Images marked `loading="lazy"` load too: Chromium waits for them up to 5 seconds, then captures the page without the others.
+Without these fields, the image is 800 pixels wide and as tall as the page. Images marked `loading="lazy"` load too: Chromium waits for them up to 5 seconds, then captures the page without the images still loading.
 
 ## Capture one element
 
@@ -34,9 +34,9 @@ Without them, the image is 800 pixels wide and as tall as the page. Images marke
   output={`${props.name}.png`}
 />
 
-The image takes the bounds of the first element the CSS selector matches. No visible match answers 400.
+The image shows only the first element that the CSS selector matches. No visible match answers 400.
 
-## Sharpen it
+## Sharpen the image {#sharpen-it}
 
 `deviceScaleFactor` sets the image pixels per CSS pixel. At `2`, an 800 by 600 window gives a 1600 by 1200 image:
 
@@ -60,4 +60,6 @@ The image takes the bounds of the first element the CSS selector matches. No vis
   output={`${props.name}.png`}
 />
 
-Screenshots take no `stages`: a request with it answers 400. To render a PDF's pages as images, see the [`render` stage](/docs/pdf/render).
+## Stages
+
+Screenshots take no `stages`: a request with `stages` answers 400. To render a PDF's pages as images, see the [`render` stage](/docs/pdf/render).

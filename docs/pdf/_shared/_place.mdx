@@ -1,7 +1,15 @@
 ## Place a stamp
 
-A stamp's `x` and `y` count in points from the bottom-left corner of the page, 72 points to the inch. A Letter page measures 612 by 792 points, an A4 page 595 by 842. Without `pages`, a stamp goes on every page.
+A stamp's `x` and `y` count in points from the bottom-left corner of the page, 72 points to the inch. A Letter page measures 612 by 792 points, an A4 page 595 by 842. A stamp goes on every page, unless `pages` names a [page selection](/docs/pdf/pipe#page-selections).
 
-`position` places the stamp against the page instead: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Each page takes its own, so a document that mixes page sizes and orientations gets the stamp in the same place on each. `x` and `y` then move it from there, right and up: `position` `top-right` with `x` `-36` and `y` `-36` keeps half an inch from both edges.
+`position` places the stamp by name instead: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Gotenberg finds that spot on each page, so pages of different sizes and orientations get the stamp in the same place.
 
-Gotenberg places the box around the stamp once `rotation` turned it, so a turned stamp stays on the page in a corner. Text counts by its letters, not its line height: `DRAFT` centers on its capitals. The page counts as a viewer shows it, turned by its rotation, so the stamp reads the same way up on every page.
+`x` and `y` then move the stamp from there: positive values go right and up, negative ones left and down. With `position` set to `top-right`, `x: -36` and `y: -36` keep the stamp half an inch from both edges.
+
+With `position`:
+
+- Gotenberg rotates the stamp before it places it, so a rotated stamp in a corner stays on the page.
+- Gotenberg measures text by its letters, not its line height: `DRAFT` is centered on its capitals.
+- On a rotated page, Gotenberg follows the page as a viewer shows it, so the stamp reads the same way up on every page.
+
+Without `position`, `x` and `y` ignore the page's own rotation: on a rotated page, they don't count from the corner you see.

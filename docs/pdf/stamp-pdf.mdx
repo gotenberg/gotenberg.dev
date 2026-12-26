@@ -7,11 +7,9 @@ sidebar_label: Stamp PDF
 import AsStage from "./_shared/_as-stage.mdx";
 import Place from "./_shared/_place.mdx";
 
-Draws a page of another PDF over pages: a letterhead, a seal.
+Draws a page of one PDF over the pages of yours: a letterhead, a seal.
 
 <Endpoint op="stamp-pdf" />
-
-<Place />
 
 ## Stamp a letterhead
 
@@ -22,8 +20,10 @@ Draws a page of another PDF over pages: a letterhead, a seal.
   output="report.pdf"
 />
 
-Draw the letterhead on a transparent page, so the content under it shows: Chromium makes one from HTML with `printBackground` and `omitBackground`. `scale` resizes the page, and `sourcePage` picks another page of the source.
+`source` names the PDF to draw. Give the letterhead a transparent background, so the content under it shows. Chromium makes such a PDF from HTML with `printBackground` and `omitBackground`.
 
-Gotenberg draws the page as a viewer shows it: its crop box, turned by its rotation.
+`scale` resizes the stamp, and `sourcePage` picks another page of the source. Gotenberg draws that page as a viewer shows it, cropped and rotated.
+
+<Place />
 
 <AsStage op="stamp-pdf" />

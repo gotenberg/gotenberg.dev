@@ -10,7 +10,7 @@ Prints Markdown files to PDF. Gotenberg does it itself, without Chromium, so eve
 
 ## Convert a file
 
-One file needs nothing else:
+Send one `.md` file. It needs no `index.html`:
 
 <Request
   route="/forms/convert/markdown"
@@ -21,7 +21,7 @@ One file needs nothing else:
 
 ## Style it
 
-An `index.html` places the files with `{{ toHTML "<name>" }}`, and brings its own style:
+To style the PDF, add an `index.html`, the HTML page that wraps your Markdown. It inserts each file with `{{ toHTML "<name>" }}`, and links your stylesheet:
 
 <Request
   route="/forms/convert/markdown"
@@ -30,6 +30,6 @@ An `index.html` places the files with `{{ toHTML "<name>" }}`, and brings its ow
   output="notes.pdf"
 />
 
-Several Markdown files need one. It is the `index.html` of [the Chromium route](/docs/chromium/convert-markdown#write-the-page), but no script of it runs. [Choose a converter](/docs/convert/choose) compares both routes.
+Several Markdown files need an `index.html` too. Write it as for [the Chromium route](/docs/chromium/convert-markdown#write-the-page). Its scripts don't run here. [Choose a converter](/docs/convert/choose) compares both routes.
 
-The page size, [`singlePage`](/docs/convert/html#print-it-on-one-page), [the header and the footer](/docs/convert/html#add-a-header-and-a-footer) with their pages and numbers, and remote assets work as on the HTML route.
+The page size, [`singlePage`](/docs/convert/html#print-it-on-one-page), [the header and the footer](/docs/convert/html#add-a-header-and-a-footer) with their pages and numbers, remote assets and [stages](/docs/convert/html#add-stages) work as on the HTML route.

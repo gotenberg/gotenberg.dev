@@ -22,9 +22,9 @@ The PDF is tagged for screen readers and has bookmarks for the headings.
 
 ## Pick a converter
 
-This route lays out HTML and CSS made to be printed: invoices, letters, reports. It is faster than Chromium, and does less: it runs no script. A page that draws itself with JavaScript, such as one with a chart library, needs [the Chromium route](/docs/chromium/convert-html), and so does a page at a URL. [Choose a converter](/docs/convert/choose) compares them, and lists [what changes in the request](/docs/convert/choose#switch-from-chromium).
+Prints HTML and CSS made for paper: invoices, letters, reports. It is faster than Chromium, but runs no script. A page that draws itself with JavaScript, such as one with a chart library, needs [the Chromium route](/docs/chromium/convert-html). So does a page at a URL. [Choose a converter](/docs/convert/choose) compares them, and lists [what changes in the request](/docs/convert/choose#switch-from-chromium).
 
-A page with scripts converts without them, and the answer says so: `Gotenberg-Warnings: script-not-run`. `css-unsupported` tells that the page uses CSS this route doesn't draw. [Warnings](/docs/reference/headers#warnings) lists the codes.
+A page with scripts still converts, without running them, and the answer says so: `Gotenberg-Warnings: script-not-run`. The `css-unsupported` warning means the page uses CSS that isn't drawn here. [Warnings](/docs/reference/headers#warnings) lists the codes.
 
 ## Set the page size
 
@@ -35,11 +35,11 @@ A page with scripts converts without them, and the answer says so: `Gotenberg-Wa
   output="invoice.pdf"
 />
 
-Without `paperSize`, the page's CSS `@page` rule sets the size, or Letter when it has none. With both, `paperSize` wins, unless `preferCssPageSize` is `true`. The Chromium route differs: there, the CSS size waits for `preferCssPageSize`.
+Without `paperSize`, the page's CSS `@page` rule sets the size. Without a rule either, the size is Letter. When you send `paperSize` and the page has a rule, `paperSize` wins, unless `preferCssPageSize` is `true`. On the Chromium route, the CSS size applies only with `preferCssPageSize`.
 
 ## Print it on one page
 
-`singlePage` prints the page without a page break, on one sheet as tall as its content, such as a receipt:
+`singlePage` prints the whole document on one PDF page, as tall as its content, with no page break. Use it for a receipt, for instance:
 
 <Request
   route="/forms/convert/html"
@@ -48,7 +48,7 @@ Without `paperSize`, the page's CSS `@page` rule sets the size, or Letter when i
   output="invoice.pdf"
 />
 
-The sheet takes its width from `paperSize` or the `@page` rule. When the rule sets the size, the sheet is at least as tall as it says. `singlePage` doesn't combine with `pages`.
+The PDF page takes its width from `paperSize` or the `@page` rule. When the rule sets the size, the PDF page is at least as tall as the rule says. `singlePage` doesn't combine with `pages`, the field that selects pages.
 
 ## Add a header and a footer
 
@@ -60,11 +60,11 @@ Upload `header.html` and `footer.html`, as for [the Chromium route](/docs/chromi
   output="invoice.pdf"
 />
 
-They print in the margins, and fill in the elements of class `pageNumber`, `totalPages`, `title` and `date`. A header or a footer taller than its margin makes the margin larger on the pages that show it, so it never covers the text. With no room left on the page, the answer is 400. `scale` doesn't change their size.
+They print in the margins, and fill in the elements of class `pageNumber`, `totalPages`, `title` and `date`. A header or a footer taller than its margin makes that margin larger on the pages that show it, so the text is never covered. With no room left for the text, the answer is 400. `scale` doesn't change the size of the header and the footer.
 
 ### Pick their pages
 
-`headerPages` and `footerPages` say which pages show them, in the syntax of `pages`: `1`, `2-`, `1-3,5`, `odd`, `last`, `!1`. This handbook has no footer on its cover:
+`headerPages` and `footerPages` say which pages show the header and the footer. They take the same values as `pages`: `1`, `2-` (from page 2), `1-3,5`, `odd`, `last`, or `!1` (every page but the first). This handbook has no footer on its cover:
 
 <Request
   route="/forms/convert/html"
@@ -74,7 +74,7 @@ They print in the margins, and fill in the elements of class `pageNumber`, `tota
   output="handbook.pdf"
 />
 
-A page the PDF doesn't have changes nothing. Without the file it is about, a field answers 400.
+Naming a page the PDF doesn't have changes nothing. `headerPages` without a `header.html`, or `footerPages` without a `footer.html`, answers 400.
 
 ### Number the pages
 
@@ -90,7 +90,13 @@ A page the PDF doesn't have changes nothing. Without the file it is about, a fie
 
 The two pages read "Page 5 of 6" and "Page 6 of 6": `totalPages` gives the number of the last page. `headerPages`, `footerPages` and `pages` still count from 1.
 
-A header or a footer can also style the numbers itself, with the CSS counters `page`, `pages` for the number of pages, and `last-page` for the number of the last one. The page's own CSS can fill the margin boxes of `@page`, such as `@bottom-center`, with `page` and `pages`.
+A header or a footer can also write the numbers with CSS counters, and style them:
+
+- `page`: the current page.
+- `pages`: the number of pages.
+- `last-page`: the number of the last page.
+
+The page's own CSS can also use `page` and `pages` in the margin boxes of `@page`, such as `@bottom-center`.
 
 ## Style the print
 
@@ -110,4 +116,26 @@ The page prints with its print styles. `emulatedMediaType: screen` prints it as 
 
 ## Load remote assets
 
-The page may name style sheets, pictures and fonts by URL. Gotenberg fetches them, with your `cookies` and `extraHttpHeaders`, within the rules of [outbound requests](/docs/operate/outbound). One that doesn't load is left out, and the answer names the reason, such as `resource-http-status`. `failOnResourceLoadingFailed` answers 409 instead.
+The page may name style sheets, pictures and fonts by URL. Gotenberg fetches them, with your `cookies` and `extraHttpHeaders`, as far as the rules for [outbound requests](/docs/operate/outbound) allow. Gotenberg leaves out an asset that doesn't load, and the answer names the reason, such as `resource-http-status`. `failOnResourceLoadingFailed` answers 409 instead.
+
+## Add stages
+
+A [stage](/docs/pdf/pipe) is one operation on the PDF, such as a stamp or a signature. Gotenberg runs the ones you list in `stages`, in order, before it answers:
+
+<Request
+  route="/forms/convert/html"
+  files={["index.html", "style.css"]}
+  stages={[
+    {
+      op: "stamp-text",
+      text: "PAID",
+      position: "top-right",
+      x: -36,
+      y: -36,
+      color: "#15803d",
+    },
+  ]}
+  output="invoice.pdf"
+/>
+
+[Run stages](/docs/pdf/pipe) lists every stage.

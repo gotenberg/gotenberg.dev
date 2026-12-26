@@ -27,16 +27,17 @@ You have a contract as a PDF form, the signer's details, and your signing certif
 
 ## Result
 
-A PDF whose `name` field reads "Ada Lovelace" as part of the page, with a valid PAdES signature and a timestamp. A viewer flags the signer as untrusted here, because `cert.pem` is a self-signed test certificate.
+A PDF with "Ada Lovelace" written into the page where the `name` field was, a valid PAdES signature and a timestamp. A viewer flags the signer as untrusted here, because `cert.pem` is a self-signed test certificate.
 
 ## How it works
 
 - `set-form` fills the field, and `flatten-form` burns it into the page: see [Fill a form](/docs/pdf/set-form) and [Flatten a form](/docs/pdf/flatten-form).
 - `sign` comes last, so nothing changes the PDF after it: see [Sign a PDF](/docs/pdf/sign).
-- `timestampUrl` has an authority vouch for the signing time.
+- `pades: true` makes a PAdES signature, the format the EU's eIDAS regulation recognizes: see [Make it PAdES](/docs/pdf/sign#make-it-pades).
+- `timestampUrl` names a timestamp authority, a server that vouches for the signing time.
 
 ## Variations
 
-- A PKCS#12 certificate: upload the `.p12` as `certificate`, with its `certificatePassword`.
-- Don't know the field names: send a wrong one, and the 400 lists them.
-- Keep a copy for the archive: add `{ "op": "remediate", "profile": "PDF/A-2b" }` before `sign`.
+- A PKCS#12 certificate: upload the `.p12` file instead of the two PEM files. Name it in `certificate`, give its `certificatePassword`, and leave out `key`.
+- Don't know the field names: [`/forms/pdf/form`](/docs/pdf/form) lists them.
+- Make it fit for archiving, as PDF/A: add `{ "op": "remediate", "profile": "PDF/A-2b" }` before `sign`.

@@ -19,11 +19,11 @@ Embeds files in a PDF: the source data, a spreadsheet, the XML of an e-invoice.
   output="report.pdf"
 />
 
-The PDF lists the file under its name. `name` renames it, and `mimeType` overrides the type Gotenberg reads from the name. [`/forms/pdf/attachments`](/docs/pdf/attachments) lists the files a PDF holds.
+The PDF lists the file under its file name. `name` sets another one, and `mimeType` overrides the media type Gotenberg guesses from the extension. [`/forms/pdf/attachments`](/docs/pdf/attachments) lists the files a PDF holds.
 
 ## Attach several
 
-One `attach` stage per file:
+`/forms/pdf/attach` takes one file. To attach several, send one `attach` stage per file to [`/forms/pdf/pipe`](/docs/pdf/pipe):
 
 <Request
   route="/forms/pdf/pipe"
@@ -46,6 +46,6 @@ One `attach` stage per file:
   output="report.pdf"
 />
 
-A Factur-X invoice needs more than its XML: the [`remediate` stage](/docs/pdf/remediate) with the `Factur-X` profile embeds it and makes the PDF conform.
+Attaching the XML doesn't make a PDF a Factur-X invoice. Use the [`remediate` stage](/docs/pdf/remediate) with the `Factur-X` profile: it embeds the XML and makes the PDF conform.
 
 <AsStage op="attach" />

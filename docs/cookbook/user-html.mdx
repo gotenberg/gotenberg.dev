@@ -3,7 +3,7 @@ id: user-html
 title: Print user-supplied HTML safely
 ---
 
-You let your users write HTML, such as an invoice or a letter template, and print it with Gotenberg. You want their HTML to reach nothing but what it should, and no request to take the container down.
+You let your users write HTML, such as an invoice or a letter template, and print it with Gotenberg. You don't want their HTML to reach your private network, or a request to take the container down.
 
 ## Deployment
 
@@ -31,18 +31,18 @@ Your backend sends the user's HTML as usual:
 
 ## Result
 
-The PDF prints as before. An image or a style sheet the HTML points at an internal address is left out, and Gotenberg logs which.
+The PDF comes out as before. If the HTML loads an image or a style sheet from an internal address, Gotenberg leaves it out and logs which one.
 
 ## How it works
 
-- [`/forms/convert/html`](/docs/convert/html) runs no script, and the slim image has no browser to attack: the user's scripts can neither call a URL nor loop forever.
-- `OUTBOUND_DENY` keeps the HTML's images, style sheets, fonts and iframes off your private network, and a cloud's metadata service: see [Restrict outbound requests](/docs/operate/outbound).
+- [`/forms/convert/html`](/docs/convert/html) runs no script, so the user's scripts can neither call a URL nor loop forever. The slim image has no browser to attack.
+- With `OUTBOUND_DENY`, the HTML's images, style sheets, fonts and iframes load nothing from your private network or a cloud's metadata service: see [Restrict outbound requests](/docs/operate/outbound).
 - `API_DISABLE` turns off two other ways a request names a URL: a download and a webhook.
-- The size limit, the timeout and the queue cap keep one request, or a burst, from exhausting the container: see [Limit resources](/docs/operate/limits).
+- The size limit, the timeout and the queue cap keep one request, or a burst, from exhausting the container. Set a memory limit on the container too: see [Limit resources](/docs/operate/limits).
 
 ## Variations
 
-- The templates need your own assets: upload them with the page, or let your asset host through with `OUTBOUND_DENY_EXCEPT`.
-- The templates need all of Chromium's CSS: use the full image and [`/forms/chromium/convert/html`](/docs/chromium/convert-html), with `CHROMIUM_DISABLE_JAVASCRIPT: "true"` and `CHROMIUM_MAX_QUEUE_SIZE`.
-- The templates need scripts: the same, with JavaScript on and a short timeout.
-- Users send URLs, not HTML: the same settings apply to `/forms/chromium/convert/url`.
+- The templates need your own assets: upload them with the page. If they come from a host on your private network, let it through with `OUTBOUND_DENY_EXCEPT`.
+- The templates need all of Chromium's CSS: use the full image, `gotenberg/gotenberg:9`, and [`/forms/chromium/convert/html`](/docs/chromium/convert-html). Set `CHROMIUM_DISABLE_JAVASCRIPT: "true"`, and cap the queue with `CHROMIUM_MAX_QUEUE_SIZE`.
+- The templates need scripts: do the same, but leave JavaScript on and keep `API_TIMEOUT` short.
+- Users send URLs, not HTML: use the full image, with the same settings, and send each URL to [`/forms/chromium/convert/url`](/docs/chromium/convert-url).

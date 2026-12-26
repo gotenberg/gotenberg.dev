@@ -3,11 +3,11 @@ id: requests
 title: How requests work
 ---
 
-Every route takes a `multipart/form-data` POST: files, form fields and headers. It answers with a file, a ZIP of several files, or JSON.
+Every route under `/forms` takes a `multipart/form-data` POST: your files and form fields, plus optional headers. It answers with a file, a ZIP of several files, or JSON.
 
 ## Send files
 
-Upload each file under `files`, once per file:
+Upload each file in its own `files` field:
 
 <Request
   route="/forms/chromium/convert/html"
@@ -15,9 +15,7 @@ Upload each file under `files`, once per file:
   output="invoice.pdf"
 />
 
-File names matter. The HTML route looks for `index.html`, and the PDFs a route produces are named after the files you sent.
-
-Gotenberg takes the files in the alphanumeric order of their names, not in the order you upload them: `2.pdf` comes before `10.pdf`. To merge in a given order, name the files after it.
+File names matter. The HTML route looks for `index.html`. Gotenberg takes the files in the alphanumeric order of their names, not in the order you upload them: `2.pdf` comes before `10.pdf`. To merge in a given order, number the names, such as `1-report.pdf` and `2-annex.pdf`.
 
 ## Send a ZIP
 
@@ -29,7 +27,7 @@ Upload a ZIP under `archives`. Gotenberg unpacks it, and each entry counts as a 
   output="invoice.pdf"
 />
 
-You can mix `archives` and `files` in the same request. A ZIP uploaded under `files` stays a ZIP.
+You can mix `archives` and `files` in the same request. Gotenberg doesn't unpack a ZIP uploaded under `files`.
 
 ## Download files
 
@@ -53,7 +51,13 @@ List URLs in `downloadFrom` and Gotenberg downloads them before it starts, as if
   run={false}
 />
 
-Gotenberg names each file by its `filename`, else by the server's `Content-Disposition` header, else by the end of the URL path when it has an extension, as object stores such as S3 serve it. Nothing naming the file answers 400. A `url` that isn't an absolute `http` or `https` one answers 400, naming `downloadFrom` and the entry. Operators can turn the feature off with [`--api-disable`](/docs/configuration#api-disable)`=download-from`.
+Gotenberg names each downloaded file after the first of these:
+
+1. The entry's `filename`.
+2. The server's `Content-Disposition` header.
+3. The end of the URL path, when it has an extension. Object stores such as S3 often serve files this way.
+
+Gotenberg answers 400 when none of them names the file. It also answers 400 to a `url` that isn't an absolute `http` or `https` one, with a message that names `downloadFrom` and the entry's index, counted from 0. Operators can turn the feature off with [`--api-disable`](/docs/configuration#api-disable)`=download-from`.
 
 ## Add stages
 
@@ -70,10 +74,10 @@ A stage is one operation on a PDF: merge, stamp, sign, make PDF/A, and so on. Li
 />
 
 - Gotenberg runs the stages in order, on the PDFs the request makes.
-- A stage that needs a file, such as an image to stamp, names it: upload the file with the others.
-- `stages` works on the routes that convert to PDF and on `/forms/pdf/pipe`. The screenshot routes, the single-stage routes such as `/forms/pdf/merge`, and the read routes answer 400 to it.
+- A stage that needs a file, such as an image to stamp, takes its file name. Upload that file with the others.
+- `stages` works on the routes that convert to PDF and on `/forms/pdf/pipe`. [What works where](/docs/getting-started/routes#what-works-where) shows which routes take it.
 
-[Run stages](/docs/pdf/pipe) lists them all, and each has its own page.
+[Run stages](/docs/pdf/pipe) lists every stage. Each one has its own page.
 
 ## Name the result
 
@@ -89,15 +93,17 @@ Content-Disposition: attachment; filename="invoice.pdf"
 Content-Type: application/pdf`}
 />
 
-Gotenberg adds the extension even to a name that has one: `invoice.pdf` gives `invoice.pdf.pdf`. A name with characters outside ASCII, such as `facture-été`, goes out as `filename*=UTF-8''facture-%C3%A9t%C3%A9.pdf`, next to an ASCII `filename` fallback.
-
-A name keeps its letters, digits, spaces and common punctuation. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`, and a Windows device name such as `CON` becomes `_CON`. The files in a ZIP follow the same rule, and two names that differ only by case become `report.pdf` and `report (2).pdf`.
-
 Without the header, Gotenberg picks a name: `report.docx.pdf` for an uploaded `report.docx`, a random one for a web page.
+
+Gotenberg adds the extension even to a name that has one: `invoice.pdf` gives `invoice.pdf.pdf`.
+
+A name keeps its letters, digits, spaces and common punctuation. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. A name that Windows reserves, such as `CON`, becomes `_CON`. The files in a ZIP follow the same rules. When two of their names differ only by case, the second gets a number: `report.pdf`, then `Report (2).pdf`.
+
+For a name with characters outside ASCII, such as `facture-été`, the `Content-Disposition` header carries `filename*=UTF-8''facture-%C3%A9t%C3%A9.pdf` and an ASCII `filename` fallback.
 
 ## Read the answer
 
-One result comes back as is: `Content-Type: application/pdf`, for example. Several results come back in a ZIP, each named after its source. The ZIP itself takes a random UUID as its name, unless `Gotenberg-Output-Filename` sets it. Splitting a three-page report in two gives:
+One file comes back as it is, with its type in `Content-Type`, such as `application/pdf`. Several files come back in a ZIP, each named after its source. The ZIP itself takes a random UUID as its name, unless `Gotenberg-Output-Filename` sets it. Splitting a three-page report in two gives:
 
 <Request
   route="/forms/pdf/pipe"
@@ -135,13 +141,17 @@ The routes that read a PDF answer JSON, one entry per file:
 
 Every answer carries two headers:
 
-- `Gotenberg-Trace` identifies the request in Gotenberg's logs. Send your own value to correlate it with yours; otherwise Gotenberg makes one up.
+- `Gotenberg-Trace` identifies the request in Gotenberg's logs. Send your own value to match those logs with yours. Without one, Gotenberg makes one up.
 - `Gotenberg-Version` names the Gotenberg version that answered.
 
-The 404 and 405 answers carry both too. With [authentication](/docs/configuration#api-enable-basic-auth) on, the 401, 404 and 405 answers carry `Gotenberg-Trace` only: a caller without credentials learns no version.
+With [authentication](/docs/configuration#api-enable-basic-auth) on, the 401, 404 and 405 answers leave out `Gotenberg-Version`, so a caller without credentials learns no version.
 
 [Headers](/docs/reference/headers) lists every header a request and an answer may carry.
 
 ## Errors
 
 An error answers with a status and a plain-text message that says what failed and how to fix it, such as `Invalid form data: form field 'url' is required`. [Errors](/docs/reference/errors) lists the statuses and the messages.
+
+## Next
+
+[Routes](/docs/getting-started/routes) shows what each route takes.

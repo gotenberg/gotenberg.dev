@@ -8,7 +8,7 @@
         {
           "name": "fileBookmarks",
           "type": "object",
-          "description": "Adds one bookmark per PDF, at its first page, with the PDF's own bookmarks nested under it. `{}` labels each by its title, or by its filename without the extension when it has none. `label` lists the sources to try, in order, among `title` and `filename`, which always comes last. `labels` gives the label of the PDFs it names by filename, such as `{\"annex.pdf\": \"Annex\"}`."
+          "description": "Adds one bookmark per PDF, at its first page, with the PDF's own bookmarks under it. `{}` labels each by its title, or else by its file name without the extension. `label` sets which of `title` and `filename` to try, in order; `filename` comes last when you leave it out. `labels` sets the label of files by name: `{\"annex.pdf\": \"Annex\"}`."
         },
         {
           "name": "dropSignatures",
@@ -178,7 +178,7 @@
           "name": "placements",
           "type": "list",
           "required": true,
-          "description": "Items with a `source`, the uploaded PDF to draw from, which may be left out with one PDF; a `sourcePage`, `1` by default; a `page`, the new page to draw on, `1` by default; `x` and `y`, in points from the bottom-left corner, `0` by default; a `scale`, `1` by default; and a `rotation`, in degrees counter-clockwise around `x` and `y`, `0` by default. Every uploaded PDF must be placed."
+          "description": "Where to draw each page. An item takes `source` (the uploaded PDF, optional with one upload), `sourcePage` (default `1`), `page` (the new page, default `1`), `x` and `y` (points from the bottom-left corner, default `0`), `scale` (default `1`) and `rotation` (degrees counter-clockwise around `x` and `y`, default `0`). Every uploaded PDF must be placed."
         },
         {
           "name": "dropSignatures",
@@ -262,13 +262,13 @@
           "name": "x",
           "type": "number",
           "default": "0",
-          "description": "The position, in points from the left edge. With `position`, moves the text right from it."
+          "description": "The text's position, in points from the left edge. With `position`, moves the text right from that place."
         },
         {
           "name": "y",
           "type": "number",
           "default": "0",
-          "description": "The position, in points from the bottom edge. With `position`, moves the text up from it."
+          "description": "The text's position, in points from the bottom edge. With `position`, moves the text up from that place."
         },
         {
           "name": "position",
@@ -285,7 +285,7 @@
           "name": "font",
           "type": "string",
           "default": "Helvetica",
-          "description": "One of the 14 standard PDF fonts: `Helvetica`, `Times-Roman`, `Courier`, their `-Bold`, `-Oblique` or `-Italic` variants, or `Symbol` and `ZapfDingbats`, which draw Western European text as symbols. Text outside Western European takes an installed font, of the same family when one has its characters."
+          "description": "One of the 14 standard PDF fonts: `Helvetica` or `Courier`, alone or with `-Bold`, `-Oblique` or `-BoldOblique`; `Times-Roman`, `Times-Bold`, `Times-Italic` or `Times-BoldItalic`; `Symbol` or `ZapfDingbats`, which draw letters as symbols. Text outside Western European takes an installed font, of the same family when one has its characters."
         },
         {
           "name": "color",
@@ -302,7 +302,7 @@
           "name": "rotation",
           "type": "number",
           "default": "0",
-          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned text stays against it."
+          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the text once turned, so it stays on the page."
         }
       ],
       "example": {
@@ -341,13 +341,13 @@
           "name": "x",
           "type": "number",
           "default": "0",
-          "description": "The left edge of the image, in points from the left of the page. With `position`, moves the image right from it."
+          "description": "The left edge of the image, in points from the left of the page. With `position`, moves the image right from that place."
         },
         {
           "name": "y",
           "type": "number",
           "default": "0",
-          "description": "The bottom edge of the image, in points from the bottom of the page. With `position`, moves the image up from it."
+          "description": "The bottom edge of the image, in points from the bottom of the page. With `position`, moves the image up from that place."
         },
         {
           "name": "position",
@@ -357,12 +357,12 @@
         {
           "name": "width",
           "type": "number",
-          "description": "In points. Set `width` or `height` to keep the proportions; set neither to draw each pixel as a point."
+          "description": "The width, in points. Set `width` or `height` alone to keep the proportions. With neither, each pixel of the image is one point."
         },
         {
           "name": "height",
           "type": "number",
-          "description": "In points."
+          "description": "The height, in points."
         },
         {
           "name": "opacity",
@@ -373,7 +373,7 @@
           "name": "rotation",
           "type": "number",
           "default": "0",
-          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned image stays against it."
+          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the image once turned, so it stays on the page."
         }
       ],
       "example": {
@@ -415,24 +415,24 @@
           "name": "x",
           "type": "number",
           "default": "0",
-          "description": "The left edge, in points from the left of the page. With `position`, moves the page right from it."
+          "description": "The left edge of the drawn page, in points from the left of the page. With `position`, moves it right from that place."
         },
         {
           "name": "y",
           "type": "number",
           "default": "0",
-          "description": "The bottom edge, in points from the bottom of the page. With `position`, moves the page up from it."
+          "description": "The bottom edge of the drawn page, in points from the bottom of the page. With `position`, moves it up from that place."
         },
         {
           "name": "position",
           "type": "string",
-          "description": "Places the page against the page as a viewer shows it: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Unset, `x` and `y` place it."
+          "description": "Places the `source` page on the page as a viewer shows it: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Unset, `x` and `y` place it."
         },
         {
           "name": "scale",
           "type": "number",
           "default": "1",
-          "description": "The scale factor. Greater than 0."
+          "description": "The size of the drawn page, as a factor greater than 0: `0.5` halves it."
         },
         {
           "name": "opacity",
@@ -443,7 +443,7 @@
           "name": "rotation",
           "type": "number",
           "default": "0",
-          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, the turned page stays against it."
+          "description": "Degrees, counter-clockwise, around `x` and `y`. With `position`, Gotenberg places the page once turned, so it stays on the page."
         }
       ],
       "example": {
@@ -495,12 +495,12 @@
         {
           "name": "creationDate",
           "type": "string",
-          "description": "A PDF date, such as `D:20260101120000Z`."
+          "description": "When the document was created, as a PDF date, such as `D:20260101120000Z`."
         },
         {
           "name": "modDate",
           "type": "string",
-          "description": "A PDF date."
+          "description": "When the PDF was last changed, as a PDF date."
         }
       ],
       "example": {
@@ -600,7 +600,7 @@
     },
     {
       "op": "flatten-form",
-      "summary": "Burns the form fields into the pages, which can then no longer be edited. A value without a stored appearance is drawn, with an installed font for text outside Western European.",
+      "summary": "Makes the form fields part of the pages, so nobody can edit their values.",
       "options": [
         {
           "name": "dropSignatures",
@@ -648,7 +648,7 @@
           "name": "failOnLimitReached",
           "type": "boolean",
           "default": "false",
-          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`."
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`."
         }
       ]
     },
@@ -660,7 +660,7 @@
           "name": "target",
           "type": "string",
           "required": true,
-          "description": "`cmyk`, `rgb`, `gray`, or `output-intent` for the document's own output intent."
+          "description": "`cmyk`, `rgb`, `gray`, or `output-intent` for the color space the PDF declares."
         },
         {
           "name": "dropSignatures",
@@ -716,7 +716,7 @@
     },
     {
       "op": "autotag",
-      "summary": "Infers a structure tree for an untagged PDF, so screen readers can follow it. PDF/UA requires one. A PDF it can't tag stays as it is, with a `not-tagged` [warning](/docs/reference/headers#warnings): put `autotag` before the stamps, which mark the content of the pages.",
+      "summary": "Adds a structure tree, or tags, to an untagged PDF, so screen readers can follow it. PDF/UA requires them. A PDF it can't tag stays as it is, with a `not-tagged` [warning](/docs/reference/headers#warnings). Stamps mark the page content, so put `autotag` before them.",
       "options": [],
       "example": {
         "files": ["report.pdf"],
@@ -789,7 +789,7 @@
     },
     {
       "op": "extract-attachments",
-      "summary": "Returns the embedded files, which come back in a ZIP next to the PDF: `invoice_factur-x.xml`. `/forms/pdf/extract-attachments` returns the files alone. Comes last.",
+      "summary": "Returns the files embedded in the PDFs. In a list of stages, it comes last, and the ZIP holds them next to the PDF, named like `invoice_factur-x.xml`. `/forms/pdf/extract-attachments` returns the files alone.",
       "options": [
         {
           "name": "name",
@@ -813,7 +813,7 @@
     },
     {
       "op": "extract-text",
-      "summary": "Returns the text the pages show as a `.txt` file, its pages separated by a form feed, or as a Markdown `.md` file, which comes back in a ZIP next to the PDF: `report.txt`. `/forms/pdf/extract-text` returns the text alone. Comes last.",
+      "summary": "Returns the text the pages show as a `.txt` file, with a form feed between pages, or as a Markdown file. In a list of stages, it comes last, and the ZIP holds the file next to the PDF, such as `report.txt`. `/forms/pdf/extract-text` returns the text alone.",
       "options": [
         {
           "name": "pages",
@@ -825,7 +825,7 @@
           "name": "format",
           "type": "string",
           "default": "text",
-          "description": "`text`, or `markdown` for a `.md` file with the headings, lists, tables and links the PDF's structure gives. The Chromium and LibreOffice routes print a tagged PDF for Markdown."
+          "description": "`text`, or `markdown` for a `.md` file with the headings, lists, tables and links the PDF's structure gives. With `markdown`, the Chromium and LibreOffice routes print a tagged PDF, which holds that structure."
         },
         {
           "name": "invisible",
@@ -861,7 +861,7 @@
     },
     {
       "op": "optimize",
-      "summary": "Rewrites the PDF to shrink it. The passes that lose nothing are on unless you turn them off. `imageQuality` and `maxImageDpi` trade image quality for size, and are off unless you set them. A signed PDF answers 400 unless `dropSignatures` is on, and an encrypted one unless the stages decrypt or encrypt it.",
+      "summary": "Rewrites the PDF to shrink it, without quality loss unless you set `imageQuality` or `maxImageDpi`. A signed PDF answers 400 without `dropSignatures`. An encrypted one answers 400 unless the stages decrypt or encrypt it.",
       "options": [
         {
           "name": "objectStreams",
@@ -889,7 +889,7 @@
         {
           "name": "maxImageDpi",
           "type": "integer",
-          "description": "Shrinks the images drawn at more than one and a half times this resolution down to it, in dots per inch, 1 or more: `150` for a screen, `300` for print."
+          "description": "The resolution to shrink images to, in dots per inch, 1 or more: `150` for a screen, `300` for print. Only images drawn at more than 1.5 times this resolution shrink."
         },
         {
           "name": "compressStreams",
@@ -931,7 +931,7 @@
         {
           "name": "ownerPassword",
           "type": "string",
-          "description": "The password to lift the permissions."
+          "description": "The password that lifts the restrictions `permissions` sets."
         },
         {
           "name": "algorithm",
@@ -999,7 +999,7 @@
           "name": "profile",
           "type": "string or list",
           "required": true,
-          "description": "`PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. A list pairs a PDF/A profile, or `Factur-X`, with the PDF/UA profile of its PDF version: PDF/A-1 to PDF/A-3 with `PDF/UA-1`, PDF/A-4 with `PDF/UA-2`."
+          "description": "`PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e`, `PDF/A-4f`, `PDF/UA-1`, `PDF/UA-2` or `Factur-X`. To meet a PDF/A and a PDF/UA profile at once, send both in an array: PDF/A-1 to PDF/A-3, or `Factur-X`, with `PDF/UA-1`; PDF/A-4 with `PDF/UA-2`."
         },
         {
           "name": "title",
@@ -1025,7 +1025,7 @@
         {
           "name": "xml",
           "type": "file",
-          "description": "Factur-X only: the uploaded invoice XML to embed. Without it, Factur-X repairs the invoice the PDF already carries."
+          "description": "Factur-X only: the uploaded invoice XML to embed. Without it, Gotenberg repairs the invoice the PDF already carries."
         },
         {
           "name": "level",
@@ -1036,7 +1036,7 @@
           "name": "documentType",
           "type": "string",
           "default": "INVOICE",
-          "description": "Factur-X with `xml`: the document type written in the metadata."
+          "description": "Factur-X with `xml`: the document type written in the metadata, `INVOICE` by default."
         },
         {
           "name": "dropSignatures",
@@ -1156,7 +1156,7 @@
           "name": "dpi",
           "type": "integer",
           "default": "150",
-          "description": "The resolution, at least 1."
+          "description": "The resolution, in dots per inch, at least 1."
         },
         {
           "name": "format",
@@ -1168,7 +1168,7 @@
           "name": "quality",
           "type": "integer",
           "default": "100",
-          "description": "`jpeg` only, from 1 to 100. With `png`, it answers 400."
+          "description": "The JPEG quality, from 1 to 100. With `png`, it answers 400."
         }
       ],
       "example": {
@@ -1189,7 +1189,7 @@
           "name": "failOnLimitReached",
           "type": "boolean",
           "default": "false",
-          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` draws it so, and says it in `Gotenberg-Warnings`."
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`."
         }
       ]
     }

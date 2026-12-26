@@ -4,7 +4,7 @@ title: Deliver with webhooks
 slug: /webhook-download
 ---
 
-Have Gotenberg upload results to your storage or service, instead of answering with them, and download its inputs from URLs.
+Have Gotenberg upload results to your storage or service, instead of answering with them, and download your files from URLs.
 
 ## Send a webhook
 
@@ -21,15 +21,31 @@ Two headers turn a request into a webhook:
   response={`HTTP/1.1 204 No Content`}
 />
 
-Gotenberg checks both URLs, then answers `204 No Content` right away. Once the work is done, it uploads the result to `Gotenberg-Webhook-Url`, then posts an event to `Gotenberg-Webhook-Events-Url`. Both headers are required: one alone answers 400, naming the other. Each takes an absolute `http` or `https` URL with a host. Any other URL, or a host that doesn't resolve, answers 400 and names the header. A URL the [filters](#restrict-the-destinations) refuse answers 403.
+Gotenberg checks both URLs, then answers `204 No Content` right away. Once the work is done, it uploads the result to `Gotenberg-Webhook-Url`, then posts an event to `Gotenberg-Webhook-Events-Url`.
+
+Both headers are required, and each takes an absolute `http` or `https` URL with a host:
+
+- One header without the other answers 400, naming the missing one.
+- Any other URL, or a host that doesn't resolve, answers 400, naming the header.
+- A URL that the [outbound rules](#restrict-the-destinations) refuse answers 403.
 
 ## The upload
 
-The upload is a `POST` of the result, with its `Content-Type`, a `Content-Disposition` that names the file, and the request's `Gotenberg-Trace`. `Gotenberg-Webhook-Method` makes it a `PUT` or a `PATCH`.
+The upload is a `POST` of the result, with its `Content-Type`, a `Content-Disposition` that names the file, and the request's `Gotenberg-Trace`. `Gotenberg-Webhook-Method` makes it a `PUT` or a `PATCH`. [Webhook requests](/docs/reference/headers#webhook-requests) lists every header of the upload and of the event.
 
 ## The events
 
-A JSON `webhook.success` event follows a delivered upload. A failed request, or an upload that fails for good, sends `webhook.error` instead, with the status and the message the request would have answered:
+After a delivered upload, Gotenberg posts a JSON `webhook.success` event:
+
+```json
+{
+  "event": "webhook.success",
+  "correlationId": "my-request-42",
+  "timestamp": "2026-11-01T17:02:51.123456789Z"
+}
+```
+
+When the request or the upload fails, it posts `webhook.error` instead, with the status and the message the request would have answered:
 
 ```json
 {
@@ -71,29 +87,17 @@ The webhook URL could not be reached after 5 attempts: the connection was refuse
 
 ## Retries
 
-An upload that can't connect, or that answers 429 or a 5xx, is tried four more times, waiting 1, 2, 4, then 8 seconds. Another 4xx isn't retried. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry) changes the count.
+Gotenberg tries four more times when it can't reach the URL, or when the URL answers 429 or a 5xx other than 501. It waits 1, 2, 4, then 8 seconds. A `Retry-After` header on a 429 or a 503 sets the wait instead, up to 30 seconds. Other 4xx answers aren't retried. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry) changes the count.
 
 ## Wait for the delivery
 
-With [`--webhook-enable-sync-mode`](/docs/configuration#webhook-enable-sync-mode), Gotenberg answers the `204` only once the upload and the event are done. The AWS Lambda and Cloud Run images turn it on, since both may freeze or stop a container that has answered.
+With [`--webhook-enable-sync-mode`](/docs/configuration#webhook-enable-sync-mode), Gotenberg answers the `204` only once the upload and the event are done. The AWS Lambda and Cloud Run images turn this mode on, because these platforms may freeze or stop a container once it has answered.
 
-Keep the connection open until the answer. Closing it earlier stops the work, and the event is a `webhook.error` with the status 499:
-
-```json
-{
-  "event": "webhook.error",
-  "correlationId": "my-request-42",
-  "timestamp": "2026-11-01T17:02:51.123456789Z",
-  "error": {
-    "status": 499,
-    "message": "The client closed the request before its end"
-  }
-}
-```
+Keep the connection open until the answer. Closing it earlier stops the work, and Gotenberg posts a `webhook.error` with the status 499.
 
 ## Download the inputs
 
-`downloadFrom` lists URLs Gotenberg downloads before it starts, as if you had uploaded the files. Each server must answer with a `Content-Disposition` header that names the file:
+`downloadFrom` lists URLs Gotenberg downloads before it starts, as if you had uploaded the files:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -104,7 +108,9 @@ Keep the connection open until the answer. Closing it earlier stops the work, an
   run={false}
 />
 
-An entry without an absolute `http` or `https` URL answers 400, naming `downloadFrom` and the entry's index, counted from 0. With webhooks, a request then carries no file at all. [How requests work](/docs/getting-started/requests#download-files) shows the headers each download can send.
+An entry without an absolute `http` or `https` URL answers 400, naming `downloadFrom` and the entry's index, counted from 0. Combine `downloadFrom` with a webhook, and no file travels in your request or in its answer. Gotenberg downloads before it answers 204, so a failed download answers your request, not the events URL.
+
+[How requests work](/docs/getting-started/requests#download-files) shows how each download gets its file name, and the headers it can send.
 
 ## Restrict the destinations
 

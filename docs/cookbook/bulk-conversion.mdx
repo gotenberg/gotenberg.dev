@@ -7,12 +7,18 @@ You have a folder of Word documents. You want a PDF of each, in one request.
 
 ## Request
 
-Zip the folder, and upload the ZIP under `archives`:
+Zip the documents:
+
+```bash
+zip -j documents.zip my-folder/*.docx
+```
+
+`-j` leaves out the folder names. Put only documents in the ZIP: another file, such as the `.DS_Store` of macOS, answers 400. Upload the ZIP under `archives`:
 
 <Request
   route="/forms/convert"
   files={[{ field: "archives", name: "documents.zip" }]}
-  output="documents.zip"
+  output="pdfs.zip"
 />
 
 ## Result
@@ -28,7 +34,7 @@ A ZIP of `annex.docx.pdf` and `report.docx.pdf`.
 ## Variations
 
 - One PDF: add `stages: [{"op": "merge"}]`.
-- Older formats, such as `.doc` or `.rtf`: use [`/forms/libreoffice/convert`](/docs/libreoffice/convert), which converts one document at a time.
-- Large folders: the request must finish within [`--api-timeout`](/docs/configuration#api-timeout). Split the folder across requests, and containers: see [Run in production](/docs/operate/production).
+- Older formats, such as `.doc` or `.rtf`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert). It converts the documents one after the other.
+- Large folders: a request must finish within [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. Split the folder into several requests, and spread them over several containers: see [Run in production](/docs/operate/production).
 - No waiting: add the [webhook headers](/docs/webhook-download), and Gotenberg uploads the ZIP when it's done.
 - Files on a server: list them in [`downloadFrom`](/docs/getting-started/requests#download-files) instead of uploading.

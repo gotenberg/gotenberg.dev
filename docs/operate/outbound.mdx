@@ -3,30 +3,9 @@ id: outbound
 title: Restrict outbound requests
 ---
 
-Control which addresses Gotenberg may reach when a request names a URL, so a caller can't use it to reach your internal network.
-
-## What Gotenberg fetches
-
-A request makes Gotenberg call other servers in six ways:
-
-| What                                             | Calls                                                                                                                                                                         | Its own rules                    |
-| :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
-| Chromium                                         | The URL to print, and everything the page and its iframes load: images, style sheets, fonts, scripts, the URLs the scripts call. HTML you upload counts too.                  | `--chromium-outbound-*`          |
-| `/forms/convert/html`, `/forms/convert/markdown` | The style sheets, images and fonts the page names.                                                                                                                            |                                  |
-| `downloadFrom`                                   | The URLs the field lists.                                                                                                                                                     | `--api-download-from-outbound-*` |
-| Webhooks                                         | The URLs of the webhook headers.                                                                                                                                              | `--webhook-outbound-*`           |
-| `sign` and `timestamp`                           | The timestamp authority at `timestampUrl`.                                                                                                                                    |                                  |
-| LibreOffice                                      | The style sheets an HTML document links, and the URLs macros open, once `--libreoffice-enable-macros` lets them run. Images and other content a document links to never load. | `--libreoffice-outbound-*`       |
-
-## Why it matters
-
-By default, Gotenberg reaches every address its network reaches, your private network included. That's safe while only your code decides what Gotenberg loads.
-
-It isn't once a request carries what a user wrote: a URL to print, an HTML template, a document. A user can then point Gotenberg at an internal address, such as a cloud's metadata service at `http://169.254.169.254/latest/meta-data/`, and read the answer in the PDF. This attack is called server-side request forgery, SSRF.
+The defaults suit a Gotenberg that only your code calls. When requests carry what your users wrote, such as a URL to print, an HTML template or a document, set `OUTBOUND_DENY=private`.
 
 ## Refuse private addresses
-
-Set one variable when requests carry what users wrote:
 
 ```yaml title="compose.yaml"
 services:
@@ -36,7 +15,31 @@ services:
       OUTBOUND_DENY: private
 ```
 
-[`--outbound-deny`](/docs/configuration#outbound-deny) covers every call of the table. Gotenberg resolves each host and refuses any address that isn't public: loopback, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, link-local `169.254.0.0/16`, carrier-grade NAT `100.64.0.0/10`, benchmarking `198.18.0.0/15` and `2001:2::/48`, IPv6 unique-local, and every other range the IANA special-purpose registries mark as not globally reachable. An IPv4-mapped IPv6 address counts as the IPv4 it carries, and 6to4, Teredo and NAT64 addresses count as non-public whatever they carry.
+By default, Gotenberg reaches every address its network reaches, your private network included. A user can then point it at an internal address, such as a cloud's metadata service at `http://169.254.169.254/latest/meta-data/`, and read the answer in the PDF. This attack is called server-side request forgery, SSRF.
+
+[`--outbound-deny`](/docs/configuration#outbound-deny) covers every [call Gotenberg makes](#what-gotenberg-fetches). With `private`, Gotenberg resolves each host and refuses any address that isn't public:
+
+- loopback
+- private networks: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and IPv6 unique-local
+- link-local `169.254.0.0/16`
+- carrier-grade NAT `100.64.0.0/10`
+- benchmarking `198.18.0.0/15` and `2001:2::/48`
+- every other range the IANA special-purpose registries mark as not globally reachable
+
+An IPv4-mapped IPv6 address counts as the IPv4 it carries. 6to4, Teredo and NAT64 addresses count as non-public whatever they carry.
+
+## What Gotenberg fetches
+
+A request makes Gotenberg call other servers in six ways:
+
+| What                                             | Calls                                                                                                                                                                         | Its own rules                                                   |
+| :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| Chromium                                         | The URL to print, and everything the page and its iframes load: images, style sheets, fonts, scripts, the URLs the scripts call. HTML you upload counts too.                  | `--chromium-outbound-*`                                         |
+| `/forms/convert/html`, `/forms/convert/markdown` | The style sheets, images and fonts the page names.                                                                                                                            | [Chromium's and LibreOffice's](#give-one-feature-its-own-rules) |
+| `downloadFrom`                                   | The URLs the field lists.                                                                                                                                                     | `--api-download-from-outbound-*`                                |
+| Webhooks                                         | The URLs of the webhook headers.                                                                                                                                              | `--webhook-outbound-*`                                          |
+| `sign` and `timestamp`                           | The timestamp authority at `timestampUrl`.                                                                                                                                    | None                                                            |
+| LibreOffice                                      | The style sheets an HTML document links, and the URLs macros open, once `--libreoffice-enable-macros` lets them run. Images and other content a document links to never load. | `--libreoffice-outbound-*`                                      |
 
 ## Let some hosts through
 
@@ -67,13 +70,13 @@ Both flags take the same values, as many as you want:
 | `.corp.example`                      | Every name below `corp.example`, but not `corp.example` itself.                               |
 | `10.0.0.5`, `10.0.0.0/8`, `fd00::/8` | The hosts that resolve to one of these addresses.                                             |
 
-- An exception always wins. A host it names is let through whatever it resolves to. An address or a range lets a host through when it covers every denied address of the host.
-- A name matches what the URL says: denying `minio.internal` leaves its address, and its other names, reachable. Deny the address too.
+- An exception always wins. A host it names passes, whatever it resolves to. With an address or a range, a host passes only when the exception covers every denied address of that host.
+- A name only matches URLs written with that name: denying `minio.internal` leaves its address, and its other names, reachable. Deny the address too.
 - The rules never concern the files uploaded with a request.
 
 ## Give one feature its own rules
 
-The flags of the table's last column add to the shared ones, for one feature. Here webhooks alone reach the internal network:
+Chromium, LibreOffice, webhooks and `downloadFrom` also have flags of their own, such as `--webhook-outbound-deny` and `--webhook-outbound-deny-except`. They add to the shared ones. Here webhooks alone reach the internal network:
 
 ```yaml title="compose.yaml"
 environment:
@@ -81,11 +84,15 @@ environment:
   WEBHOOK_OUTBOUND_DENY_EXCEPT: .corp.example
 ```
 
+`/forms/convert/html` and `/forms/convert/markdown` have no flags of their own. What their pages load must pass both Chromium's rules and LibreOffice's, older flags included. An exception for Chromium alone doesn't open a host that LibreOffice's rules refuse.
+
+An image without one of these engines ignores its variables, such as `CHROMIUM_OUTBOUND_DENY`, and warns at startup. In the slim image, set `OUTBOUND_DENY`.
+
 ## What happens to a refused URL
 
-- The URL to print, the address a redirect or a script of the page leads to, a `downloadFrom` file, a webhook or a timestamp authority answers `403 Forbidden`, with a generic message.
+- A refused URL to print, `downloadFrom` file, webhook or timestamp authority makes the request answer `403 Forbidden`, with a generic message. So does a redirect or a script of the page that leads to a refused address.
 - A resource a page loads, or a style sheet LibreOffice requests, is left out, and the PDF still comes back.
-- A WebSocket the page opens is refused the same way, with two exceptions, which fail the conversion with `403`: with `--chromium-proxy-server`, or when a deny list refuses it by its path alone. Gotenberg then cuts the page's network, but the connection may already have reached the server.
+- A refused WebSocket of the page is left out the same way. In two cases, the conversion answers `403` instead: with `--chromium-proxy-server`, or when a deny list refuses the WebSocket because of its path alone. Gotenberg then cuts the page's network, but the connection may already have reached the server.
 - `/forms/convert/html` and `/forms/convert/markdown` also say it in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), as a resource that failed.
 
 The rules hold until the page is closed. When a page doesn't close within 5 seconds, Gotenberg restarts Chromium, and the conversions in flight answer 503.
@@ -105,22 +112,22 @@ Gotenberg logs each refusal at warn level, with the request's trace and the rule
 
 ## Go through a proxy
 
-[`--outbound-enable-environment-proxy`](/docs/configuration#outbound-enable-environment-proxy) sends the requests through the proxy of `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, credentials included. Gotenberg checks each destination first. The proxy then resolves the host again, so enforce the address rules on it too.
+[`--outbound-enable-environment-proxy`](/docs/configuration#outbound-enable-environment-proxy) sends the requests through the proxy that `HTTP_PROXY` and `HTTPS_PROXY` name, except to the hosts of `NO_PROXY`. It uses the credentials these variables hold. Gotenberg checks each destination first. The proxy then resolves the host again, so enforce the address rules on it too.
+
+[`--chromium-proxy-server`](/docs/configuration#chromium-proxy-server) sends Chromium's requests to your proxy, which resolves the hosts itself. A Web Worker's WebSockets reach that proxy without the checks: enforce the rules there too.
 
 ## Always on
 
 These protections need no setting:
 
-- Gotenberg resolves a host once, checks the address, and connects to that address, so a host can't resolve to a public address for the check and a private one for the connection. `--chromium-proxy-server` turns this off for Chromium, and a Web Worker's WebSockets then reach that proxy without the checks: enforce the policy there too. `--chromium-host-resolver-rules` doesn't: Gotenberg applies the rules itself, and checks the address a rule maps a host to.
+- Gotenberg resolves a host once, checks the address, and connects to that address, so a host can't resolve to a public address for the check and a private one for the connection. With [a proxy](#go-through-a-proxy), the proxy resolves the host again. `--chromium-host-resolver-rules` keeps this protection: Gotenberg applies the mappings itself, and checks the address each one gives.
 - The URL routes take `http://` and `https://` URLs only.
 - A page loads local files from its own request's directory only.
 - A page opens no popup.
-- WebRTC sends no UDP packet: it goes over TCP, through the proxy.
-- `/forms/convert` and the PDF routes never fetch what a document links to.
+- WebRTC sends no UDP packet. It uses TCP, through the same proxy as the rest of the page.
+- The `/forms/convert` route for documents and the PDF routes never fetch what a document links to.
 - LibreOffice never loads the images and other content a document links to, and sends no request at all for a document other than HTML, unless `--libreoffice-enable-macros` lets macros run.
 - LibreOffice never fetches the certificates, revocation lists or OCSP answers a signed document's certificate names.
-
-`/forms/convert/html` and `/forms/convert/markdown` have no flags of their own. What they load must pass the rules of Chromium and those of LibreOffice, older flags included: an exception for Chromium alone doesn't open them when LibreOffice's rules refuse the host. An image without these engines doesn't know their flags: in the slim one, set `OUTBOUND_DENY`. Gotenberg warns at startup when it finds the others.
 
 ## What Chromium asks Google
 
@@ -131,9 +138,9 @@ Each time it starts, Chromium asks `update.googleapis.com` for updates of its co
 - the memory of the machine, in GB
 - identifiers it makes up for these calls
 
-Gotenberg leaves these updates on for two reasons. Without them, Chromium doesn't hyphenate text, even with the dictionaries the image ships. They also bring it the list of revoked certificates.
+Gotenberg leaves these updates on for two reasons. With them turned off, Chromium doesn't hyphenate text, even with the dictionaries the image ships. They also bring Chromium the list of revoked certificates.
 
-Conversions work without an answer from Google, hyphenation included, but Chromium then misses that list. When a call fails, because of a firewall for instance, Gotenberg logs up to four `warn` records per start, which you can ignore:
+Google doesn't have to answer: conversions still work, and text still hyphenates, but Chromium then misses that list. When a call fails, because of a firewall for instance, Gotenberg logs up to four `warn` records per start, which you can ignore:
 
 ```json
 {
@@ -174,14 +181,14 @@ The `*` stands for `chromium`, `libreoffice`, `webhook`, `api-download-from` or 
 
 ### Match URLs with lists
 
-The allow and deny lists take regular expressions, such as [`--chromium-allow-list`](/docs/configuration#chromium-allow-list) and [`--chromium-deny-list`](/docs/configuration#chromium-deny-list). They match the URL with its scheme and host lowercased and its credentials removed:
+The allow and deny lists, such as [`--chromium-allow-list`](/docs/configuration#chromium-allow-list) and [`--chromium-deny-list`](/docs/configuration#chromium-deny-list), take regular expressions. They match the URL with its scheme and host lowercased and its credentials removed:
 
 - The deny list always wins.
 - The allow list is exclusive: once set, the family reaches only the URLs it matches.
 - A URL the allow list matches skips `--*-deny-private-ips` and `--*-deny-public-ips`, never `--outbound-deny`.
 - A list you set replaces its default. Chromium's deny list defaults to `^file:(?!//\/tmp/).*`, which keeps pages from reading files outside Gotenberg's working directory: leave the flag unset, or keep the expression in yours.
-- An HTTPS request LibreOffice or a Chromium Web Worker sends reaches Gotenberg as a tunnel, which shows its host and port only. The lists see its root URL, `https://trusted.example.com/`, or `https://trusted.example.com:8443/` on another port. A rule that names a path can't match it, so write the rules that must hold there for the host.
-- On the HTML and Markdown routes, the page Gotenberg writes from your upload skips both lists. The files uploaded with it, such as its style sheets and images, load from `file:///tmp/`: an allow list must match them, with `^file:///tmp/`, and a deny list matching `file:` blocks them.
+- An HTTPS request LibreOffice or a Chromium Web Worker sends reaches Gotenberg as a tunnel, which shows its host and port only. The lists see its root URL, `https://trusted.example.com/`, or `https://trusted.example.com:8443/` on another port. A rule that names a path can't match it: a rule that must apply to these requests names the host only.
+- On Chromium's HTML and Markdown routes, the page Gotenberg writes from your upload skips both lists. The files uploaded with it, such as its style sheets and images, load from `file:///tmp/`: an allow list must match them, with `^file:///tmp/`, and a deny list matching `file:` blocks them.
 
 ### Write a safe allow list
 
@@ -190,7 +197,7 @@ An allow list decides alone which URLs skip the address checks, so write it to m
 1. Start with `^`. Without it, the pattern matches anywhere in the URL, such as `http://attacker.example/?u=trusted.example.com`.
 2. Escape every dot. An unescaped `.` matches any character.
 3. End the host with `/`, `:`, `$`, or a group such as `(:|/|$)`. A pattern that stops at the host also matches `trusted.example.com.attacker.example`.
-4. Never write `.` or `[^/]` inside the host: both match `@`, `?` and `#`, which can move your host name out of the host. A class such as `[a-z0-9-]` can't.
+4. Never write `.` or `[^/]` inside the host: both match `@`, `?` and `#`, which can move your host name out of the host. A class such as `[a-z0-9-]` matches none of them.
 
 | Pattern                                          | Verdict                                                 |
 | :----------------------------------------------- | :------------------------------------------------------ |

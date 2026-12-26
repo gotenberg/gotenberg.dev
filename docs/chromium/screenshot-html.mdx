@@ -7,6 +7,7 @@ sidebar_label: Screenshot HTML
 import Screenshot from "./_shared/_screenshot.mdx";
 import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
+import Fail from "./_shared/_fail.mdx";
 
 Captures your own HTML, CSS and images as a PNG, JPEG or WebP image.
 
@@ -17,6 +18,16 @@ Captures your own HTML, CSS and images as a PNG, JPEG or WebP image.
 Upload the page as `index.html`, with every file it uses, as on [the HTML conversion](/docs/chromium/convert-html):
 
 <Request
+  route="/forms/chromium/screenshot/html"
+  files={["index.html", "style.css"]}
+  output="invoice.png"
+/>
+
+<Wait kind="screenshot" />
+
+## Fail on errors
+
+<Fail
   route="/forms/chromium/screenshot/html"
   files={["index.html", "style.css"]}
   output="invoice.png"
@@ -33,5 +44,3 @@ Upload the page as `index.html`, with every file it uses, as on [the HTML conver
   files={["index.html", "style.css"]}
   output="invoice.png"
 />
-
-<Wait kind="screenshot" />

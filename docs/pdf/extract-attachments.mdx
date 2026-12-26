@@ -19,11 +19,13 @@ Returns the files embedded in a PDF, such as the `factur-x.xml` of an electronic
   output="invoice_factur-x.xml"
 />
 
-Each file comes back named after the PDF, then after itself: `invoice_factur-x.xml`. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. One file answers on its own, several in a ZIP. `name` is the name [`/forms/pdf/attachments`](/docs/pdf/attachments) lists. A name the PDF doesn't list answers 400, with the names it does list.
+`name` is the name [`/forms/pdf/attachments`](/docs/pdf/attachments) lists. A name the PDF doesn't list answers 400, with the names it does list.
+
+Each file comes back named after the PDF and the attached file: `invoice_factur-x.xml`. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. Gotenberg returns one file as is, and several in a ZIP.
 
 ## Extract every file
 
-Without `name`, Gotenberg returns them all, from every PDF you send:
+Without `name`, Gotenberg returns every file, from every PDF you send:
 
 <Request
   route="/forms/pdf/extract-attachments"
@@ -33,10 +35,10 @@ Without `name`, Gotenberg returns them all, from every PDF you send:
 
 Send `invoice_1.pdf` and `invoice_2.pdf`, and the ZIP holds `invoice_1_factur-x.xml` and `invoice_2_factur-x.xml`: the PDF's name keeps them apart. A PDF without attachments answers 400.
 
-Together, the files of a request may take 256 MiB, or 100 times the size of its PDFs when that is more. A request that extracts more answers 400: set `name`, or see [Attachments](/docs/operate/limits#attachments).
+The files extracted by one request can total 256 MiB by default, or 100 times the size of its PDFs if that is more. Past that, Gotenberg answers 400: set `name` to extract one file, or see [Attachments](/docs/operate/limits#attachments).
 
 ## Extract after other stages
 
-`extract-attachments` comes last in a list of stages, and can't follow `render`. On its own, it answers the files only. After other stages, the ZIP holds the PDF too, next to its files.
+`extract-attachments` comes last in a list of stages, and can't follow `render`. On its own, it answers the files only. After other stages, the answer is a ZIP with the PDF and its files.
 
 <AsStage op="extract-attachments" />

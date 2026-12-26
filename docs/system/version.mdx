@@ -9,4 +9,4 @@ Answers the version of Gotenberg.
 
 <Request method="GET" route="/version" response="9.0.0" />
 
-The conversion and PDF routes send it too, in the `Gotenberg-Version` header. With [authentication](/docs/configuration#api-enable-basic-auth) on, the route needs credentials like the others. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.
+Other answers carry it too, in the [`Gotenberg-Version`](/docs/reference/headers#response-headers) header. With [authentication](/docs/configuration#api-enable-basic-auth) on, the route needs credentials like the others. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

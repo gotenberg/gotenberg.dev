@@ -8,7 +8,7 @@ Follow what Gotenberg does: logs on standard error, and OpenTelemetry traces, me
 
 ## Logs
 
-Gotenberg logs each request with its status, latency and `Gotenberg-Trace`, as JSON:
+Gotenberg logs each request with its status, latency and `Gotenberg-Trace`, in `correlation_id`, as JSON:
 
 ```json
 {
@@ -37,15 +37,15 @@ Gotenberg logs each request with its status, latency and `Gotenberg-Trace`, as J
 
 Each record is one line; it's spread here for reading.
 
-The level says who has to act: `error` for a 5xx answer, `warn` for a 4xx one, `info` for the others. `msg` holds the cause. Two more fields appear when they help:
+The level says who has to act. `error`, for a 5xx answer, is yours to look at. `warn`, for a 4xx answer, is for the caller to fix. The other answers are `info`. `msg` holds the cause. Two more fields appear when they help:
 
-- `response`: what the client was told, when it names a limit and the flag that raises it. A 400 has none, since its message quotes the form.
+- `response`: the message the client got, when it says more than the status name, such as which limit was reached and the flag that raises it. A 400 has none, since its message quotes the form values.
 - `rule` and `value`: the [outbound rule](/docs/operate/outbound) that refused a URL. The client only gets a 403.
 
 At startup, Gotenberg warns about each environment variable that has no effect: a misspelled one, one Gotenberg 9 removed, or one of an engine the image doesn't include. Later, it warns each time it restarts an engine that stopped.
 
-- [`--log-std-format`](/docs/configuration#log-std-format) takes `auto`, the default, `json`, `text` or `gcp`. `auto` writes text to a terminal, and JSON otherwise. `gcp` does the same with the field names Google Cloud Logging reads.
-- [`--log-level`](/docs/configuration#log-level) takes `error`, `warn`, `info`, the default, or `debug`.
+- [`--log-std-format`](/docs/configuration#log-std-format) takes `auto` (the default), `json`, `text` or `gcp`. `auto` writes text to a terminal, and JSON otherwise. `gcp` works like `auto`, with the field names Google Cloud Logging reads.
+- [`--log-level`](/docs/configuration#log-level) takes `error`, `warn`, `info` (the default) or `debug`.
 - [`--chromium-debug-protocol`](/docs/configuration#chromium-debug-protocol) adds, at `debug`, every message between Gotenberg and Chromium. They carry URLs, cookies and header values whole, credentials included: turn it on only to troubleshoot.
 - [`--log-fields-prefix`](/docs/configuration#log-fields-prefix) prefixes every field.
 
@@ -66,11 +66,11 @@ services:
 
 The service is `gotenberg`, unless `OTEL_SERVICE_NAME` names it otherwise. A request carrying a W3C `traceparent` header continues your trace, and every answer carries the trace it belongs to in `Traceparent`.
 
-The system routes, `/health` and `/version` among them, leave no trace by default: see [Health](/docs/system/health).
+By default, the system routes, such as `/health` and `/version`, produce no logs, traces or metrics. [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) turns them on.
 
 ## Sample traces
 
-Gotenberg records and exports every trace by default. The standard variables tune it: `OTEL_TRACES_SAMPLER=parentbased_traceidratio` with `OTEL_TRACES_SAMPLER_ARG=0.1` keeps one trace in ten. Sampling in the collector instead, on errors and slow requests, keeps the traces you'd want to read.
+With the trace exporter on, Gotenberg records and exports every trace by default. The standard variables tune it: `OTEL_TRACES_SAMPLER=parentbased_traceidratio` with `OTEL_TRACES_SAMPLER_ARG=0.1` keeps one trace in ten. To keep the traces of errors and slow requests, sample in the collector instead.
 
 ## Scrape with Prometheus
 
@@ -101,9 +101,9 @@ Each engine, `chromium`, `libreoffice` and `convert`, reports the same set. `con
 | `gotenberg.<engine>.process.restarts`    | counter   | Engine restarts.                     |
 | `gotenberg.<engine>.pdf.output.size`     | histogram | Size of the PDFs it made, in bytes.  |
 
-A failed request carries an `error.type` on the requests and durations, such as `timeout` or `invalid_input`, and `_OTHER` for an error Gotenberg doesn't classify. A success carries none, so the failures are the requests with an `error.type`.
+For a failed request, the request counter and the duration histograms carry an `error.type` attribute, such as `timeout` or `invalid_input`. It is `_OTHER` for an error Gotenberg doesn't classify. A success has no `error.type`, so count the requests that have one to get the failures.
 
-The conversions and the PDF work done inside Gotenberg share the memory of [`--shared-max-memory`](/docs/configuration#shared-max-memory), and report it:
+The `/forms/convert` conversions and the PDF stages share the memory of [`--shared-max-memory`](/docs/configuration#shared-max-memory). These metrics report its use:
 
 | Metric                              | Type    | What                                                                                      |
 | :---------------------------------- | :------ | :---------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ The conversions and the PDF work done inside Gotenberg share the memory of [`--s
 | `gotenberg.shared_memory.restarts`  | counter | Conversions stopped to make room, which start again.                                      |
 | `gotenberg.shared_memory.refusals`  | counter | Times a conversion that needs more than the shared memory was refused. A retry fails too. |
 
-Waits that grow with a usage near the limit call for more memory, or fewer requests at once. `refusals` leaves out the documents that [`--convert-max-memory`](/docs/configuration#convert-max-memory) stops first; both answer 422. With `--shared-max-memory=none`, none of these exist.
+If `waits` keeps growing while `usage` is near `limit`, give Gotenberg more memory, or send fewer requests at once. A document past [`--convert-max-memory`](/docs/configuration#convert-max-memory) also answers 422, but `refusals` doesn't count it. With `--shared-max-memory=none`, Gotenberg reports none of these metrics.
 
 Chromium adds `gotenberg.chromium.image.output.size`, `gotenberg.chromium.network.requests` and `gotenberg.chromium.network.response.size`, and LibreOffice `gotenberg.libreoffice.conversion.retries`. The HTTP server reports the standard `http.server.request.duration`, `http.server.request.body.size` and `http.server.response.body.size`.
 

@@ -22,7 +22,9 @@ Reports whether Gotenberg and each of its engines are up, for probes and load ba
   }}
 />
 
-`details` lists the engines the image has, less the ones [`--api-disable`](/docs/configuration#api-disable) turns off: the slim image has none, and answers without it. An engine that's down turns the status to `down`, with its `error`, and the answer to `503 Service Unavailable`. `HEAD /health` answers the same status, without the body:
+`details` has one entry per engine of the image, such as Chromium and LibreOffice. An engine that you turn off with [`--api-disable`](/docs/configuration#api-disable) has no entry. The slim image has no engine, so its answer has no `details`.
+
+When an engine is down, `status` is `down`, the engine's entry has an `error`, and Gotenberg answers `503 Service Unavailable`. `HEAD /health` answers the same status, without the body:
 
 <Request method="HEAD" route="/health" />
 

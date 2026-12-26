@@ -17,6 +17,8 @@ Opens encrypted PDFs and removes their encryption.
   output="report.pdf"
 />
 
-In a list of stages, `decrypt` comes first, and the stages after it work on the open PDF. End the list with `sign` to sign the decrypted PDF in the same request. The [read routes](/docs/pdf/info#read-an-encrypted-pdf) take a `password` field instead.
+If the PDF has an owner password but no user password, leave `password` out.
+
+In a list of stages, `decrypt` comes first, and the stages after it work on the decrypted PDF. End the list with `sign` to sign the result in the same request. The routes that only read a PDF, such as [`/forms/pdf/info`](/docs/pdf/info#read-an-encrypted-pdf), take a `password` field instead.
 
 <AsStage op="decrypt" />

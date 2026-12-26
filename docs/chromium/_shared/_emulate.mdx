@@ -1,6 +1,6 @@
 ## Set the time zone and the language
 
-A page formats dates and numbers with the time zone and the language of the browser. The image runs in UTC and in US English. `timezone` takes an IANA name, and `locale` a BCP 47 tag:
+A page formats dates and numbers with the time zone and the language of the browser. The Docker image runs in UTC and in US English. `timezone` takes an IANA name, and `locale` a BCP 47 tag:
 
 <Request
   route={props.route}
@@ -10,7 +10,7 @@ A page formats dates and numbers with the time zone and the language of the brow
   output={props.output}
 />
 
-A script that calls `toLocaleString()` then writes `09/01/2026 00:30:00` for January 8 at 23:30 UTC, and `1 234 567,891`. `locale` also sets the `Accept-Language` header, so a site in several languages may answer in this one. An unknown time zone, or a tag such as `fr_FR`, answers 400.
+With these values, `toLocaleString()` writes January 8 at 23:30 UTC as `09/01/2026 00:30:00`, and the number `1234567.891` as `1 234 567,891`. `locale` also sets the `Accept-Language` header, so a site in several languages may answer in that language. An unknown time zone, or a tag such as `fr_FR`, answers 400.
 
 ## Fail on missing fonts
 
@@ -27,6 +27,6 @@ Text in a font the server lacks draws in another one, which can move its lines. 
 - A `font-family` list counts as missing when the server and the page have none of the fonts it names. A generic family, such as `sans-serif`, doesn't make up for the fonts before it.
 - A replacement of the same widths, such as Liberation Sans for Arial, doesn't count.
 - Text in an iframe, a header or a footer, a form field, or `::before` and `::after`, isn't checked.
-- Without the field, Gotenberg checks the start of a very large page only, so the warning may miss a font.
+- Without `failOnMissingFonts`, Gotenberg checks only the start of a very large page, so the warning may miss a font.
 
 To convert with the right fonts, load them with `@font-face`, or [install them](/docs/troubleshooting#install-fonts).

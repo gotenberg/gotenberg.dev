@@ -3,12 +3,14 @@ id: limits
 title: Limit resources
 ---
 
-Bound what one request may cost Gotenberg: its size, its time, its fan-out and its memory.
+The defaults suit a Gotenberg that only your code calls. Give its container a [memory limit](#memory), and Gotenberg sizes itself to it.
+
+When callers send files or URLs you don't control, also set a [size limit](#size), [queue sizes](#queues) and [Chromium's memory limit](#chromium-and-libreoffice). None of the three has a value by default.
 
 ## Size
 
-- [`--api-body-limit`](/docs/configuration#api-body-limit) caps the size of a request, such as `50MB`. There is no limit by default. A larger request answers 413.
-- [`--api-archive-max-entries`](/docs/configuration#api-archive-max-entries), 10,000 by default, and [`--api-archive-max-ratio`](/docs/configuration#api-archive-max-ratio), 100 by default, bound what a ZIP under `archives` may unpack to, against ZIP bombs.
+- [`--api-body-limit`](/docs/configuration#api-body-limit) caps the size of a request, such as `50MB`: its files, what its ZIPs unpack to and what `downloadFrom` fetches, together. There is no limit by default. A larger request answers 413.
+- A ZIP under `archives` may hold 10,000 entries and unpack to 100 times its own size. Past either, the request answers 400. [`--api-archive-max-entries`](/docs/configuration#api-archive-max-entries) and [`--api-archive-max-ratio`](/docs/configuration#api-archive-max-ratio) change these figures.
 
 ## Time
 
@@ -17,36 +19,67 @@ Bound what one request may cost Gotenberg: its size, its time, its fan-out and i
 
 ## Queues
 
-Each engine has a queue. [`--chromium-max-queue-size`](/docs/configuration#chromium-max-queue-size), [`--libreoffice-max-queue-size`](/docs/configuration#libreoffice-max-queue-size) and [`--convert-max-queue-size`](/docs/configuration#convert-max-queue-size) cap the requests one holds, the running ones included, without a limit by default. The next one answers 429, so a busy container sheds load instead of piling up timeouts. Set at least the engine's concurrency: a smaller size keeps the engine from using all of it.
+Chromium, LibreOffice and the `/forms/convert` routes each have a queue. A queue has no size limit by default. Set a size, and a busy container answers 429 to the next request instead of piling up timeouts:
+
+- [`--chromium-max-queue-size`](/docs/configuration#chromium-max-queue-size)
+- [`--libreoffice-max-queue-size`](/docs/configuration#libreoffice-max-queue-size)
+- [`--convert-max-queue-size`](/docs/configuration#convert-max-queue-size)
+
+The size counts the running requests too. Set it to at least the concurrency, such as [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency): a smaller queue keeps Chromium from running that many conversions at once.
 
 ## Memory
 
-Set a memory limit on the container. Gotenberg reads it at startup, sizes itself to it, and logs what it chose:
+Set a memory limit on the container, such as with `docker run --memory=2g`. Gotenberg reads it at startup, sizes itself to it, and logs what it chose:
 
 - [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency) is one conversion per 512 MiB, from 1 to 6.
-- `GOMEMLIMIT`, the memory at which Gotenberg's own process collects its garbage, is half of the container's memory. Without Chromium and LibreOffice, in the slim image or with both [disabled](/docs/configuration#api-disable), it is most of it. Set the variable to choose another.
+- `GOMEMLIMIT`, the memory Gotenberg's own process tries to stay under, is half of the container's memory. Without Chromium and LibreOffice, in the slim image or with both [disabled](/docs/configuration#api-disable), it is most of the container's memory. Set the variable to choose another value.
 - [`--shared-max-memory`](/docs/configuration#shared-max-memory) is seven eighths of `GOMEMLIMIT`. The `/forms/convert` conversions and the PDF stages of every request share it, and wait for their turn when it runs out.
 
 A value you set wins over the automatic one. Without a container limit, Chromium converts six pages at once, and nothing waits for memory.
 
 ### Chromium and LibreOffice
 
-A conversion that never stops allocating fills the container until the kernel kills it. On cgroup v2, Kubernetes kills every process of the container together, Gotenberg included, so every request in flight fails. A memory limit per engine fails the runaway conversion first:
+In a container with a memory limit, LibreOffice is protected by default. Chromium has no limit of its own: set one when you print pages you don't control. On a 2 GB container:
 
-- [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) bounds the memory LibreOffice allocates during a conversion, such as `900MB`. Past it, Gotenberg kills LibreOffice, answers that conversion with 422, and restarts LibreOffice for the next one. By default, on cgroup v2, Gotenberg does the same when the container comes within a 24th of the memory and swap it may use, between 128 MiB and 512 MiB: on a 2 GiB container without swap, past 1.875 GiB.
-- [`--chromium-max-memory`](/docs/configuration#chromium-max-memory) bounds the memory of Chromium, all its processes together, while it converts. Gotenberg can't tell which page holds the memory: past the limit, it restarts Chromium, and every conversion in flight answers 503.
+```yaml title="compose.yaml"
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:9
+    mem_limit: 2g
+    environment:
+      CHROMIUM_MAX_MEMORY: 800MB
+      LIBREOFFICE_MAX_MEMORY: 900MB
+```
 
-Gotenberg reads the memory every 100 milliseconds, and only while an engine converts, so a limit below an idle engine's memory fails conversions rather than restarting the engine in a loop. Chromium has no limit by default. Keep both, together, under the container's limit, with room for Gotenberg itself: on a 2 GB container, `900MB` for LibreOffice and `800MB` for Chromium.
+Keep both limits, together, under the container's limit, with room for Gotenberg itself.
 
-LibreOffice decodes every picture of the pages it exports at its full size, about 3 bytes per pixel, on top of about 500 MB of its own. A deck of 40 camera photos needs about 2 GB, whatever its file size, and a small file of compressible pictures can need as much. Two form fields bound it per request. `pagesPerExport` exports the document in parts, such as of `10` pages, each from a fresh load, merged into one PDF: that deck then peaks under 1 GB. `downscaleImagesTo` shrinks the pictures first, such as to `3072` pixels on their longest side, and leaves [some](/docs/libreoffice/convert#downscaleImagesTo) as they are. [`--libreoffice-pages-per-export`](/docs/configuration#libreoffice-pages-per-export) and [`--libreoffice-downscale-images-to`](/docs/configuration#libreoffice-downscale-images-to) set their defaults.
+- [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) bounds the memory LibreOffice allocates during a conversion. Past it, Gotenberg kills LibreOffice, answers that conversion with 422, and restarts LibreOffice for the next one.
+- [`--chromium-max-memory`](/docs/configuration#chromium-max-memory) bounds all the processes of Chromium together while it converts. Gotenberg can't tell which page holds the memory: past the limit, it restarts Chromium, and every conversion in flight answers 503.
+
+Without a limit, a conversion that never stops allocating fills the container until the kernel kills a process. On Kubernetes with cgroup v2, the kernel kills all of them, Gotenberg included, so every request in flight fails.
+
+Without `--libreoffice-max-memory`, on cgroup v2, Gotenberg kills LibreOffice just before the container runs out: within a 24th of the memory and swap it may use, at least 128 MiB and at most 512 MiB. On a 2 GiB container without swap, that is past 1.875 GiB. It only does so when LibreOffice holds at least half of the memory in use.
+
+Gotenberg reads the memory every 100 milliseconds, and only during conversions. A limit below what Chromium or LibreOffice needs when idle therefore fails conversions, rather than restarting them in a loop.
+
+### Documents full of pictures
+
+LibreOffice decodes every picture of the pages it exports at its full size: about 3 bytes per pixel, on top of about 500 MB of its own. A deck of 40 camera photos needs about 2 GB, whatever its file size, and a small file of compressible pictures can need as much. Two form fields bound that memory for one request:
+
+- [`pagesPerExport`](/docs/libreoffice/convert#pagesPerExport) exports the document in parts, such as of `10` pages, each from a fresh load, merged into one PDF. The deck of photos then peaks under 1 GB.
+- [`downscaleImagesTo`](/docs/libreoffice/convert#downscaleImagesTo) shrinks the pictures first, such as to `3072` pixels on their longest side. It leaves [some](/docs/libreoffice/convert#convert-a-document-with-many-pictures) as they are.
+
+[`--libreoffice-pages-per-export`](/docs/configuration#libreoffice-pages-per-export) and [`--libreoffice-downscale-images-to`](/docs/configuration#libreoffice-downscale-images-to) set their defaults.
 
 ### Built-in conversions
 
-[`--convert-max-memory`](/docs/configuration#convert-max-memory) bounds what one document of the `/forms/convert` routes may take, `1GiB` by default. A document past it answers 422, and the others carry on. So does a document too large to read, or whose PDF would be too large: split it. [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency) documents convert at once: by default one per CPU, and at least two.
+[`--convert-max-memory`](/docs/configuration#convert-max-memory) bounds what one document of the `/forms/convert` routes may take, `1GiB` by default. A document never takes more than `--shared-max-memory`, even under a higher limit. A document past the limit answers 422, and the other requests carry on. A document too large to read, or whose PDF would be too large, answers 422 too: split it.
 
-The conversion runs in Gotenberg's own process. When callers send documents you don't trust, lower the limit, such as to `448MiB`, or `384MiB` on a 512 MiB container, so that several large ones fit.
+By default, one document per CPU converts at once, and at least two. [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency) changes that.
 
-Under these limits, Gotenberg draws a huge picture at a lower resolution rather than fail, and says so in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). A request that sets `failOnLimitReached` answers 422 instead.
+The conversion runs in Gotenberg's own process. When callers send documents you don't trust, lower the limit so that several large ones fit in the shared memory. On a 2 GiB container, `448MiB` leaves room for two.
+
+Rather than fail, Gotenberg draws a huge picture at a lower resolution, and says so in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). A request that sets `failOnLimitReached` answers 422 instead.
 
 ## Downloads
 
@@ -64,24 +97,32 @@ litho, Gotenberg's PDF engine, bounds what one PDF may make it decode:
 | [`--pdf-max-render-pixels`](/docs/configuration#pdf-max-render-pixels)             | `50MP` per page drawn                        |
 | [`--pdf-max-embedded-file-bytes`](/docs/configuration#pdf-max-embedded-file-bytes) | `50MiB` per embedded PDF read for validation |
 
-A stream, an image or a rendered page past its limit fails the stage with 400. The content of a page may take a quarter of the stream limit. The stages that draw pages, `render` and `flatten-transparency`, draw a JPEG past the image limit at a lower resolution, leave another image out, and list it in `Gotenberg-Warnings`. An embedded PDF past its limit is left out of validation. [`--pdf-max-concurrency`](/docs/configuration#pdf-max-concurrency) sets how many of a request's documents Gotenberg processes at once, one per CPU by default.
+A [stage](/docs/pdf/pipe) fails with 400 on a stream, an image or a page to draw past its limit. A stream is a block of data inside a PDF, such as the content of a page. That content may take a quarter of the stream limit.
+
+Some work carries on instead:
+
+- `render` and `flatten-transparency` draw a JPEG past the image limit at a lower resolution, and leave out an image of another format. `Gotenberg-Warnings` lists both.
+- The PDF/A validation passes over an embedded PDF past its limit.
 
 `render` draws one page at a time, at 16 bytes of memory per pixel. A Letter or A4 page at 600 dpi holds 35 million pixels, about 560 MB, and the default allows it. Lower `--pdf-max-render-pixels` to cap that cost: `10MP` allows a Letter or A4 page up to about 320 dpi. `flatten-transparency` draws within the same limit, at a lower resolution when a page does not fit.
 
 ## Splits and images
 
-Ranges may overlap, each `split` multiplies the parts of the one before, and `compose` can lay out thousands of pages, so a small request can ask for a huge number of PDFs, or of images to `render`. Gotenberg counts both before a stage writes anything, and answers 400 past the maximum. The [message](/docs/reference/errors#messages) gives both numbers.
+One request may ask for 1,000 PDFs and 1,000 images, or one of each per page when its PDFs have over 1,000 pages. No flag changes these maximums. Past either, the request answers 400 before any stage writes anything, and the [message](/docs/reference/errors#messages) gives both the number asked and the maximum.
 
-- The maximum is 1,000, or the number of pages of the PDFs the stages start from when that is more. The files that `insert` names add their pages, once each. No flag changes it.
+A small request can ask for far more: ranges may overlap, each `split` multiplies the parts of the one before, and `compose` can lay out thousands of pages.
+
+- The pages are those of the PDFs the stages start from. The files that `insert` names add theirs, once each.
 - PDFs and images each have that maximum: `every: 1` followed by a `render` of each part always fits.
 - The images are the pages that `render` draws, in every PDF it gets.
-- The count of PDFs covers the whole request: the PDFs the stages start from, plus what each `split` adds. A `merge` takes nothing off, so a long PDF cut into chapters, merged, then cut into pages may pass the maximum. Send the second cut in a request of its own.
+- The count of PDFs covers the whole request: the PDFs the stages start from, plus what each `split` adds. A `merge` doesn't lower the count, so a long PDF cut into chapters, merged, then cut into pages may pass the maximum. Send the second cut in a request of its own.
 
 ## Attachments
 
-A PDF may list one embedded file under thousands of names, or compress it a thousandfold, so a few kilobytes can hold gigabytes of attachments. [`extract-attachments`](/docs/pdf/extract-attachments) counts what it writes, for the whole request, and answers 400 past the maximum.
+[`extract-attachments`](/docs/pdf/extract-attachments) may write `256MiB` of files for one request, or 100 times the size of the PDFs the stages start from when that is more: a large portfolio comes out whole. Past that, the request answers 400.
 
-- The maximum is [`--pdf-max-stream-bytes`](/docs/configuration#pdf-max-stream-bytes), `256MiB` by default, or 100 times the size of the PDFs the stages start from when that is more: a large portfolio comes out whole. The files that the stages name add their size, once each.
+- [`--pdf-max-stream-bytes`](/docs/configuration#pdf-max-stream-bytes) changes the `256MiB`.
+- The files that the stages name count in the size of the PDFs, once each.
 - A file counts for at least 4 KiB, what it takes on disk.
 
 ## Next

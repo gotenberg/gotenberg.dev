@@ -21,6 +21,6 @@ Writes the title, author and dates a viewer shows.
   output="report.pdf"
 />
 
-A field you leave out keeps its value. Dates take the PDF format: `D:` then the year, month, day, hours, minutes, seconds and a time zone, `Z` for UTC. [`/forms/pdf/metadata`](/docs/pdf/metadata) reads the metadata under the same names, so its answer feeds straight back into this route.
+A field you leave out keeps its value. Dates take the PDF format: `D:` then the year, month, day, hours, minutes, seconds and a time zone, `Z` for UTC. [`/forms/pdf/metadata`](/docs/pdf/metadata) reads the metadata under the same names, so you can send its values back to this route. Rewrite a date that comes back as `2026-01-01T12:00:00Z` in the PDF format first.
 
 <AsStage op="set-metadata" />

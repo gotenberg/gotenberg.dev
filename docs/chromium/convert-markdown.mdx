@@ -6,19 +6,20 @@ sidebar_label: Convert Markdown
 
 import Emulate from "./_shared/_emulate.mdx";
 import Wait from "./_shared/_wait.mdx";
+import Fail from "./_shared/_fail.mdx";
 import PageSize from "./_shared/_page-size.mdx";
 import HeadersFooters from "./_shared/_headers-footers.mdx";
 import Print from "./_shared/_print.mdx";
 import Structure from "./_shared/_structure.mdx";
 import Stages from "./_shared/_stages.mdx";
 
-Prints Markdown files with the layout and styles of your own HTML page, with Chromium. Does that page work without JavaScript? [`/forms/convert/markdown`](/docs/convert/markdown) prints it faster, without a browser: see [Choose a converter](/docs/convert/choose).
+Prints Markdown files to PDF with Chromium, using the layout and styles of your own HTML page. Does that page work without JavaScript? [`/forms/convert/markdown`](/docs/convert/markdown) prints it faster, without a browser: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/chromium/convert/markdown" />
 
 ## Write the page
 
-An `index.html` places each Markdown file with `{{ toHTML "<name>" }}`:
+Write an `index.html`, the HTML page that wraps your Markdown. Each `{{ toHTML "<name>" }}` in it inserts a Markdown file. The page is required, even for one file:
 
 ```html title="index.html"
 <!doctype html>
@@ -34,7 +35,7 @@ An `index.html` places each Markdown file with `{{ toHTML "<name>" }}`:
 </html>
 ```
 
-Call `toHTML` once per file, anywhere in the page.
+Call `toHTML` at most once per file, anywhere in the page. Any other `{{ … }}` action answers 400.
 
 ## Send it
 
@@ -47,7 +48,7 @@ Upload the page, the Markdown files and the page's assets:
   output="notes.pdf"
 />
 
-Gotenberg turns each Markdown file into HTML in place, then Chromium prints the page as on [the HTML route](/docs/chromium/convert-html). A file the page names but the request lacks answers 400.
+Gotenberg turns each Markdown file into HTML in place, then Chromium prints the page as on [the HTML route](/docs/chromium/convert-html). If the page names a Markdown file you didn't upload, the answer is 400.
 
 ## What Markdown supports
 
@@ -66,9 +67,18 @@ Gotenberg converts **Markdown** too:
 | 9.0.0   | 2026-11-01 |
 ```
 
-Gotenberg sanitizes the HTML each file gives: a `<script>` in the Markdown doesn't reach the page. Scripts in `index.html` itself run.
+Gotenberg removes unsafe HTML from your Markdown: a `<script>`, a `<style>` tag, or a `style` or `class` attribute there doesn't reach the page. Style your Markdown from `index.html`, whose own scripts run.
 
 <Wait kind="convert" />
+
+## Fail on errors
+
+<Fail
+  route="/forms/chromium/convert/markdown"
+  dir="markdown"
+  files={["index.html", "notes.md", "style.css"]}
+  output="notes.pdf"
+/>
 
 <PageSize
   route="/forms/chromium/convert/markdown"
