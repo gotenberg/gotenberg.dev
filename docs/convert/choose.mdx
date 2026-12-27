@@ -4,101 +4,76 @@ title: Choose a converter
 sidebar_label: Choose a converter
 ---
 
-Gotenberg has three converters: Chromium, LibreOffice, and its own, built in. The built-in one serves the `/forms/convert` routes. It needs neither Chromium nor LibreOffice, so every image has it, and it is the fastest on most documents. It also does less: no JavaScript, fewer formats. Start with it, and move when your document needs more.
+Start with the built-in converter, on the `/forms/convert` routes. Every [image](/docs/getting-started/installation#image-variants) has it, and it is the [fastest](#speed) on most documents. It draws Office files as Word, Excel and PowerPoint do.
 
-| You have                                                    | Start with                                                    | Move to                                                                                                       |
-| :---------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------ |
-| An HTML page made for print: an invoice, a letter, a report | [Built in: `/forms/convert/html`](/docs/convert/html)         | [Chromium](/docs/chromium/convert-html), when the page needs JavaScript, or CSS the built-in one doesn't draw |
-| Markdown                                                    | [Built in: `/forms/convert/markdown`](/docs/convert/markdown) | [Chromium](/docs/chromium/convert-markdown), when your `index.html` needs JavaScript                          |
-| A web page at a URL                                         | [Chromium](/docs/chromium/convert-url)                        | -                                                                                                             |
-| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures  | [Built in: `/forms/convert`](/docs/convert/documents)         | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need                               |
-| `.doc`, `.xls`, `.ppt`, `.rtf` and other office formats     | [LibreOffice](/docs/libreoffice/convert)                      | -                                                                                                             |
-| A screenshot to take                                        | [Chromium](/docs/chromium/screenshot-url)                     | -                                                                                                             |
+| You have                                                   | Start with                                                    | Move to                                                                                            |
+| :--------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
+| HTML made for print: an invoice, a letter, a report        | [Built in: `/forms/convert/html`](/docs/convert/html)         | [Chromium](/docs/chromium/convert-html) for JavaScript, or CSS the built-in converter doesn't draw |
+| Markdown                                                   | [Built in: `/forms/convert/markdown`](/docs/convert/markdown) | [Chromium](/docs/chromium/convert-markdown), when your `index.html` needs JavaScript               |
+| A web page at a URL                                        | [Chromium](/docs/chromium/convert-url)                        | -                                                                                                  |
+| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures | [Built in: `/forms/convert`](/docs/convert/documents)         | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need                    |
+| `.doc`, `.xls`, `.ppt`, `.rtf` and other office formats    | [LibreOffice](/docs/libreoffice/convert)                      | -                                                                                                  |
+| A screenshot to take                                       | [Chromium](/docs/chromium/screenshot-url)                     | -                                                                                                  |
 
-## What each one gives you
+## Check the result
 
-|                                                                    | Built in                                             | Chromium                           | LibreOffice                                                   |
-| :----------------------------------------------------------------- | :--------------------------------------------------- | :--------------------------------- | :------------------------------------------------------------ |
-| Speed                                                              | The fastest                                          | Slower                             | Slower, except [on large sheets with few CPUs](#large-sheets) |
-| Office files look as in                                            | Word, Excel, PowerPoint                              | -                                  | LibreOffice                                                   |
-| Conversions at once                                                | One document per CPU, and at least two               | Up to 6 pages, depending on memory | One document                                                  |
-| [Docker images](/docs/getting-started/installation#image-variants) | All, `-slim` included                                | Full and `-chromium`               | Full and `-libreoffice`                                       |
-| JavaScript                                                         | No                                                   | Yes                                | No                                                            |
-| CSS                                                                | What print pages use                                 | All of Chromium's                  | No                                                            |
-| Office formats                                                     | `.docx`, `.xlsx`, `.pptx`, OpenDocument              | None                               | Over a hundred                                                |
-| Says what the PDF lacks                                            | Yes, in [warnings](/docs/reference/headers#warnings) | Only missing fonts and split pages | Only missing fonts and shrunk pictures                        |
-| `stages`                                                           | Yes                                                  | Yes                                | Yes                                                           |
+Convert your document with the built-in converter and read the response headers. Without [`Gotenberg-Warnings`](/docs/reference/headers#warnings), Gotenberg found nothing it couldn't draw. With it, each entry says what is missing and what to do:
 
-On nine test documents, one conversion took 3 to 35 ms with the built-in converter, and 24 to 102 ms with Chromium or LibreOffice. With eight requests at a time, the built-in converter made 65 to 366 PDFs a second, and the others 8 to 32. Measure your own documents: the gain depends on them.
+- `script-not-run`: if something your scripts draw is missing, use Chromium.
+- `css-unsupported`: compare the PDF with the one Chromium makes.
 
-### Large sheets
-
-The built-in converter uses up to three CPUs on one spreadsheet, so its speed depends on the container. One conversion of an Excel file took:
-
-| Rows   | Built in, 4 CPUs | Built in, 1 CPU | LibreOffice |
-| :----- | :--------------- | :-------------- | :---------- |
-| 500    | 37 ms            | 39 ms           | 62 ms       |
-| 2,000  | 132 ms           | 206 ms          | 165 ms      |
-| 20,000 | 1.1 s            | 2.1 s           | 1.3 s       |
-| 64,000 | 3.6 s            | 7.0 s           | 4.2 s       |
-
-With one or two CPUs and sheets of several thousand rows, use LibreOffice if speed matters most.
-
-## Try the built-in one first
-
-Send your document to the built-in converter and read the response headers:
-
-<Request
-  route="/forms/convert/html"
-  files={["index.html", "style.css"]}
-  output="invoice.pdf"
-/>
-
-- Without `Gotenberg-Warnings`, Gotenberg found nothing it couldn't draw. Look at the PDF once, then keep the route.
-- With it, each entry says what is missing and what to do. With `script-not-run`, look for what your scripts draw: if something is missing, use Chromium. With `css-unsupported`, compare the PDF with the one Chromium makes.
+Chromium warns only about missing fonts and split pages, LibreOffice about missing fonts and shrunk pictures. Each converter lays text out in its own way, so page breaks may move: compare a few of your documents before you switch.
 
 ## Switch from Chromium
 
-The request is the same, with these differences:
+The request to `/forms/convert/html` is the same, with these differences:
 
-| On `/forms/chromium/convert/html`                                                          | On `/forms/convert/html`                                       |
-| :----------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
-| `nativePages`                                                                              | `pages`                                                        |
-| `nativeBookmarks`, off by default                                                          | `bookmarks`, on by default                                     |
-| `nativeTaggedPdf`                                                                          | No field: the PDF is always tagged                             |
-| `waitDelay` and the other waits, `failOnConsoleExceptions` and `failOnConsoleMessageTypes` | No field: no script runs, so there is nothing to wait for      |
-| `failOnHttpStatusCodes`, `failOnResourceHttpStatusCodes`                                   | `failOnResourceLoadingFailed`, which counts error statuses too |
-| `omitBackground`                                                                           | No field                                                       |
-| `timezone`, `locale`, `deviceScaleFactor`                                                  | No field: they change only scripts and screen pixels           |
-| `preferCssPageSize`, without which the CSS `@page` size is ignored                         | The CSS size applies without it, when no field sets a paper    |
-| A header taller than its margin covers the text                                            | The margin grows                                               |
+| On `/forms/chromium/convert/html`                        | On `/forms/convert/html`                                       |
+| :------------------------------------------------------- | :------------------------------------------------------------- |
+| `nativePages`                                            | `pages`                                                        |
+| `nativeBookmarks`, off by default                        | `bookmarks`, on by default                                     |
+| `failOnHttpStatusCodes`, `failOnResourceHttpStatusCodes` | `failOnResourceLoadingFailed`, which counts error statuses too |
+| CSS `@page` size, ignored without `preferCssPageSize`    | Applies without it, when no field sets a paper                 |
 
-A field the route doesn't take answers 400, and the message names the field to use, or the route that takes it.
+Remove these fields:
 
-Three fields are on `/forms/convert/html` and `/forms/convert/markdown` only: [`headerPages` and `footerPages`](/docs/convert/html#pick-their-pages) pick the pages that show a header or a footer, and [`firstPageNumber`](/docs/convert/html#number-the-pages) sets where the numbers start.
+- `nativeTaggedPdf`: the PDF is always tagged.
+- `waitDelay` and the other waits, `failOnConsoleExceptions` and `failOnConsoleMessageTypes`: no script runs.
+- `timezone`, `locale` and `deviceScaleFactor`: they change only scripts and screen pixels.
+- `omitBackground`.
+
+A field the route doesn't take [answers 400](/docs/reference/errors#form-fields), and the message names the field to use, or the route that takes it.
 
 ## Switch from LibreOffice
 
-The request is the same, with these differences:
+The request to `/forms/convert` is the same, with these differences:
 
-| On `/forms/libreoffice/convert`                                                                | On `/forms/convert`                                                                                       |
-| :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `nativePages`                                                                                  | `pages`                                                                                                   |
-| `nativeBookmarks`                                                                              | `bookmarks`                                                                                               |
-| `nativeTaggedPdf`                                                                              | No field: the PDF is always tagged                                                                        |
-| `nativePdfa`, `nativePdfua`                                                                    | The [`remediate`](/docs/pdf/remediate) stage, which also reports what it couldn't fix                     |
-| `nativeWatermarkText` and its style                                                            | The [`stamp-text`](/docs/pdf/stamp-text) stage                                                            |
-| The fields for the viewer, such as `initialView`, `zoom` and `pageLayout`                      | No field                                                                                                  |
-| `nativeQuality`, `nativeReduceImageResolution`                                                 | The [`optimize`](/docs/pdf/optimize#lower-the-image-quality) stage, with `imageQuality` and `maxImageDpi` |
-| `csvSeparators`: by default, commas, semicolons and tabs all separate the fields of a CSV file | By default, the one character the file uses                                                               |
-| `printGridlines` and `printHeadings` at `true` answer 400 with `singlePage`                    | They work together                                                                                        |
-| `recalculate` takes any spreadsheet                                                            | `recalculate` takes workbooks, not CSV files                                                              |
-| `singlePage` changes only spreadsheets                                                         | `singlePage` changes text documents too                                                                   |
-| `singlePage` ignores the paper size of a spreadsheet                                           | `singlePage` with a paper size or `landscape` answers 400 for a spreadsheet                               |
-| Takes `exportNotes` and `exportNotesInMargin` together                                         | Answers 400: set one                                                                                      |
+| On `/forms/libreoffice/convert`                | On `/forms/convert`                                                                                       |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `nativePages`                                  | `pages`                                                                                                   |
+| `nativeBookmarks`                              | `bookmarks`                                                                                               |
+| `nativePdfa`, `nativePdfua`                    | The [`remediate`](/docs/pdf/remediate) stage, which also reports what it couldn't fix                     |
+| `nativeWatermarkText` and its style            | The [`stamp-text`](/docs/pdf/stamp-text) stage                                                            |
+| `nativeQuality`, `nativeReduceImageResolution` | The [`optimize`](/docs/pdf/optimize#lower-the-image-quality) stage, with `imageQuality` and `maxImageDpi` |
 
-Other fields that only LibreOffice takes, such as `downscaleImagesTo`, have no equal here. Remove them, or the route answers 400. It also answers 400 to a field that applies to none of the documents, such as `marginTop` with only a `.pptx`. LibreOffice ignores that field.
+Remove these fields, or the route answers 400:
 
-[`slidesPerPage`](/docs/convert/documents#print-handouts), for handouts, is on `/forms/convert` only.
+- `nativeTaggedPdf`: the PDF is always tagged.
+- The fields for the viewer, such as `initialView`, `zoom` and `pageLayout`.
+- The other fields that only LibreOffice takes, such as `downscaleImagesTo`.
 
-Page breaks may move: each converter lays text out in its own way. Compare a few of your documents before you switch.
+Some things behave differently:
+
+- A field that applies to none of the documents, such as `marginTop` with only a `.pptx`, answers 400. LibreOffice ignores it.
+- Without `csvSeparators`, a CSV file splits on the one character it uses. LibreOffice splits it on commas, semicolons and tabs alike.
+- `singlePage` changes text documents too. For a spreadsheet, it answers 400 with a paper size or `landscape`, where LibreOffice ignores the paper size.
+- `recalculate` doesn't take CSV files.
+- `exportNotes` and `exportNotesInMargin` together answer 400: set one.
+
+## Speed
+
+On nine test documents, one conversion took 3 to 35 ms with the built-in converter, and 24 to 102 ms with Chromium or LibreOffice. With eight requests at a time, the built-in converter made 65 to 366 PDFs a second, and the others 8 to 32. The gain depends on your documents, so measure them.
+
+### Large sheets
+
+The built-in converter uses up to three CPUs on one spreadsheet. With four CPUs, it stays faster than LibreOffice even with many rows: 3.6 s against 4.2 s on an Excel file of 64,000 rows. With one CPU, that file takes 7.0 s. So with one or two CPUs and sheets of several thousand rows, use LibreOffice if speed matters most.

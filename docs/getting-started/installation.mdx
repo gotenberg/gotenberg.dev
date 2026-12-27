@@ -3,22 +3,7 @@ id: installation
 title: Install
 ---
 
-Gotenberg runs anywhere Docker runs. Keep it behind your firewall: it loads the URLs and opens the documents you send it.
-
-## Live demo
-
-Try the API before you install it. A public instance runs at [demo.gotenberg.dev](https://demo.gotenberg.dev):
-
-<Request
-  host="https://demo.gotenberg.dev"
-  route="/forms/chromium/convert/url"
-  fields={{ url: "https://sparksuite.github.io/simple-html-invoice-template/" }}
-  output="invoice.pdf"
-/>
-
-The demo runs on a small [Render](https://render.com) instance, with 512 MB of RAM and half a CPU. It takes 2 requests per second from each IP address, and 5 MB per request. It's public: don't send it confidential documents.
-
-[GotenUI](https://gotenui.nktnet.org), a web interface the community maintains, sends the same requests from a form. Its code lives at [nktnet1/gotenui](https://github.com/nktnet1/gotenui).
+Gotenberg runs anywhere Docker runs, and you can [try it online](#live-demo) first. [Keep it behind your firewall](/docs/operate/secure): it loads the URLs and opens the documents you send it.
 
 ## Docker
 
@@ -26,46 +11,34 @@ The demo runs on a small [Render](https://render.com) instance, with 512 MB of R
 docker run --rm -p "3000:3000" gotenberg/gotenberg:9
 ```
 
-The API listens on [http://localhost:3000](http://localhost:3000). Docker publishes the port on every network interface; bind it to localhost to keep it on your machine:
+The API listens on [http://localhost:3000](http://localhost:3000), and Docker publishes the port on every network interface. To keep it on your machine, pass `-p "127.0.0.1:3000:3000"` instead.
 
-```bash
-docker run --rm -p "127.0.0.1:3000:3000" gotenberg/gotenberg:9
-```
-
-The `9` tag follows the latest 9.x release. Pin an exact release in production, such as `gotenberg/gotenberg:9.17.1`, and upgrade on purpose.
+The `9` tag follows the latest 9.x release. In production, pin an exact release, such as `gotenberg/gotenberg:9.17.1`.
 
 ## Image variants
 
-Every variant processes PDFs, and converts documents, HTML and Markdown on its own through [`/forms/convert`](/docs/convert/documents). They differ in what they add: Chromium, LibreOffice, both or neither. Some are also built for AWS Lambda or Cloud Run. Pick `9-slim` when `/forms/convert` and the PDF routes cover your documents. `9-chromium` adds URLs, JavaScript and screenshots, `9-libreoffice` adds more office formats, and `9` has both.
+Every image processes PDFs, and converts documents, HTML and Markdown itself, through [`/forms/convert`](/docs/convert/documents). Pick by what you need on top:
 
-| Image                               | Adds                                | Architectures                      |
-| :---------------------------------- | :---------------------------------- | :--------------------------------- |
-| `gotenberg/gotenberg:9`             | Chromium and LibreOffice            | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-chromium`    | Chromium: any web page, screenshots | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-libreoffice` | LibreOffice: over a hundred formats | amd64, arm64, arm/v7, 386, ppc64le |
-| `gotenberg/gotenberg:9-slim`        | Nothing                             | amd64, arm64, arm/v7, 386, ppc64le |
+| Image                               | Adds                                       |
+| :---------------------------------- | :----------------------------------------- |
+| `gotenberg/gotenberg:9`             | Chromium and LibreOffice                   |
+| `gotenberg/gotenberg:9-chromium`    | Chromium: URLs, JavaScript and screenshots |
+| `gotenberg/gotenberg:9-libreoffice` | LibreOffice: over a hundred formats        |
+| `gotenberg/gotenberg:9-slim`        | Nothing                                    |
 
-Each has an AWS Lambda variant, for amd64 and arm64, such as `gotenberg/gotenberg:9-aws-lambda` and `gotenberg/gotenberg:9-slim-aws-lambda`, and a Cloud Run one, for amd64, such as `gotenberg/gotenberg:9-cloudrun` and `gotenberg/gotenberg:9-slim-cloudrun`.
+All four run on amd64, arm64, arm/v7, 386 and ppc64le. Each also has a variant for [AWS Lambda](#aws-lambda), on amd64 and arm64, and one for [Cloud Run](#cloud-run), on amd64: add `-aws-lambda` or `-cloudrun` to the tag, as in `gotenberg/gotenberg:9-slim-aws-lambda` or `gotenberg/gotenberg:9-cloudrun`.
 
-The slim image is a quarter of the size of the full one, `gotenberg/gotenberg:9`, and fonts make up nearly half of it. It starts in under a second, so it suits serverless functions and containers that stop when idle. It runs in 512 MB of memory.
+The slim image is a quarter of the size of the full one, starts in under a second and runs in 512 MB of memory: it suits serverless functions and containers that stop when idle.
 
-On an image without Chromium or LibreOffice, the routes that need it answer 404. To add your own fonts, [build your own image](/docs/troubleshooting#install-fonts).
+A route whose engine the image lacks answers 404. To add fonts, [build your own image](/docs/troubleshooting#install-fonts).
 
 ### 386 with Docker 29.4 or later
 
-On 386, Docker 29.4 and later deny the `socketcall` system call in their default seccomp profile, to block the `AF_ALG` sockets of CVE-2026-31431. Gotenberg opens its sockets through `socketcall` on that architecture, so it fails to start with `listen tcp :3000: socket: function not implemented`. Run the image with `--security-opt seccomp=unconfined` (`security_opt: [seccomp=unconfined]` in Compose), or with a copy of [Docker's default profile](https://docs.docker.com/engine/security/seccomp/) that allows `socketcall`. Either way the container can open `AF_ALG` sockets again, so keep the host kernel patched against CVE-2026-31431.
+On 386, Gotenberg needs the `socketcall` system call, which the default seccomp profile of Docker 29.4 and later denies. Without it, Gotenberg fails to start with `listen tcp :3000: socket: function not implemented`. Run the image with `--security-opt seccomp=unconfined` (`security_opt: [seccomp=unconfined]` in Compose), or with a copy of [Docker's default profile](https://docs.docker.com/engine/security/seccomp/) that allows `socketcall`.
+
+Docker denies the call to block the `AF_ALG` sockets of CVE-2026-31431. Either fix lets the container open them again, so keep the host kernel patched against it.
 
 ## Docker Compose
-
-```yaml title="compose.yaml"
-services:
-  # Your other services.
-
-  gotenberg:
-    image: gotenberg/gotenberg:9
-```
-
-The other services of the same Compose project reach Gotenberg at `http://gotenberg:3000`. To reach it from your machine too, publish the port:
 
 ```yaml title="compose.yaml"
 services:
@@ -75,9 +48,9 @@ services:
       - "127.0.0.1:3000:3000"
 ```
 
-## Kubernetes
+The other services of the project reach Gotenberg at `http://gotenberg:3000`. Leave out `ports` if your machine doesn't need to reach it.
 
-The image runs as the non-root user `gotenberg`, UID and GID 1001. Give the container at least 512Mi of memory and 0.2 CPU, and more memory [when several requests run at once](/docs/operate/limits#memory). Point the probes at `/health`:
+## Kubernetes
 
 ```yaml title="deployment.yaml"
 containers:
@@ -103,38 +76,40 @@ containers:
         cpu: 200m
 ```
 
-A community-maintained Helm chart lives at [MaikuMori/helm-charts](https://github.com/MaikuMori/helm-charts).
+The image runs as the non-root user `gotenberg`, UID and GID 1001. These resources are the minimum: give more memory [when several requests run at once](/docs/operate/limits#memory). A community-maintained Helm chart lives at [MaikuMori/helm-charts](https://github.com/MaikuMori/helm-charts).
 
 ## Cloud Run
 
-The `-cloudrun` images come configured for Cloud Run:
+The `-cloudrun` images listen on the port in `PORT`, log with the fields Cloud Logging expects, and start Chromium and LibreOffice, when they have them, with the container, so the first request doesn't wait.
 
-- They listen on the port Cloud Run sets in `PORT`.
-- They start Chromium and LibreOffice, when they have them, as soon as the container starts, so the first request doesn't wait.
-- They log with the fields Cloud Logging expects.
-- They send webhooks before answering, since Cloud Run may pause a container that has no request in flight.
-
-Give the service at least 1Gi of memory. Cloud Run caps HTTP/1 requests at 32MB; use HTTP/2 to send larger files.
+Give the service at least 1Gi of memory. Cloud Run caps HTTP/1 requests at 32MB: use HTTP/2 to send larger files.
 
 ## AWS Lambda
 
-The `-aws-lambda` images run behind the [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter), already configured:
-
-- The adapter forwards to port 3000 (`AWS_LWA_PORT`) and waits for `/health` before the first invocation.
-- It buffers each response (`AWS_LWA_INVOKE_MODE=buffered`). Lambda caps requests and responses at 6MB: send large inputs with `downloadFrom`.
-- Gotenberg sends webhooks before answering, since Lambda may freeze the function once it answers.
-
-A result over 6MB doesn't fit in the response: have Gotenberg upload it with a [webhook](/docs/webhook-download), to S3 for example.
+The `-aws-lambda` images run behind the [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter), already configured. Lambda caps requests and responses at 6MB: send large inputs with [`downloadFrom`](/docs/getting-started/requests#download-files), and have Gotenberg upload large results, to S3 for example, with a [webhook](/docs/webhook-download).
 
 ### SnapStart
 
-The `-aws-lambda` images support [Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html), which cuts cold starts and costs less than Provisioned Concurrency:
+[Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html) cuts cold starts, and costs less than Provisioned Concurrency:
 
-- Set `CHROMIUM_AUTO_START=true` and `LIBREOFFICE_AUTO_START=true`, for the ones the image has. Chromium and LibreOffice then start during init, and the snapshot holds them running.
-- Enable SnapStart with `ApplyOn: PublishedVersions`, and invoke a published version or an alias. SnapStart doesn't apply to `$LATEST`.
-- Init runs when you publish a version, within 130 seconds. Under SnapStart, the adapter ignores `AWS_LWA_ASYNC_INIT`: bound the wait with `AWS_LWA_READINESS_CHECK_TIMEOUT_SECONDS`.
+- Set `CHROMIUM_AUTO_START=true` and `LIBREOFFICE_AUTO_START=true`, for the ones the image has. They then start during init, and the snapshot holds them running.
+- Enable SnapStart with `ApplyOn: PublishedVersions`, and invoke a published version or an alias. It doesn't apply to `$LATEST`.
+- Init runs when you publish a version, within 130 seconds. Bound the adapter's wait with `AWS_LWA_READINESS_CHECK_TIMEOUT_SECONDS`: under SnapStart, it ignores `AWS_LWA_ASYNC_INIT`.
 
-SnapStart caps `/tmp` at 512MB, which caps the size of a conversion. It doesn't combine with Provisioned Concurrency or EFS. [#1704](https://github.com/gotenberg/gotenberg/issues/1704) has test results.
+SnapStart caps `/tmp` at 512MB, which caps the size of a conversion. It doesn't combine with Provisioned Concurrency or EFS.
+
+## Live demo
+
+A public instance runs on [Render](https://render.com), at [demo.gotenberg.dev](https://demo.gotenberg.dev). Don't send it confidential documents. It takes 2 requests per second from each IP address, and 5 MB per request.
+
+<Request
+  host="https://demo.gotenberg.dev"
+  route="/forms/chromium/convert/url"
+  fields={{ url: "https://sparksuite.github.io/simple-html-invoice-template/" }}
+  output="invoice.pdf"
+/>
+
+[GotenUI](https://gotenui.nktnet.org), a web interface the community maintains, sends the same requests from a form.
 
 ## Next
 
