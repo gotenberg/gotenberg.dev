@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.a4311fe3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.042d7d5b.js" defer="defer"></script>
 <script src="/assets/js/main.5e61ec03.js" defer="defer"></script>
 </head>
 <body>
@@ -98,7 +98,7 @@
 <li class=""><code>Gotenberg-Webhook-Events-Url</code> is required with <code>Gotenberg-Webhook-Url</code>. Errors reach it as <code>webhook.error</code> events.</li>
 </ul>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="flags">Flags<a href="#flags" class="hash-link" aria-label="Direct link to Flags" title="Direct link to Flags" translate="no">​</a></h3>
-<p>Gotenberg 9 doesn&#x27;t start with a removed flag. A removed environment variable has no effect, and Gotenberg warns about most of them at startup, though not about <code>LOG_FORMAT</code> or <code>LOG_ENABLE_GCP_FIELDS</code>.</p>
+<p>Gotenberg 9 doesn&#x27;t start with a removed flag. A removed environment variable has no effect, and Gotenberg warns about it at startup.</p>
 <table><thead><tr><th style="text-align:left">Gotenberg 8</th><th style="text-align:left">Gotenberg 9</th></tr></thead><tbody><tr><td style="text-align:left"><code>--pdfengines-*-engines</code>, <code>--pdfengines-engines</code></td><td style="text-align:left">Removed: litho does all the PDF work</td></tr><tr><td style="text-align:left"><code>--pdfengines-disable-routes</code></td><td style="text-align:left"><code>--api-disable=pdf</code></td></tr><tr><td style="text-align:left"><code>--pdfengines-max-concurrency</code></td><td style="text-align:left"><code>--pdf-max-concurrency</code></td></tr><tr><td style="text-align:left"><code>--prometheus-*</code></td><td style="text-align:left">Removed: see <a href="#metrics" class="">Metrics</a></td></tr><tr><td style="text-align:left"><code>--api-trace-header</code></td><td style="text-align:left"><code>--api-correlation-id-header</code></td></tr><tr><td style="text-align:left"><code>--api-disable-health-check-logging</code></td><td style="text-align:left">Removed: health checks aren&#x27;t logged, unless you set <code>--api-enable-system-routes-telemetry</code></td></tr><tr><td style="text-align:left"><code>--log-format</code></td><td style="text-align:left"><code>--log-std-format</code></td></tr><tr><td style="text-align:left"><code>--log-enable-gcp-fields</code></td><td style="text-align:left"><code>--log-std-format=gcp</code></td></tr><tr><td style="text-align:left"><code>--chromium-incognito</code></td><td style="text-align:left">Removed</td></tr><tr><td style="text-align:left"><code>--webhook-error-allow-list</code>, <code>--webhook-error-deny-list</code></td><td style="text-align:left">Removed, with the error URL</td></tr></tbody></table>
 <p>New flags:</p>
 <ul>
