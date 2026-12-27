@@ -26,17 +26,12 @@ Replaces the bookmarks, the outline viewers show beside the pages.
   output="report.pdf"
 />
 
-`children` nests bookmarks under another, as deep as you need. [`/forms/pdf/bookmarks`](/docs/pdf/bookmarks) reads them in the same shape.
+`children` nests bookmarks as deep as you need. [`/forms/pdf/bookmarks`](/docs/pdf/bookmarks) reads them in the same shape.
 
-Gotenberg answers 400 when `bookmarks` is missing or empty, when a bookmark has no `title`, or when a `pageNumber` points to no page of the PDF:
-
-```text
-Invalid form data: set-bookmarks: bookmarks[0].title is required
-Stage 'set-bookmarks' failed on 'report.pdf': bookmarks[0].pageNumber 9 is past the last page 3
-```
+Gotenberg answers 400 when `bookmarks` is missing or empty, when a bookmark has no `title`, or when a `pageNumber` points to no page of the PDF.
 
 ## Build bookmarks from headings {#build-them-from-headings}
 
-Chromium builds bookmarks from the page's headings with [`nativeBookmarks`](/docs/chromium/convert-html#bookmarks). LibreOffice exports a document's headings as bookmarks without being asked: [`nativeBookmarks`](/docs/libreoffice/convert#nativeBookmarks) is on by default.
+Chromium builds bookmarks from the page's headings with [`nativeBookmarks`](/docs/chromium/convert-html#bookmarks). LibreOffice does it by default, with its own [`nativeBookmarks`](/docs/libreoffice/convert#nativeBookmarks).
 
 <AsStage op="set-bookmarks" />

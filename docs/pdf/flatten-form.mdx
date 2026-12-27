@@ -24,16 +24,4 @@ Text outside Western European languages, such as Cyrillic or Chinese, takes a fo
 
 Scripts whose letters join or change order, such as Arabic and Devanagari, don't come out right: Gotenberg draws each letter on its own.
 
-## Fill, then flatten
-
-<Request
-  route="/forms/pdf/pipe"
-  files={["form.pdf"]}
-  stages={[
-    { op: "set-form", fields: { name: "Ada Lovelace" } },
-    { op: "flatten-form" },
-  ]}
-  output="form.pdf"
-/>
-
 <AsStage op="flatten-form" />

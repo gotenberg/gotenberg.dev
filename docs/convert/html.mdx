@@ -4,7 +4,7 @@ title: Convert HTML to PDF, built in
 sidebar_label: Convert HTML
 ---
 
-Prints an HTML file to PDF. Gotenberg does it itself, without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
+Prints an HTML file to PDF without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
 
 <Endpoint path="/forms/convert/html" />
 
@@ -24,7 +24,7 @@ The PDF is tagged for screen readers and has bookmarks for the headings.
 
 Prints HTML and CSS made for paper: invoices, letters, reports. It is faster than Chromium, but runs no script. A page that draws itself with JavaScript, such as one with a chart library, needs [the Chromium route](/docs/chromium/convert-html). So does a page at a URL. [Choose a converter](/docs/convert/choose) compares them, and lists [what changes in the request](/docs/convert/choose#switch-from-chromium).
 
-A page with scripts still converts, without running them, and the answer says so: `Gotenberg-Warnings: script-not-run`. The `css-unsupported` warning means the page uses CSS that isn't drawn here. [Warnings](/docs/reference/headers#warnings) lists the codes.
+A page with scripts still converts, without running them. The [`Gotenberg-Warnings`](/docs/reference/headers#warnings) header then lists `script-not-run`, and `css-unsupported` flags CSS that isn't drawn here.
 
 ## Set the page size
 
@@ -35,7 +35,7 @@ A page with scripts still converts, without running them, and the answer says so
   output="invoice.pdf"
 />
 
-Without `paperSize`, the page's CSS `@page` rule sets the size. Without a rule either, the size is Letter. When you send `paperSize` and the page has a rule, `paperSize` wins, unless `preferCssPageSize` is `true`. On the Chromium route, the CSS size applies only with `preferCssPageSize`.
+`paperSize` wins over the page's CSS `@page` rule, unless `preferCssPageSize` is `true`. Without `paperSize`, the rule sets the size, or Letter when there is none. On the Chromium route, the CSS size applies only with `preferCssPageSize`.
 
 ## Print it on one page
 
@@ -64,7 +64,7 @@ They print in the margins, and fill in the elements of class `pageNumber`, `tota
 
 ### Pick their pages
 
-`headerPages` and `footerPages` say which pages show the header and the footer. They take the same values as `pages`: `1`, `2-` (from page 2), `1-3,5`, `odd`, `last`, or `!1` (every page but the first). This handbook has no footer on its cover:
+`headerPages` and `footerPages` pick the pages that show the header and the footer, with the same values as `pages`: `1`, `2-` (from page 2), `1-3,5`, `odd`, `last`, or `!1` (every page but the first). This handbook has no footer on its cover:
 
 <Request
   route="/forms/convert/html"
@@ -116,11 +116,11 @@ The page prints with its print styles. `emulatedMediaType: screen` prints it as 
 
 ## Load remote assets
 
-The page may name style sheets, pictures and fonts by URL. Gotenberg fetches them, with your `cookies` and `extraHttpHeaders`, as far as the rules for [outbound requests](/docs/operate/outbound) allow. Gotenberg leaves out an asset that doesn't load, and the answer names the reason, such as `resource-http-status`. `failOnResourceLoadingFailed` answers 409 instead.
+Gotenberg fetches the style sheets, pictures and fonts the page names by URL, with your `cookies` and `extraHttpHeaders`, as far as the [outbound rules](/docs/operate/outbound) allow. It leaves out an asset that doesn't load, and a warning names the reason, such as `resource-http-status`. `failOnResourceLoadingFailed` answers 409 instead.
 
 ## Add stages
 
-A [stage](/docs/pdf/pipe) is one operation on the PDF, such as a stamp or a signature. Gotenberg runs the ones you list in `stages`, in order, before it answers:
+A [stage](/docs/pdf/pipe) is one operation on the PDF, such as a stamp or a signature. Gotenberg runs your `stages` in order before it answers:
 
 <Request
   route="/forms/convert/html"
@@ -137,5 +137,3 @@ A [stage](/docs/pdf/pipe) is one operation on the PDF, such as a stamp or a sign
   ]}
   output="invoice.pdf"
 />
-
-[Run stages](/docs/pdf/pipe) lists every stage.

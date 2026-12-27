@@ -16,14 +16,6 @@ Rewrites a PDF to make it smaller. It loses no quality, unless you ask it to low
   output="report.pdf"
 />
 
-Gotenberg rewrites the whole file, in five steps:
-
-- `objectStreams` packs the objects of the file into compressed blocks.
-- `dedup` stores identical data once.
-- `recompressImages` compresses the images again, without losing quality.
-- `compressStreams` compresses the data that the file's producer left uncompressed.
-- `subsetFonts` keeps only the characters of each font that the document shows.
-
 This report goes from 23 to 20 KB. A PDF with large images shrinks more: a page printed by Chromium with a few of them loses a third.
 
 ## Optimize what you make
@@ -35,15 +27,6 @@ Put `optimize` after the stages that change the content, such as a merge:
   files={["report.pdf", "annex.pdf"]}
   stages={[{ op: "merge" }, { op: "optimize" }]}
   output="documents.pdf"
-/>
-
-A conversion takes it too:
-
-<Request
-  route="/forms/libreoffice/convert"
-  files={["report.docx"]}
-  stages={[{ op: "optimize" }]}
-  output="report.pdf"
 />
 
 ## Lower the image quality
@@ -59,16 +42,13 @@ Photos make most of the size of a PDF. `imageQuality` encodes the images again a
 
 A Word document with one photo makes a PDF of 4.1 MB. `optimize` alone brings it to 3.8 MB, and these two fields to 0.19 MB.
 
-- `imageQuality` goes from 1 to 100. At 75, a photo looks the same at a normal viewing distance. At 50, the loss shows.
-- `maxImageDpi` is in dots per inch: 150 suits a screen and an office printer, 300 a press. It shrinks the images drawn at more than one and a half times that resolution.
-- Both are off unless you set them, and work alone or together.
-- An image of a few colors, such as a logo or a scan in black and white, stays lossless. So does an image that JPEG would not make clearly smaller.
+At an `imageQuality` of 75, a photo looks the same at a normal viewing distance. At 50, the loss shows.
 
 LibreOffice can also lower the quality while it converts, with [`nativeQuality` and `nativeReduceImageResolution`](/docs/libreoffice/convert#nativeQuality).
 
 ## Turn a step off {#turn-a-pass-off}
 
-All five steps run by default. Set one to `false` to skip it. Recompressing large images takes time, for instance:
+Gotenberg rewrites the whole file in five steps: `objectStreams`, `dedup`, `recompressImages`, `compressStreams` and `subsetFonts`. All run by default: set one to `false` to skip it. Recompressing large images takes time, for instance:
 
 <Request
   route="/forms/pdf/optimize"
@@ -81,9 +61,10 @@ A PDF/A-1 you upload stays conformant: Gotenberg leaves out the object streams P
 
 ## Signed and encrypted PDFs
 
-A rewrite would remove signatures, so a signed PDF answers 400. Optimize first and sign after, or set `dropSignatures` to remove the signatures.
+A rewrite would remove signatures and encryption, so a signed or an encrypted PDF answers 400:
 
-A rewrite would also remove encryption, so an encrypted PDF answers 400. Add a `decrypt` stage to remove the encryption, or an `encrypt` stage to set new passwords:
+- Signed: optimize first and sign after, or set `dropSignatures` to remove the signatures.
+- Encrypted: add a `decrypt` stage to remove the encryption, or an `encrypt` stage to set new passwords.
 
 <Request
   route="/forms/pdf/pipe"

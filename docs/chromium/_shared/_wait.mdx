@@ -2,7 +2,7 @@
 
 Chromium {props.kind === "convert" ? "prints" : "captures"} the page as soon as it loads. A page that draws later with JavaScript, such as a chart or a table filled from an API, needs a wait. Scripts run unless the operator turned them off with [`--chromium-disable-javascript`](/docs/configuration#chromium-disable-javascript).
 
-The examples upload the page below to the HTML route. Its chart draws one second after the page loads. The wait fields work the same on every Chromium route:
+The waits work the same on every Chromium route. The examples upload this page to the HTML route, and its chart draws one second after it loads:
 
 ```html title="index.html"
 <!doctype html>
@@ -28,16 +28,7 @@ The examples upload the page below to the HTML route. Its chart draws one second
 </html>
 ```
 
-Without a wait, the result reads "Loading…":
-
-<Request
-  route={`/forms/chromium/${props.kind}/html`}
-  dir="wait"
-  files={["index.html"]}
-  output={props.kind === "convert" ? "report.pdf" : "report.png"}
-/>
-
-Each of the next four waits gets "Revenue: 42,000 EUR" instead.
+Without a wait, the result reads "Loading…". With each of the next four waits, it reads "Revenue: 42,000 EUR".
 
 ### Wait for an element
 
@@ -103,14 +94,4 @@ By default, Chromium doesn't wait for the network. For a page that fetches its c
 
 ### Order and limits
 
-Chromium waits for the page to load, then for `waitForWindowStatus`, `waitForExpression`, `waitForSelector` and `waitDelay`, in that order. Every wait counts against [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. A wait still pending at that limit answers `503 Service Unavailable`, and the message names it:
-
-```text
-The selector '#never' (waitForSelector) did not become visible within the time limit of 30s. Increase it with --api-timeout (API_TIMEOUT), or check the selector.
-```
-
-`waitDelay` must be shorter than `--api-timeout`. A longer one answers 400 right away, and names the flag:
-
-```text
-Invalid form data: form field 'waitDelay' is invalid (got '60s', must be shorter than the API timeout of 30s: raise --api-timeout (API_TIMEOUT) or lower the delay)
-```
+Chromium waits for the page to load, then for `waitForWindowStatus`, `waitForExpression`, `waitForSelector` and `waitDelay`, in that order. Every wait counts against [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. A wait still pending at that limit answers `503 Service Unavailable`, and [the message names it](/docs/reference/errors#timeouts-and-queues). `waitDelay` must be shorter than `--api-timeout`: a longer one answers 400 right away, and the message names the flag.

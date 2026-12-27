@@ -23,7 +23,7 @@ Two headers turn a request into a webhook:
 
 Gotenberg checks both URLs, then answers `204 No Content` right away. Once the work is done, it uploads the result to `Gotenberg-Webhook-Url`, then posts an event to `Gotenberg-Webhook-Events-Url`.
 
-Both headers are required, and each takes an absolute `http` or `https` URL with a host:
+Each header takes an absolute `http` or `https` URL with a host. These requests fail:
 
 - One header without the other answers 400, naming the missing one.
 - Any other URL, or a host that doesn't resolve, answers 400, naming the header.
@@ -31,7 +31,7 @@ Both headers are required, and each takes an absolute `http` or `https` URL with
 
 ## The upload
 
-The upload is a `POST` of the result, with its `Content-Type`, a `Content-Disposition` that names the file, and the request's `Gotenberg-Trace`. `Gotenberg-Webhook-Method` makes it a `PUT` or a `PATCH`. [Webhook requests](/docs/reference/headers#webhook-requests) lists every header of the upload and of the event.
+The upload is a `POST` of the result. `Gotenberg-Webhook-Method` makes it a `PUT` or a `PATCH`. [Webhook requests](/docs/reference/headers#webhook-requests) lists the headers of the upload and of the event.
 
 ## The events
 
@@ -66,7 +66,7 @@ The webhook URL answered 500 Internal Server Error after 5 attempts
 The webhook URL could not be reached after 5 attempts: the connection was refused
 ```
 
-`correlationId` is the request's `Gotenberg-Trace`: set it to your own identifier to match events to requests.
+`correlationId` is the request's `Gotenberg-Trace`: send your own to match events to requests.
 
 ## Authenticate the calls
 
@@ -87,13 +87,13 @@ The webhook URL could not be reached after 5 attempts: the connection was refuse
 
 ## Retries
 
-Gotenberg tries four more times when it can't reach the URL, or when the URL answers 429 or a 5xx other than 501. It waits 1, 2, 4, then 8 seconds. A `Retry-After` header on a 429 or a 503 sets the wait instead, up to 30 seconds. Other 4xx answers aren't retried. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry) changes the count.
+Gotenberg tries four more times when it can't reach the URL, or when the URL answers 429 or a 5xx other than 501. It doesn't retry other 4xx answers. It waits 1, 2, 4, then 8 seconds, unless a `Retry-After` header on a 429 or a 503 sets the wait, up to 30 seconds. [`--webhook-max-retry`](/docs/configuration#webhook-max-retry) changes the count.
 
 ## Wait for the delivery
 
 With [`--webhook-enable-sync-mode`](/docs/configuration#webhook-enable-sync-mode), Gotenberg answers the `204` only once the upload and the event are done. The AWS Lambda and Cloud Run images turn this mode on, because these platforms may freeze or stop a container once it has answered.
 
-Keep the connection open until the answer. Closing it earlier stops the work, and Gotenberg posts a `webhook.error` with the status 499.
+Keep the connection open until the answer: closing it earlier stops the work, and Gotenberg posts a `webhook.error` with the status 499.
 
 ## Download the inputs
 
@@ -108,13 +108,13 @@ Keep the connection open until the answer. Closing it earlier stops the work, an
   run={false}
 />
 
-An entry without an absolute `http` or `https` URL answers 400, naming `downloadFrom` and the entry's index, counted from 0. Combine `downloadFrom` with a webhook, and no file travels in your request or in its answer. Gotenberg downloads before it answers 204, so a failed download answers your request, not the events URL.
+An entry without an absolute `http` or `https` URL answers 400, naming `downloadFrom` and the entry's index, counted from 0. [How requests work](/docs/getting-started/requests#download-files) shows how each download gets its file name, and the headers it can send.
 
-[How requests work](/docs/getting-started/requests#download-files) shows how each download gets its file name, and the headers it can send.
+Combine `downloadFrom` with a webhook, and no file travels in your request or in its answer. Gotenberg downloads before it answers 204, so a failed download answers your request, not the events URL.
 
 ## Restrict the destinations
 
-Webhooks and downloads reach any address by default. [`--outbound-deny`](/docs/configuration#outbound-deny) restricts them: see [Restrict outbound requests](/docs/operate/outbound).
+Webhooks and downloads reach any address by default. To limit them, [restrict outbound requests](/docs/operate/outbound) with [`--outbound-deny`](/docs/configuration#outbound-deny).
 
 ## Next
 

@@ -23,12 +23,12 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-Two headers report how it went:
+Gotenberg answers 200 even when violations remain, so check the headers:
 
-- `Gotenberg-Remediation-Residual` counts the violations left. `0` means the PDF conforms.
+- `Gotenberg-Remediation-Residual` counts the violations left. `0` means the PDF conforms. [`/forms/pdf/validate`](/docs/pdf/validate) lists them.
 - `Gotenberg-Remediation-Rolled-Back` counts the fixes Gotenberg undid because they lost pages, text or images.
 
-Gotenberg answers 200 even when violations remain: check `Gotenberg-Remediation-Residual`, and list what's left with [`/forms/pdf/validate`](/docs/pdf/validate). With several PDFs, each header holds the total.
+With several PDFs, each header holds the total.
 
 ## Allow aggressive fixes
 
@@ -39,22 +39,17 @@ Gotenberg answers 200 even when violations remain: check `Gotenberg-Remediation-
   output="report.pdf"
 />
 
-`aggressive` allows more fixes, which may change how the pages look. Gotenberg still undoes a fix that loses pages, text or images. `aggressive` also deletes embedded files:
+`aggressive` allows more fixes, which may change how the pages look. Gotenberg still undoes a fix that loses pages, text or images.
 
-- On PDF/A-1, which forbids them, every embedded file.
-- On PDF/A-2 and PDF/A-4, every embedded file that isn't a PDF/A itself.
+`aggressive` also deletes embedded files: every one on PDF/A-1, which forbids them, and on PDF/A-2 and PDF/A-4, every one that isn't a PDF/A itself.
 
 ## Pick a PDF/A level
 
 Pick the level your archive or portal asks for. If it asks for none, pick `PDF/A-4`, the latest version.
 
-`profile` takes `PDF/A-1a`, `PDF/A-1b`, `PDF/A-2a`, `PDF/A-2b`, `PDF/A-2u`, `PDF/A-3a`, `PDF/A-3b`, `PDF/A-3u`, `PDF/A-4`, `PDF/A-4e` or `PDF/A-4f`.
-
 - The number is the version of the standard. PDF/A-1 builds on PDF 1.4. PDF/A-2 adds transparency and layers. PDF/A-3 accepts embedded files of any type. PDF/A-4 builds on PDF 2.0.
 - The letter says what the PDF keeps. `b` keeps its look. `u` also keeps its text as Unicode. `a` also keeps its structure, through tags.
-- PDF/A-4 has none of these three letters. `4e` is for engineering documents, and `4f` is for embedded files.
-
-`PDF/A-4f` needs an embedded file: [attach](/docs/pdf/attach) one first, or the residual stays above 0.
+- PDF/A-4 has none of these three letters. `4e` is for engineering documents. `4f` is for embedded files, and needs one: [attach](/docs/pdf/attach) it first, or the residual stays above 0.
 
 ## Make it PDF/UA
 
@@ -73,13 +68,11 @@ Gotenberg-Remediation-Rolled-Back: 0`}
 
 PDF/UA requires a title and a language. Gotenberg invents neither: the residual counts the one that's missing.
 
-- `title` names a PDF that has no title. A PDF that has one keeps it: change it with [`set-metadata`](/docs/pdf/set-metadata).
-- `language` sets the language of a PDF that states none. Screen readers pick their voice from it.
-- `figureAltText` gives the same description to every figure that lacks one. It is better to write an `alt` text for each image in your HTML.
+`title` and `language` fill in only what the PDF lacks. To change a title it already has, use [`set-metadata`](/docs/pdf/set-metadata). `figureAltText` gives every figure that lacks a description the same one, so prefer an `alt` text on each image in your HTML.
 
 ## Make it PDF/A and PDF/UA
 
-A PDF can be archival and accessible at once. Give `profile` a PDF/A profile and a PDF/UA one, as a JSON array or as the field repeated:
+Give `profile` a PDF/A profile and a PDF/UA one, as a JSON array or as the field repeated:
 
 <Request
   route="/forms/pdf/remediate"
@@ -96,9 +89,9 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-In a list of stages, the array goes in the stage: `{"op": "remediate", "profile": ["PDF/A-2b", "PDF/UA-1"]}`. The residual counts the violations of both profiles, so `0` means the PDF conforms to each.
+In `stages`, the array goes in the stage: `{"op": "remediate", "profile": ["PDF/A-2b", "PDF/UA-1"]}`. The residual counts the violations of both profiles, so `0` means the PDF conforms to each.
 
-Not every pair works, because each standard builds on one PDF version. `PDF/UA-1` goes with PDF/A-1, PDF/A-2, PDF/A-3 and `Factur-X`. `PDF/UA-2` goes with PDF/A-4. Any other pair answers 400 with the list of pairs.
+Not every pair works. `PDF/UA-1` goes with PDF/A-1, PDF/A-2, PDF/A-3 and `Factur-X`, and `PDF/UA-2` with PDF/A-4. Any other pair answers 400 with the list of pairs.
 
 ## Make it a Factur-X
 
@@ -111,7 +104,7 @@ Not every pair works, because each standard builds on one PDF version. `PDF/UA-1
   output="invoice.pdf"
 />
 
-`xml` names your invoice, a Cross Industry Invoice (CII) file, the syntax Factur-X uses. The XML states its level, which says how much data it carries. Set `level` to the same one. Another level, or an XML that isn't a CII invoice, answers 400 before anything changes. For example, `MINIMUM` for an `EN 16931` invoice answers:
+`xml` names your invoice, a Cross Industry Invoice (CII) file. Set `level` to the level the XML states. Another level, or an XML that isn't a CII invoice, answers 400 before anything changes. For example, `MINIMUM` for an `EN 16931` invoice answers:
 
 ```text
 Stage 'remediate' failed on 'report.pdf': factur-x conformance level does not match the invoice XML: level "MINIMUM" given, but the invoice XML declares "EN 16931" (guideline ID "urn:cen.eu:en16931:2017")
@@ -121,7 +114,7 @@ An `XRECHNUNG` invoice also passes as `BASIC`, `EN 16931` or `EXTENDED`. `EN 169
 
 `Gotenberg-Remediation-Residual` counts the fatal violations left in the invoice. [`/forms/pdf/validate`](/docs/pdf/validate#validate-a-factur-x) lists them. `0` means the invoice is valid.
 
-Without `xml`, the stage repairs a Factur-X invoice the PDF already carries. The [e-invoice recipe](/docs/cookbook/e-invoice) makes one from HTML.
+The [e-invoice recipe](/docs/cookbook/e-invoice) makes a Factur-X from HTML.
 
 ## Remediate last
 

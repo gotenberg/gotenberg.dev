@@ -14,6 +14,6 @@ Reads the title, author and dates a viewer shows.
   response={{ "report.pdf": { title: "Quarterly report", author: "Finance" } }}
 />
 
-The response holds one entry per PDF, under its file name. An entry can hold `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `creationDate` and `modDate`, the names [`set-metadata`](/docs/pdf/set-metadata) takes. Gotenberg leaves out what the PDF doesn't set, so a PDF without metadata gets `{}`.
+An entry can hold any field [`set-metadata`](/docs/pdf/set-metadata) takes, such as `title` or `creationDate`. Gotenberg leaves out what the PDF doesn't set, so a PDF without metadata gets `{}`.
 
 A date comes back as the PDF stores it, usually as a PDF date, `D:20260101120000Z`, which `set-metadata` takes. A date that only the XMP metadata holds comes back as `2026-01-01T12:00:00Z`, which `set-metadata` refuses.

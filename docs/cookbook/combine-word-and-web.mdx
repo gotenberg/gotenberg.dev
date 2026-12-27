@@ -26,8 +26,8 @@ A four-page PDF: the cover, then the report's three pages.
 
 ## How it works
 
-- Each part has its own route: [`/forms/convert`](/docs/convert/documents) converts the document, and [`/forms/convert/html`](/docs/convert/html) the page.
-- Stages run on the PDF the request prints, not on the PDFs you upload. `insert` adds `report.pdf` because it names it: see [Insert pages](/docs/pdf/insert).
+- [`/forms/convert`](/docs/convert/documents) converts the document, and [`/forms/convert/html`](/docs/convert/html) the page.
+- Stages run on the PDF the request prints, not on the PDFs you upload: `report.pdf` goes in because [`insert`](/docs/pdf/insert) names it.
 - `at: 1` inserts after the first page. `at: 0` puts the report before the cover.
 
 ## Variations

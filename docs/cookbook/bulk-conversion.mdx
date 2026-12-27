@@ -27,9 +27,8 @@ A ZIP of `annex.docx.pdf` and `report.docx.pdf`.
 
 ## How it works
 
-- Gotenberg unpacks `archives` as if you had uploaded each entry: see [How requests work](/docs/getting-started/requests#send-a-zip).
-- Each document becomes a PDF named after it, and several PDFs come back in a ZIP: see [Convert documents](/docs/convert/documents).
-- Gotenberg converts several documents at once, up to [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency).
+- Gotenberg [unpacks `archives`](/docs/getting-started/requests#send-a-zip) as if you had uploaded each entry to [`/forms/convert`](/docs/convert/documents).
+- It converts several documents at once, up to [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency).
 
 ## Variations
 

@@ -43,7 +43,7 @@ The "Page 1" label is gone from the first page, and from any text a script extra
 
 ## How it works
 
-- `redact` removes the content under the region from the file. `x`, `y`, `width` and `height` count in points from the bottom-left corner of the page: see [Measure the region](/docs/pdf/redact#measure-the-region).
+- The region's `x`, `y`, `width` and `height` count in points from the bottom-left corner of the page: see [Measure the region](/docs/pdf/redact#measure-the-region).
 - [`stamp-image`](/docs/pdf/stamp-image) stretches `black.png`, a one-pixel black image, over the region. [`stamp-text`](/docs/pdf/stamp-text) marks every page.
 - `redact` rewrites the whole file, so no earlier revision keeps the removed content. `optimize` then shrinks it: see [Optimize a PDF](/docs/pdf/optimize).
 

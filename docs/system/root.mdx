@@ -3,7 +3,7 @@ id: root
 title: Root
 ---
 
-Answers a short HTML note: Gotenberg has no UI. The note links to this documentation.
+Answers a short HTML note: Gotenberg has no UI.
 
 <Endpoint path="/" />
 
@@ -13,4 +13,4 @@ Answers a short HTML note: Gotenberg has no UI. The note links to this documenta
   response={`Hey, Gotenberg has no UI, it's an API. Head to the <a href="https://gotenberg.dev">documentation</a> to learn how to interact with it 🚀`}
 />
 
-With [authentication](/docs/configuration#api-enable-basic-auth) on, the route needs credentials like the others. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.
+With [authentication](/docs/configuration#api-enable-basic-auth) on, the route needs credentials. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

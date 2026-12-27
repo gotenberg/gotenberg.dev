@@ -5,7 +5,7 @@ sidebar_label: Gotenberg Docs
 slug: /
 ---
 
-Gotenberg is a Docker-based API that makes and processes PDFs. It converts web pages and office documents to PDF. It can then merge, stamp and sign them, make them archival (PDF/A) or accessible (PDF/UA), and upload them to your server.
+Gotenberg is a Docker-based API that converts web pages and office documents to PDF. It also merges, stamps and signs PDFs, makes them archival (PDF/A) or accessible (PDF/UA), and uploads them to your server.
 
 ## Run it
 
@@ -15,7 +15,7 @@ Start Gotenberg with one command:
 docker run --rm -p "3000:3000" gotenberg/gotenberg:9
 ```
 
-Leave it running, and send it a request from another terminal. This one saves a web page as `example.pdf`:
+From another terminal, save a web page as `example.pdf`:
 
 <Request
   route="/forms/chromium/convert/url"

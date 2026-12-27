@@ -19,9 +19,9 @@ Returns the files embedded in a PDF, such as the `factur-x.xml` of an electronic
   output="invoice_factur-x.xml"
 />
 
-`name` is the name [`/forms/pdf/attachments`](/docs/pdf/attachments) lists. A name the PDF doesn't list answers 400, with the names it does list.
+A `name` that [`/forms/pdf/attachments`](/docs/pdf/attachments) doesn't list answers 400, with the names it does list.
 
-Each file comes back named after the PDF and the attached file: `invoice_factur-x.xml`. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. Gotenberg returns one file as is, and several in a ZIP.
+Each file comes back named after the PDF and the attached file: `invoice_factur-x.xml`. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`.
 
 ## Extract every file
 
@@ -33,7 +33,7 @@ Without `name`, Gotenberg returns every file, from every PDF you send:
   output="invoice_factur-x.xml"
 />
 
-Send `invoice_1.pdf` and `invoice_2.pdf`, and the ZIP holds `invoice_1_factur-x.xml` and `invoice_2_factur-x.xml`: the PDF's name keeps them apart. A PDF without attachments answers 400.
+A PDF without attachments answers 400.
 
 The files extracted by one request can total 256 MiB by default, or 100 times the size of its PDFs if that is more. Past that, Gotenberg answers 400: set `name` to extract one file, or see [Attachments](/docs/operate/limits#attachments).
 

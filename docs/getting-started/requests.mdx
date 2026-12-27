@@ -55,9 +55,9 @@ Gotenberg names each downloaded file after the first of these:
 
 1. The entry's `filename`.
 2. The server's `Content-Disposition` header.
-3. The end of the URL path, when it has an extension. Object stores such as S3 often serve files this way.
+3. The end of the URL path, when it has an extension.
 
-Gotenberg answers 400 when none of them names the file. It also answers 400 to a `url` that isn't an absolute `http` or `https` one, with a message that names `downloadFrom` and the entry's index, counted from 0. Operators can turn the feature off with [`--api-disable`](/docs/configuration#api-disable)`=download-from`.
+Gotenberg answers 400 when none of them names the file. It also answers 400 to a `url` that isn't an absolute `http` or `https` one, and [names the entry](/docs/reference/errors#files-and-urls), counted from 0. Operators can turn the feature off with [`--api-disable`](/docs/configuration#api-disable)`=download-from`.
 
 ## Add stages
 
@@ -75,13 +75,13 @@ A stage is one operation on a PDF: merge, stamp, sign, make PDF/A, and so on. Li
 
 - Gotenberg runs the stages in order, on the PDFs the request makes.
 - A stage that needs a file, such as an image to stamp, takes its file name. Upload that file with the others.
-- `stages` works on the routes that convert to PDF and on `/forms/pdf/pipe`. [What works where](/docs/getting-started/routes#what-works-where) shows which routes take it.
+- The routes that convert to PDF and `/forms/pdf/pipe` take `stages`: see [What works where](/docs/getting-started/routes#what-works-where).
 
-[Run stages](/docs/pdf/pipe) lists every stage. Each one has its own page.
+[Run stages](/docs/pdf/pipe) lists every stage.
 
 ## Name the result
 
-Set the `Gotenberg-Output-Filename` header, without extension. Gotenberg adds the right one:
+Set the `Gotenberg-Output-Filename` header, without extension. Gotenberg adds the right one, even to a name that has one: `invoice.pdf` gives `invoice.pdf.pdf`.
 
 <Request
   route="/forms/chromium/convert/html"
@@ -95,11 +95,7 @@ Content-Type: application/pdf`}
 
 Without the header, Gotenberg picks a name: `report.docx.pdf` for an uploaded `report.docx`, a random one for a web page.
 
-Gotenberg adds the extension even to a name that has one: `invoice.pdf` gives `invoice.pdf.pdf`.
-
-A name keeps its letters, digits, spaces and common punctuation. Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. A name that Windows reserves, such as `CON`, becomes `_CON`. The files in a ZIP follow the same rules. When two of their names differ only by case, the second gets a number: `report.pdf`, then `Report (2).pdf`.
-
-For a name with characters outside ASCII, such as `facture-été`, the `Content-Disposition` header carries `filename*=UTF-8''facture-%C3%A9t%C3%A9.pdf` and an ASCII `filename` fallback.
+Characters a file name can't hold on every system, such as `/`, `\`, `:` or `*`, become `_`. A name that Windows reserves, such as `CON`, becomes `_CON`. The files in a ZIP follow the same rules. When two of their names differ only by case, the second gets a number: `report.pdf`, then `Report (2).pdf`.
 
 ## Read the answer
 
@@ -117,40 +113,15 @@ report_0.pdf
 report_1.pdf`}
 />
 
-The routes that read a PDF answer JSON, one entry per file:
-
-<Request
-  route="/forms/pdf/info"
-  files={["report.pdf"]}
-  response={{
-    "report.pdf": {
-      pages: 3,
-      version: "1.7",
-      encrypted: false,
-      tagged: false,
-      linearized: false,
-      formFields: false,
-      signed: false,
-    },
-  }}
-/>
-
-[The info route](/docs/pdf/info) explains each field.
+The routes that read a PDF, such as [`/forms/pdf/info`](/docs/pdf/info), answer JSON, one entry per file.
 
 ## Follow a request
 
-Every answer carries two headers:
-
-- `Gotenberg-Trace` identifies the request in Gotenberg's logs. Send your own value to match those logs with yours. Without one, Gotenberg makes one up.
-- `Gotenberg-Version` names the Gotenberg version that answered.
-
-With [authentication](/docs/configuration#api-enable-basic-auth) on, the 401, 404 and 405 answers leave out `Gotenberg-Version`, so a caller without credentials learns no version.
-
-[Headers](/docs/reference/headers) lists every header a request and an answer may carry.
+Every answer carries a `Gotenberg-Trace` header, which identifies the request in Gotenberg's logs. Send your own value to match those logs with yours. Without one, Gotenberg makes one up. [Headers](/docs/reference/headers) lists every header a request and an answer may carry.
 
 ## Errors
 
-An error answers with a status and a plain-text message that says what failed and how to fix it, such as `Invalid form data: form field 'url' is required`. [Errors](/docs/reference/errors) lists the statuses and the messages.
+An error answers with a status and a plain-text message, such as `Invalid form data: form field 'url' is required`. [Errors](/docs/reference/errors) lists the statuses and the messages.
 
 ## Next
 

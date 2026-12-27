@@ -18,12 +18,12 @@ For a PDF, render its first page:
 
 ## Result
 
-`report_1.png`, 298 by 421 pixels. The page measures 446 by 631 points, and the image is two-thirds of that.
+`report_1.png`, 298 by 421 pixels.
 
 ## How it works
 
 - `render` draws the pages you pick. For one page, the answer is the image itself: see [Render pages as images](/docs/pdf/render).
-- `dpi` sets the size: 72 gives a pixel per point, 48 two-thirds of that.
+- `dpi` sets the size: 72 gives a pixel per point, 48 two-thirds of that. This page measures 446 by 631 points.
 
 ## Variations
 
@@ -36,5 +36,6 @@ For a PDF, render its first page:
   output="report.zip"
 />
 
+- The image alone: convert the document first, then send its PDF to `/forms/pdf/render`.
 - A web page: [take a screenshot](/docs/chromium/screenshot-url) with `clip`, `width` and `height` for a fixed size.
 - JPEG, for smaller files: add `format: jpeg` and a `quality`.

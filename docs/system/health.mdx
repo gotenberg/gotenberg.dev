@@ -22,10 +22,10 @@ Reports whether Gotenberg and each of its engines are up, for probes and load ba
   }}
 />
 
-`details` has one entry per engine of the image, such as Chromium and LibreOffice. An engine that you turn off with [`--api-disable`](/docs/configuration#api-disable) has no entry. The slim image has no engine, so its answer has no `details`.
+`details` has one entry per engine of the image. An engine that you turn off with [`--api-disable`](/docs/configuration#api-disable) has no entry. The slim image has no engine, so its answer has no `details`.
 
 When an engine is down, `status` is `down`, the engine's entry has an `error`, and Gotenberg answers `503 Service Unavailable`. `HEAD /health` answers the same status, without the body:
 
 <Request method="HEAD" route="/health" />
 
-`/health` never needs credentials, even with [authentication](/docs/configuration#api-enable-basic-auth) on, so probes work without them. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.
+`/health` never needs credentials, even with [authentication](/docs/configuration#api-enable-basic-auth) on. Gotenberg doesn't log or trace it, unless [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry) is on.

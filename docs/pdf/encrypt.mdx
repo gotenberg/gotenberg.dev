@@ -23,7 +23,7 @@ A viewer asks for `secret` before it opens the PDF. To lift the protection, [dec
 
 ## Restrict what readers may do
 
-Permissions say what a reader may do: print, copy text, edit, fill forms, or insert, rotate and delete pages. The owner password lifts these limits. Set each permission you refuse to `false`. Leave `userPassword` out to restrict a PDF that anyone can open.
+Permissions say what a reader may do: print, copy text, edit, fill forms, or insert, rotate and delete pages. Set each one you refuse to `false`. The owner password lifts these limits. Leave `userPassword` out to restrict a PDF that anyone can open.
 
 <Request
   route="/forms/pdf/encrypt"
@@ -36,14 +36,14 @@ Permissions say what a reader may do: print, copy text, edit, fill forms, or ins
   output="report.pdf"
 />
 
-`permissions` takes `print`, `printHighQuality`, `modifyContent`, `extractText`, `modifyAnnotations`, `fillForms` and `assemble`, each `true` unless you set it to `false`. Viewers enforce them; a tool that ignores them can still print. Only the user password keeps the content itself secret.
+Viewers enforce permissions; a tool that ignores them can still print. Only the user password keeps the content itself secret.
 
 ## Pick the algorithm
 
-Keep `aes256`, the default, unless an old reader can't open the PDF. `algorithm` also takes `aes128`, `rc4-128` and `rc4-40`.
+Keep `aes256`, the default `algorithm`, unless an old reader can't open the PDF.
 
 ## Encrypt last
 
-Encryption comes last in a list of stages: only `optimize`, `render`, `extract-attachments` and `extract-text` may follow it. You can't encrypt a PDF/A or a Factur-X, or use `encrypt` with `sign` or `timestamp`. Gotenberg answers 400 before it runs any stage: see the [order rules](/docs/pdf/pipe#order-rules).
+In a list of stages, only `optimize`, `render`, `extract-attachments` and `extract-text` may follow `encrypt`. You can't encrypt a PDF/A or a Factur-X, or use `encrypt` with `sign` or `timestamp`. Gotenberg answers 400 before it runs any stage: see the [order rules](/docs/pdf/pipe#order-rules).
 
 <AsStage op="encrypt" />

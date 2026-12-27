@@ -17,6 +17,6 @@ Inserts the pages of another PDF after the page you choose.
   output="report.pdf"
 />
 
-Here, `annex.pdf` goes in after page 1 of `report.pdf`. `source` names the PDF to take the pages from, so Gotenberg doesn't process `annex.pdf` on its own. Set `at` to `0` to insert before the first page. `sourcePages` picks some pages of `annex.pdf`, as a [page selection](/docs/pdf/pipe#page-selections).
+Here, `annex.pdf` goes in after page 1 of `report.pdf`. Gotenberg takes the pages from the `source` PDF, and doesn't process that PDF on its own.
 
 <AsStage op="insert" />

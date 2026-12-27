@@ -24,15 +24,13 @@ Reads the page count and the version of a PDF, and tells whether it is encrypted
   }}
 />
 
-The response holds one entry per PDF, under its file name.
-
 - `tagged`: the PDF carries a structure for screen readers.
 - `linearized`: the PDF is built for fast web view.
 - `signed`: the PDF carries a digital signature. Gotenberg doesn't check that it is valid. An empty signature field doesn't count.
 
 ## Read an encrypted PDF
 
-Send `password` to open an encrypted PDF. Every route that answers JSON about a PDF takes this field. A wrong password answers 400, and so does a missing one when the PDF needs a password to open. A PDF with only an owner password opens without one:
+Send `password` to open an encrypted PDF. Every route that answers JSON about a PDF takes this field:
 
 <Request
   route="/forms/pdf/info"
@@ -50,3 +48,5 @@ Send `password` to open an encrypted PDF. Every route that answers JSON about a 
     },
   }}
 />
+
+A wrong password answers 400, and so does a missing one when the PDF needs a password to open. A PDF with only an owner password opens without one.

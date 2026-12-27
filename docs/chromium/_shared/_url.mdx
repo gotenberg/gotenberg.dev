@@ -13,7 +13,7 @@ Send the cookies a session needs. Each takes a `name`, a `value` and a `domain`:
   output={props.output}
 />
 
-Or send a header, such as a token. To keep it from the third-party scripts the page loads, end its value with `;scope=` and a regex. Chromium then sends the header only to the URLs the regex matches:
+Or send a header, such as a token. To keep it from third-party scripts, end its value with `;scope=` and a regex. Chromium then sends it only to the URLs the regex matches:
 
 <Request
   route={props.route}
@@ -26,7 +26,7 @@ Or send a header, such as a token. To keep it from the third-party scripts the p
   output={props.output}
 />
 
-The value holds a `;`, so cURL sends it with `--form-string`: `--form` would cut it there. `userAgent` replaces Chromium's `User-Agent` header, for sites that answer bots differently.
+With cURL, a value that holds a `;` needs `--form-string`: `--form` cuts it there. `userAgent` replaces Chromium's `User-Agent` header, for sites that answer bots differently.
 
 ## Fail on errors
 
@@ -49,4 +49,4 @@ A page that answers a 4xx or 5xx status fails the request with `409 Conflict`, r
 
 ## Reach private addresses
 
-Chromium reaches any address Gotenberg's network reaches, private ones included, such as `http://intranet.local/report`. The operator of the server can block addresses with [`--outbound-deny`](/docs/configuration#outbound-deny): see [Restrict outbound requests](/docs/operate/outbound). A blocked URL answers 403.
+Chromium reaches any address Gotenberg's network reaches, private ones such as `http://intranet.local/report` included. The operator can [block addresses](/docs/operate/outbound) with [`--outbound-deny`](/docs/configuration#outbound-deny). A blocked URL answers 403.

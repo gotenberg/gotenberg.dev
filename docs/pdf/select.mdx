@@ -19,11 +19,9 @@ Keeps the pages you list, in the order you list them.
   output="report.pdf"
 />
 
-`pages` takes a [page selection](/docs/pdf/pipe#page-selections): pages, ranges such as `2-5` or `3-`, `odd`, `even` or `last`, and exclusions such as `!1`. `all`, on its own, keeps every page.
+`pages` takes a [page selection](/docs/pdf/pipe#page-selections): pages, ranges such as `2-5` or `3-`, and `odd`, `even` or `last`. `all`, on its own, keeps every page.
 
 ## Reorder pages
-
-List the pages in the order you want them. A page listed twice comes out once:
 
 <Request
   route="/forms/pdf/select"
@@ -31,6 +29,8 @@ List the pages in the order you want them. A page listed twice comes out once:
   fields={{ pages: "3,1,2" }}
   output="report.pdf"
 />
+
+A page listed twice comes out once.
 
 ## Exclude pages
 

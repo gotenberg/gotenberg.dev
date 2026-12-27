@@ -23,6 +23,8 @@ Removes text and images from a PDF for good, not just from view.
 
 Gotenberg removes the content under each region from the file itself: the "Page 1" label is gone from the page and from any text a reader or a script extracts. Nothing is drawn in its place.
 
+Gotenberg then clears the PDF's metadata, title and author included. The same text elsewhere in the PDF stays: add a region for each place. When the regions hold nothing, the PDF doesn't change.
+
 ## Measure the region
 
 `x` and `y` place the bottom-left corner of a region, counted from the bottom-left corner of the page. `width` and `height` set its size. All four are in points, 72 to the inch. The pages of this report measure 446 by 631 points, and its label sits about 440 points up from the bottom.

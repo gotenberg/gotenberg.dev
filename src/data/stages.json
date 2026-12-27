@@ -1180,7 +1180,7 @@
             "dpi": 72
           }
         ],
-        "output": "report.zip"
+        "output": "report_1.png"
       },
       "response": "The image, or a ZIP of the images when there are several.",
       "produces": ["image/png", "image/jpeg", "application/zip"],

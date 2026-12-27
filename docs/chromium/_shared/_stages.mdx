@@ -1,6 +1,6 @@
 ## Add stages
 
-A stage is one operation on the PDF, such as a stamp or a signature. Gotenberg runs your stages on the PDF Chromium prints, in order, before it answers. List them in `stages`. Each one has its operation in `op`, with its options beside it:
+A stage is one operation on the PDF, such as a stamp or a signature. List them in `stages`, each with its operation in `op` and its options beside it. Gotenberg runs them in order on the PDF Chromium prints:
 
 <Request
   route={props.route}
@@ -14,4 +14,4 @@ A stage is one operation on the PDF, such as a stamp or a signature. Gotenberg r
   output={props.output}
 />
 
-Every stage works here: merge, stamp, redact, sign, make PDF/A, and so on. A stage that names a file, such as an image to stamp, takes it from the files you upload. [Run stages](/docs/pdf/pipe) lists them all.
+A stage that names a file, such as an image to stamp, takes it from the files you upload. Every stage works here: see [Run stages](/docs/pdf/pipe).

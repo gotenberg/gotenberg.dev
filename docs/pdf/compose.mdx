@@ -28,9 +28,7 @@ The answer is one 6 by 5 inch page: the first page of `report.pdf` on the top ha
 
 ## Size the page
 
-Set `paperSize`, or both `paperWidth` and `paperHeight`. A width or height is a number in inches, or a number with a unit, such as `432pt` or `15cm`.
-
-With `paperSize`, `paperWidth` or `paperHeight` replaces one side: `paperSize: "A4"` with `paperHeight: "5in"` gives an A4-wide page 5 inches tall.
+Set `paperSize`, or both `paperWidth` and `paperHeight`, or the request answers 400. So does a width or height outside 3 to 14,400 points, the sizes a PDF page allows. With `paperSize`, a width or height replaces one side: `paperSize: "A4"` with `paperHeight: "5in"` gives an A4-wide page 5 inches tall.
 
 <Request
   route="/forms/pdf/compose"
@@ -47,31 +45,15 @@ With `paperSize`, `paperWidth` or `paperHeight` replaces one side: `paperSize: "
 
 The result is one A4 page with the first two pages of `report.pdf` side by side.
 
-A request answers 400 when it has no `paperSize` and lacks `paperWidth` or `paperHeight`. So does a width or height outside 3 to 14,400 points, the sizes a PDF page allows.
-
 ## Place pages
 
-Each placement draws one page. Its `x` and `y` set where the bottom-left corner of that page goes. They are in points, 72 to the inch, from the bottom-left corner of the new page, like a [stamp's](/docs/pdf/stamp-pdf).
+Each placement draws one page, as a viewer shows it: its crop box, turned by its rotation. `x` and `y` set where the bottom-left corner of that page goes, in points (72 to the inch) from the bottom-left corner of the new page. `scale` must be greater than 0. A later placement paints over an earlier one where they overlap.
 
-- `source` names the uploaded PDF to draw from. Leave it out when you upload one PDF.
-- `sourcePage` picks the page of `source`, `1` by default.
-- `scale` resizes the page, `1` by default, and must be greater than 0.
-- `rotation` turns the page, in degrees counter-clockwise around `x` and `y`.
-
-Gotenberg draws the page as a viewer shows it: its crop box, turned by its rotation. Placements draw in order, so a later placement paints over an earlier one where they overlap.
-
-Place at least one page of every uploaded PDF. Gotenberg answers 400 when no placement names one of the PDFs, or when a `source` names no uploaded PDF:
-
-```text
-Stage 'compose' failed on 'annex.pdf': "placements" must place every uploaded PDF: "report.pdf" is not placed
-Stage 'compose' failed on 'annex.pdf': "source" must name an uploaded PDF, got "nope.pdf"; the uploaded PDFs are annex.pdf, report.pdf
-```
-
-The result takes the name of the first uploaded PDF in alphanumeric order, as for a [merge](/docs/pdf/merge): `annex.pdf` in the first example.
+Place at least one page of every uploaded PDF, and name only uploaded PDFs in `source`: otherwise Gotenberg answers 400. The result takes the name of the first uploaded PDF in alphanumeric order: `annex.pdf` in the first example.
 
 ## Several pages
 
-`page` picks the new page a placement draws on, `1` by default. The result has as many pages as the highest `page` number:
+`page` picks the new page a placement draws on. The result has as many pages as the highest `page` number, and a page no placement names comes out blank:
 
 <Request
   route="/forms/pdf/compose"
@@ -86,12 +68,10 @@ The result takes the name of the first uploaded PDF in alphanumeric order, as fo
   output="report.pdf"
 />
 
-A page no placement names comes out blank: a placement with `page: 3` and none with `page: 2` leaves the second page empty.
-
 ## What is not drawn
 
-Annotations, such as links and comments, and form fields with their values are not drawn. To keep the field values, run [`flatten-form`](/docs/pdf/flatten-form) before `compose`.
+Gotenberg doesn't draw annotations, such as links and comments, or form fields and their values. To keep the values, run [`flatten-form`](/docs/pdf/flatten-form) before `compose`.
 
-The result is a new, untagged PDF, without the bookmarks or metadata of the sources. To give it metadata, bookmarks or tags, add [`set-metadata`](/docs/pdf/set-metadata), [`set-bookmarks`](/docs/pdf/set-bookmarks) or [`autotag`](/docs/pdf/autotag) stages after `compose`.
+The result is a new, untagged PDF, without the bookmarks or metadata of the sources. To add them, run [`set-metadata`](/docs/pdf/set-metadata), [`set-bookmarks`](/docs/pdf/set-bookmarks) or [`autotag`](/docs/pdf/autotag) stages after `compose`.
 
 <AsStage op="compose" />

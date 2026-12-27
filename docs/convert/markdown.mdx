@@ -4,7 +4,7 @@ title: Convert Markdown to PDF, built in
 sidebar_label: Convert Markdown
 ---
 
-Prints Markdown files to PDF. Gotenberg does it itself, without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
+Prints Markdown files to PDF without Chromium, so every [image](/docs/getting-started/installation#image-variants) has this route, the slim one included.
 
 <Endpoint path="/forms/convert/markdown" />
 
@@ -21,7 +21,7 @@ Send one `.md` file. It needs no `index.html`:
 
 ## Style it
 
-To style the PDF, add an `index.html`, the HTML page that wraps your Markdown. It inserts each file with `{{ toHTML "<name>" }}`, and links your stylesheet:
+Add an `index.html`, the HTML page that wraps your Markdown. It inserts each file with `{{ toHTML "<name>" }}`, and links your stylesheet:
 
 <Request
   route="/forms/convert/markdown"

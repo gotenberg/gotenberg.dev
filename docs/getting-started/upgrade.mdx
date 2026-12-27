@@ -6,9 +6,7 @@ title: Upgrade
 - From Gotenberg 9, read [From 9.16 to 9.17](#from-916-to-917). The [release notes](https://github.com/gotenberg/gotenberg/releases) cover the earlier versions.
 - From Gotenberg 8, read the whole page, that section included.
 
-Gotenberg 9 does all its PDF work with litho, its own PDF engine. Operations on a PDF, such as merging or stamping, are now stages: a list that Gotenberg runs in order. Most upgrades rename fields and move options into the `stages` field.
-
-A Gotenberg 8 request that sends a field Gotenberg 9 moved, renamed or removed answers 400, and the message says where the field went:
+Most upgrades from 8 rename fields, and move operations on the PDF, such as merging or stamping, into `stages`: a list that Gotenberg runs in order. A request that sends a field Gotenberg 9 moved, renamed or removed answers 400, and the message says where the field went:
 
 ```text
 Invalid form data: form field 'merge' is unknown to this route; Gotenberg 9 moved it to a stage: add {"op":"merge"} to 'stages'
@@ -19,16 +17,16 @@ Invalid form data: form field 'generateDocumentOutline' is unknown to this route
 
 ### The image
 
-- `gotenberg/gotenberg:9` is the new image. The `latest` tag points to 9 too: pin `:8` until you upgrade.
-- litho takes over from pdfcpu, QPDF, pdftk and ExifTool, the tools behind Gotenberg 8's PDF engines. They leave the image, along with Java, Python and unoconverter. A custom image that calls them must install them itself.
+- `gotenberg/gotenberg:9` is the new image, and the `latest` tag points to it: pin `:8` until you upgrade.
+- litho, Gotenberg's own PDF engine, replaces pdfcpu, QPDF, pdftk and ExifTool. They leave the image, with Java, Python and unoconverter: a custom image that calls them must install them itself.
 - [lok](https://github.com/gotenberg/lok), a small program that drives LibreOffice, replaces unoconverter: `LOK_BIN_PATH` replaces `UNOCONVERTER_BIN_PATH`. `PDFCPU_BIN_PATH`, `QPDF_BIN_PATH`, `PDFTK_BIN_PATH` and `EXIFTOOL_BIN_PATH` are gone.
 - The LibreOffice route no longer accepts `.epub`, which LibreOffice never converted.
-- The user (UID 1001), port, command and architectures don't change. The variants stay, and [`-slim`](/docs/getting-started/installation#image-variants) is new.
+- The user (UID 1001), port, command, architectures and variants don't change. [`-slim`](/docs/getting-started/installation#image-variants) is new.
 - Your client library must support Gotenberg 9: see [Clients and SDKs](/docs/getting-started/clients).
 
 ### Routes
 
-The `/forms/pdfengines` routes become `/forms/pdf` routes. The old paths answer 404, with the route that replaced each.
+The `/forms/pdfengines` routes become `/forms/pdf` routes. The old paths answer 404, and name their replacement.
 
 | Gotenberg 8                             | Gotenberg 9                                                                 |
 | :-------------------------------------- | :-------------------------------------------------------------------------- |
@@ -52,7 +50,7 @@ The Chromium and LibreOffice routes, `/health`, `/version` and `/debug` keep the
 
 ### Post-processing becomes stages
 
-Gotenberg 8 had a form field for each operation on the PDF, such as `merge` or `pdfa`, and ran the operations in a fixed order:
+Gotenberg 8 had one field per operation, such as `merge` or `pdfa`, and ran them in a fixed order:
 
 ```bash title="Gotenberg 8"
 curl \
@@ -64,7 +62,7 @@ curl \
   -o report.pdf
 ```
 
-Gotenberg 9 takes one `stages` field instead, and runs the operations in the order you list them:
+Gotenberg 9 takes one `stages` field, and runs the operations in your order:
 
 <Request
   route="/forms/libreoffice/convert"
@@ -95,57 +93,55 @@ The conversion routes and `/forms/pdf/pipe` take `stages`; the screenshot routes
 | `rotateAngle`, `rotatePages`                | `{"op": "rotate", "angle": 90, "pages": "1"}`                                                                                |
 | `flatten`                                   | `{"op": "flatten-form"}`                                                                                                     |
 | `titleBookmarks`                            | `{"op": "merge", "fileBookmarks": {}}`: see [Merge](/docs/pdf/merge#add-a-bookmark-per-file)                                 |
-| `optimizeImages`, `imageQuality`            | `{"op": "optimize", "imageQuality": 75}`: see [Lower the image quality](/docs/pdf/optimize#lower-the-image-quality)          |
+| `optimizeImages`, `imageQuality`            | `{"op": "optimize", "imageQuality": 75}`: see [image quality](/docs/pdf/optimize#lower-the-image-quality)                    |
 | `facturxXml` file and the `facturx*` fields | `{"op": "remediate", "profile": "Factur-X", "xml": "invoice.xml", "level": "…"}`                                             |
 
-A stage names the files it needs, such as an image to stamp or an XML to attach, by their uploaded names. Upload them under `files`: the `embeds`, `watermark`, `stamp` and `facturxXml` fields are gone.
+Upload the files a stage needs, such as an image or an XML, under `files`, and name them in the stage. The `embeds`, `watermark`, `stamp` and `facturxXml` fields are gone.
 
-Gotenberg checks the order of the stages before it runs them, and answers 400 when a list breaks one of the [order rules](/docs/pdf/pipe#order-rules).
+A list that breaks the [order rules](/docs/pdf/pipe#order-rules) gets a 400 before any stage runs.
 
-Gotenberg 8 converted to PDF/A again after its other operations. Gotenberg 9 doesn't. `nativePdfa` applies only while LibreOffice makes the PDF, so a later stage may break conformance. To keep it, end the list with a `remediate` stage.
+Gotenberg 8 converted to PDF/A again after its other operations. Gotenberg 9 doesn't: `nativePdfa` applies only while LibreOffice makes the PDF, so a later stage may break conformance. To keep it, end the list with a `remediate` stage.
 
 ### Renamed fields
 
 A field that starts with `native` asks Chromium or LibreOffice to do, while it makes the PDF, what a stage can do afterwards. Some values change format too.
 
-| Route       | Gotenberg 8                        | Gotenberg 9                                                                                 |
-| :---------- | :--------------------------------- | :------------------------------------------------------------------------------------------ |
-| Chromium    | `waitWindowStatus`                 | `waitForWindowStatus`. Gotenberg 8 accepted the field but never waited                      |
-| Chromium    | `nativePageRanges`                 | `nativePages`                                                                               |
-| Chromium    | `generateDocumentOutline`          | `nativeBookmarks`                                                                           |
-| Chromium    | `generateTaggedPdf`                | `nativeTaggedPdf`                                                                           |
-| Screenshots | `quality`, 0 to 100                | `quality`, 1 to 100                                                                         |
-| LibreOffice | `nativePageRanges`                 | `nativePages`                                                                               |
-| LibreOffice | `exportBookmarks`                  | `nativeBookmarks`                                                                           |
-| LibreOffice | `generateTaggedPdf`                | `nativeTaggedPdf`                                                                           |
-| LibreOffice | `singlePageSheets`                 | `singlePage`                                                                                |
-| LibreOffice | `pdfa`                             | `nativePdfa`: `PDF/A-1b`, `PDF/A-2b`, `PDF/A-3b` or `PDF/A-4`                               |
-| LibreOffice | `pdfua`, a boolean                 | `nativePdfua`, the string `PDF/UA-1`                                                        |
-| LibreOffice | `quality`                          | `nativeQuality`                                                                             |
-| LibreOffice | `losslessImageCompression`         | `nativeLosslessImageCompression`                                                            |
-| LibreOffice | `reduceImageResolution`            | `nativeReduceImageResolution`                                                               |
-| LibreOffice | `maxImageResolution`               | `nativeMaxImageResolution`                                                                  |
-| LibreOffice | `nativeWatermarkColor`             | `#rrggbb`, no longer a decimal number                                                       |
-| LibreOffice | `nativeWatermarkFontHeight`        | `nativeWatermarkFontSize`                                                                   |
-| LibreOffice | `nativeWatermarkFontName`          | `nativeWatermarkFont`                                                                       |
-| LibreOffice | `nativeWatermarkRotateAngle`       | `nativeWatermarkRotation`, in degrees, counter-clockwise                                    |
-| LibreOffice | `initialView`, a number            | `default`, `outline` or `thumbnails`                                                        |
-| LibreOffice | `magnification`, a number          | `default`, `fitWindow`, `fitWidth`, `fitVisible` or `zoom`                                  |
-| LibreOffice | `pageLayout`, a number             | `default`, `singlePage`, `oneColumn` or `twoColumnRight`                                    |
-| LibreOffice | `firstPageOnLeft`                  | Removed: LibreOffice ignores it                                                             |
-| LibreOffice | `nativePdfFormats`                 | Removed: `nativePdfa` and `nativePdfua` always apply natively                               |
-| Both        | none                               | `paperSize`: `A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid` |
-| All         | `downloadFrom[].embedded`, `field` | Removed. Gotenberg ignores them, without a 400. See [below](#no-direct-equivalent)          |
+| Route       | Gotenberg 8                        | Gotenberg 9                                                            |
+| :---------- | :--------------------------------- | :--------------------------------------------------------------------- |
+| Chromium    | `waitWindowStatus`                 | `waitForWindowStatus`. Gotenberg 8 accepted the field but never waited |
+| Chromium    | `nativePageRanges`                 | `nativePages`                                                          |
+| Chromium    | `generateDocumentOutline`          | `nativeBookmarks`                                                      |
+| Chromium    | `generateTaggedPdf`                | `nativeTaggedPdf`                                                      |
+| Screenshots | `quality`, 0 to 100                | `quality`, 1 to 100                                                    |
+| LibreOffice | `nativePageRanges`                 | `nativePages`                                                          |
+| LibreOffice | `exportBookmarks`                  | `nativeBookmarks`                                                      |
+| LibreOffice | `generateTaggedPdf`                | `nativeTaggedPdf`                                                      |
+| LibreOffice | `singlePageSheets`                 | `singlePage`                                                           |
+| LibreOffice | `pdfa`                             | `nativePdfa`: `PDF/A-1b`, `PDF/A-2b`, `PDF/A-3b` or `PDF/A-4`          |
+| LibreOffice | `pdfua`, a boolean                 | `nativePdfua`, the string `PDF/UA-1`                                   |
+| LibreOffice | `quality`                          | `nativeQuality`                                                        |
+| LibreOffice | `losslessImageCompression`         | `nativeLosslessImageCompression`                                       |
+| LibreOffice | `reduceImageResolution`            | `nativeReduceImageResolution`                                          |
+| LibreOffice | `maxImageResolution`               | `nativeMaxImageResolution`                                             |
+| LibreOffice | `nativeWatermarkColor`             | `#rrggbb`, no longer a decimal number                                  |
+| LibreOffice | `nativeWatermarkFontHeight`        | `nativeWatermarkFontSize`                                              |
+| LibreOffice | `nativeWatermarkFontName`          | `nativeWatermarkFont`                                                  |
+| LibreOffice | `nativeWatermarkRotateAngle`       | `nativeWatermarkRotation`, in degrees, counter-clockwise               |
+| LibreOffice | `initialView`, a number            | `default`, `outline` or `thumbnails`                                   |
+| LibreOffice | `magnification`, a number          | `default`, `fitWindow`, `fitWidth`, `fitVisible` or `zoom`             |
+| LibreOffice | `pageLayout`, a number             | `default`, `singlePage`, `oneColumn` or `twoColumnRight`               |
+| LibreOffice | `firstPageOnLeft`                  | Removed: LibreOffice ignores it                                        |
+| LibreOffice | `nativePdfFormats`                 | Removed: `nativePdfa` and `nativePdfua` always apply natively          |
+| Both        | none                               | `paperSize`: `A0` to `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`  |
+| All         | `downloadFrom[].embedded`, `field` | Removed, and ignored without a 400: see [below](#no-direct-equivalent) |
 
 `nativePdfa` and `nativePdfua` are LibreOffice fields. On the Chromium routes, make PDF/A with a `remediate` stage.
 
 ### No direct equivalent
 
-Some Gotenberg 8 options have no field of their own in Gotenberg 9:
-
 - **Merge bookmark options** (`bookmarks`, `autoIndexBookmarks`). `merge` keeps the bookmarks of each PDF and points them at the merged pages. To replace them, add a `set-bookmarks` stage after `merge`.
-- **Stamp relative sizes, page numbers and fonts.** A stamp goes at a [`position`](/docs/pdf/stamp-text#center-a-watermark) or at a point of the page, takes one of the 14 standard PDF fonts, and draws over the page. Number pages with a [footer](/docs/convert/html#number-the-pages) when you convert.
-- **Route a downloaded file** (`downloadFrom[].embedded` and `field`). A downloaded file now counts as an uploaded one. Name it in an [`attach`](/docs/pdf/attach), `stamp-image` or `stamp-pdf` stage, by its [name](/docs/getting-started/requests#download-files).
+- **Stamp relative sizes, page numbers and fonts.** A stamp goes at a [`position`](/docs/pdf/stamp-text#center-a-watermark) or at a point of the page, and takes one of the 14 standard PDF fonts. Number pages with a [footer](/docs/convert/html#number-the-pages) when you convert.
+- **Route a downloaded file** (`downloadFrom[].embedded` and `field`). A downloaded file now counts as an uploaded one: name it in an [`attach`](/docs/pdf/attach), `stamp-image` or `stamp-pdf` stage, by its [name](/docs/getting-started/requests#download-files).
 
 ### Metadata and bookmarks
 
@@ -198,7 +194,7 @@ New flags:
 - `--libreoffice-enable-macros` lets documents run macros, which stay off by default.
 - `--chromium-debug-protocol` logs the messages between Gotenberg and Chromium. `--log-level=debug` no longer does.
 
-The other flags keep their names. `--outbound-deny` and `--api-disable` replace several of them: the old ones still work, and warn at startup. See [Deprecated flags](#deprecated-flags).
+The other flags keep their names. `--outbound-deny` and `--api-disable` replace several of them: see [Deprecated flags](#deprecated-flags).
 
 ### Metrics
 
@@ -220,7 +216,7 @@ Prometheus then scrapes `http://localhost:9464/metrics`: see [Scrape with Promet
 
 #### OpenTelemetry names
 
-If you already export with OpenTelemetry, names change too. They follow the [OpenTelemetry naming rules](https://opentelemetry.io/docs/specs/semconv/general/naming/).
+If you already export with OpenTelemetry, names change too, to follow its [naming rules](https://opentelemetry.io/docs/specs/semconv/general/naming/).
 
 - Metric names start with `gotenberg.` and drop `.total`: `chromium.requests.total` becomes `gotenberg.chromium.requests`.
 - `<engine>.errors.total` and the `status` attribute are gone. A failed request carries an `error.type` on `gotenberg.<engine>.requests` and on the duration metrics.
@@ -255,7 +251,7 @@ Other metrics, attributes, events and spans change too:
 
 Spans also report errors and URLs differently:
 
-- A successful span leaves its status unset. So does the server span on a 4xx.
+- A successful span, and the server span on a 4xx, leave their status unset.
 - On a 5xx, the server span sets Error, with the status code as `error.type` and the error message as the description. This replaces its `error` attribute.
 - Each webhook and download attempt gets its own HTTP client span, `POST` or `GET`, under the span of the whole call. It carries the host as `server.address`, and `url.full`.
 - `url.full`, the `409` that lists the resources failing `failOnResourceHttpStatusCodes`, and the logs of webhooks, downloads and Chromium's requests show URLs without their credentials, query and fragment.
@@ -266,12 +262,11 @@ A Go program that builds its own Gotenberg imports `github.com/gotenberg/gotenbe
 
 ## From 9.16 to 9.17
 
-Requests keep their routes and fields, but some answer or print differently. Check these points before you upgrade.
+Requests keep their routes and fields, but some answer or print differently.
 
 ### New routes, new image
 
-- [`/forms/convert`](/docs/convert/documents), [`/forms/convert/html`](/docs/convert/html) and [`/forms/convert/markdown`](/docs/convert/markdown) convert without Chromium or LibreOffice.
-- [Choose a converter](/docs/convert/choose) says which route to use, and what changes in the request.
+- [`/forms/convert`](/docs/convert/documents), [`/forms/convert/html`](/docs/convert/html) and [`/forms/convert/markdown`](/docs/convert/markdown) convert without Chromium or LibreOffice. [Choose a converter](/docs/convert/choose) says which route to use, and what changes in the request.
 - `gotenberg/gotenberg:9-slim` has neither Chromium nor LibreOffice: see [Image variants](/docs/getting-started/installation#image-variants).
 - Conversions and some stages name what they changed or left out in the [`Gotenberg-Warnings`](/docs/reference/headers#warnings) header.
 
@@ -298,9 +293,12 @@ What changes:
 - A screenshot loads the images marked `loading="lazy"`, which it used to leave blank. With `failOnResourceLoadingFailed`, one that doesn't load now answers 409.
 - `quality` applies to WebP screenshots too. It used to apply to JPEG alone.
 - `emulatedMediaFeatures` applies before the page loads, so its scripts see it from the start. More than 64 features answer 400.
-- A screenshot with a `deviceScaleFactor`, a `width` or a `height` below 0 answers 400. So does a `width` or a `height` above 10,000,000. They used to answer 500.
 - `userAgent`, `extraHttpHeaders`, the outbound rules and `--chromium-disable-javascript` now apply to every iframe of a page.
 - A page can't open a popup, and WebRTC sends no UDP packet.
+
+Answers that change:
+
+- A screenshot with a `deviceScaleFactor`, a `width` or a `height` below 0 answers 400. So does a `width` or a `height` above 10,000,000. They used to answer 500.
 - A page that doesn't load, such as one that redirects forever, answers 400. It used to make a PDF of Chromium's error page.
 - A page that redirects to an address your outbound rules refuse answers 403. It used to answer 200 with that error page.
 - A screenshot too large for Chromium, and an extra HTTP header Chromium refuses to send, such as `Host`, answer 400. They used to answer 500 or 503.
@@ -308,7 +306,7 @@ What changes:
 
 ### LibreOffice
 
-New fields, so you don't have to change a document's print settings before you convert it:
+New fields spare you from changing a document's print settings:
 
 - [`marginTop` and the other margins](/docs/libreoffice/convert#set-the-margins).
 - [`fitToPagesWide` and `fitToPagesTall`](/docs/libreoffice/convert#fit-a-spreadsheet-on-one-page).
@@ -335,10 +333,10 @@ New 400 answers:
 
 - `sheets`, `csvSeparators` or another new field for a kind of file that the request doesn't have, such as `sheets` without a workbook.
 - `singlePage` with a `nativePages` that lists a page twice, or one the PDF doesn't have.
+- A damaged `.docx`, `.xlsx`, `.pptx` or OpenDocument file always answers 400. LibreOffice used to convert part of some of these files.
 
 To check too:
 
-- A damaged `.docx`, `.xlsx`, `.pptx` or OpenDocument file always answers 400. LibreOffice used to convert part of some of these files.
 - [`downscaleImagesTo`](/docs/libreoffice/convert#downscaleImagesTo) keeps the pictures it can't shrink, and lists `pictures-not-downscaled` in `Gotenberg-Warnings`. With `failOnLimitReached`, the request answers 400 instead.
 - [`pagesPerExport`](/docs/libreoffice/convert#pagesPerExport) compares the document's pictures with the memory limits, not with the memory free at that moment: the same document always exports in the same parts.
 
@@ -362,12 +360,12 @@ To check too:
 
 Deprecated flags still work, and warn at startup. So do their environment variables: `WEBHOOK_DISABLE` becomes `API_DISABLE=webhook`.
 
-| Deprecated                                                                                                                                                      | Use instead                                                                                                                                                                                                                                                                              |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--chromium-disable-routes`, `--libreoffice-disable-routes`, `--pdf-disable-routes`, `--pdf-disable-stages`, `--webhook-disable`, `--api-disable-download-from` | [`--api-disable`](/docs/configuration#api-disable)                                                                                                                                                                                                                                       |
-| The `-allow-list`, `-deny-list`, `-deny-private-ips` and `-deny-public-ips` flags                                                                               | [`--outbound-deny`](/docs/configuration#outbound-deny) and [`--outbound-deny-except`](/docs/configuration#outbound-deny-except), or [one feature's own](/docs/operate/outbound#give-one-feature-its-own-rules): see [which value replaces which](/docs/operate/outbound#the-older-flags) |
-| The `-enable-environment-proxy` flags                                                                                                                           | [`--outbound-enable-environment-proxy`](/docs/configuration#outbound-enable-environment-proxy)                                                                                                                                                                                           |
-| `--api-disable-health-check-route-telemetry` and the ones for `root`, `debug` and `version`                                                                     | [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry)                                                                                                                                                                                         |
-| `--api-enable-basic-auth`, `--api-enable-oidc-auth`                                                                                                             | Keep them for now: they still turn authentication on                                                                                                                                                                                                                                     |
-| `--log-std-enable-gcp-fields`                                                                                                                                   | `--log-std-format=gcp`                                                                                                                                                                                                                                                                   |
-| `--api-start-timeout`, `--gotenberg-hide-banner`, `--gotenberg-build-debug-data`, `--webhook-retry-min-wait`, `--webhook-retry-max-wait`                        | Nothing: remove them                                                                                                                                                                                                                                                                     |
+| Deprecated                                                                                                                                                      | Use instead                                                                                                                                                                                                                                                                      |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--chromium-disable-routes`, `--libreoffice-disable-routes`, `--pdf-disable-routes`, `--pdf-disable-stages`, `--webhook-disable`, `--api-disable-download-from` | [`--api-disable`](/docs/configuration#api-disable)                                                                                                                                                                                                                               |
+| The `-allow-list`, `-deny-list`, `-deny-private-ips` and `-deny-public-ips` flags                                                                               | [`--outbound-deny`](/docs/configuration#outbound-deny) and [`--outbound-deny-except`](/docs/configuration#outbound-deny-except), or [one feature's own](/docs/operate/outbound#give-one-feature-its-own-rules): see [what replaces what](/docs/operate/outbound#the-older-flags) |
+| The `-enable-environment-proxy` flags                                                                                                                           | [`--outbound-enable-environment-proxy`](/docs/configuration#outbound-enable-environment-proxy)                                                                                                                                                                                   |
+| `--api-disable-health-check-route-telemetry` and the ones for `root`, `debug` and `version`                                                                     | [`--api-enable-system-routes-telemetry`](/docs/configuration#api-enable-system-routes-telemetry)                                                                                                                                                                                 |
+| `--api-enable-basic-auth`, `--api-enable-oidc-auth`                                                                                                             | Keep them for now: they still turn authentication on                                                                                                                                                                                                                             |
+| `--log-std-enable-gcp-fields`                                                                                                                                   | `--log-std-format=gcp`                                                                                                                                                                                                                                                           |
+| `--api-start-timeout`, `--gotenberg-hide-banner`, `--gotenberg-build-debug-data`, `--webhook-retry-min-wait`, `--webhook-retry-max-wait`                        | Nothing: remove them                                                                                                                                                                                                                                                             |

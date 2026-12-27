@@ -5,7 +5,7 @@ title: Headers
 
 import HeaderTable from "@site/src/components/documentation/HeaderTable";
 
-Every header you can send, and every header an answer may carry. The [routes that read a PDF](/docs/pdf/info) answer JSON directly: they ignore `Gotenberg-Output-Filename`, and answer 400 to the webhook headers.
+Every header you can send, and every header an answer may carry. The [routes that read a PDF](/docs/pdf/info) ignore `Gotenberg-Output-Filename`, and answer 400 to the webhook headers.
 
 ## Request headers
 
@@ -17,19 +17,19 @@ Every header you can send, and every header an answer may carry. The [routes tha
 
 ## Warnings
 
-`Gotenberg-Warnings` lists what the output lacks, or shows differently from the input. The request still succeeds: read the header to decide whether the PDF is good enough. Each entry is a code, then what to do about it. One header covers all the documents of the request, with ten entries at most, in alphabetical order:
+`Gotenberg-Warnings` lists what the output lacks, or shows differently from the input. The request still succeeds. One header covers all the documents of the request, with ten entries at most, in alphabetical order. Each entry is a code, then what to do about it:
 
 ```text
 Gotenberg-Warnings: missing-fonts: some fonts are not installed and others replace them; send failOnMissingFonts=true to get their names, script-not-run: this route runs no script; use the Chromium routes on an image with Chromium if the page needs them
 ```
 
-To read it in a program, split the header at `, `, then each entry at its first `: `. Test the code: it stays the same, while the text after it may change.
+To read it in a program, split the header at `, `, then each entry at its first `: `. Test the code, not the text after it, which may change. New codes may come with a minor release: ignore the ones you don't know.
 
 | Code                         | Meaning                                                                                                                                   |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
 | `missing-fonts`              | A font the document uses is not on the server. Another font replaces it.                                                                  |
 | `font-not-loaded`            | A font the document carries, or its CSS names, does not load.                                                                             |
-| `missing-glyph`              | No font has a character, which prints as an empty box, or blank for an emoji.                                                             |
+| `missing-glyph`              | No font has a character. It prints as an empty box, or blank for an emoji.                                                                |
 | `text-not-laid-out`          | A text could not be laid out, and is left out.                                                                                            |
 | `css-unsupported`            | A CSS rule this route does not apply.                                                                                                     |
 | `css-invalid`                | A CSS value that is not valid.                                                                                                            |
@@ -65,19 +65,17 @@ Gotenberg's logs give the details at warn level, such as the name of the font. T
 - The `render` stage: `image-reduced` and `missing-glyph`.
 - The `flatten-transparency` stage: `image-reduced`, and `picture-unreadable` for a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels).
 
-New codes may come with a minor release: ignore the ones you don't know.
-
 `failOnMissingFonts` and `failOnLimitReached` turn some of these warnings into errors, on the routes that take them.
 
 ## Webhook requests
 
-With `Gotenberg-Webhook-Url`, Gotenberg makes two requests once the work is done.
+With `Gotenberg-Webhook-Url`, Gotenberg uploads the result once the work is done, then sends an event. When the work fails, it sends the event only.
 
-The upload sends the result to `Gotenberg-Webhook-Url`, with the method of `Gotenberg-Webhook-Method`. It carries:
+The upload sends the result to `Gotenberg-Webhook-Url`, with:
 
 - the result's `Content-Type` and `Content-Disposition`
 - `Gotenberg-Trace` and `Gotenberg-Version`
 - the warnings and the remediation headers, when they apply
 - your extra headers
 
-The event goes to `Gotenberg-Webhook-Events-Url` as a JSON `POST`, with `Gotenberg-Trace`, `Gotenberg-Version` and your extra headers. An error reaches this URL too, as a `webhook.error` event: [Deliver with webhooks](/docs/webhook-download#the-events) shows both events.
+The event goes to `Gotenberg-Webhook-Events-Url` as a JSON `POST`, with `Gotenberg-Trace`, `Gotenberg-Version` and your extra headers. [Deliver with webhooks](/docs/webhook-download#the-events) shows the `webhook.success` and `webhook.error` events.

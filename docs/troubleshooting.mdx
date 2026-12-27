@@ -17,15 +17,15 @@ Fix the field the message names. It says what the field wants, such as `form fie
 
 ### 403 Forbidden
 
-Gotenberg's logs name the rule that refused the URL, as `rule`. For `outbound-deny`, name the host in [`--outbound-deny-except`](/docs/configuration#outbound-deny-except) to let it through. See [Restrict outbound requests](/docs/operate/outbound).
-
-The message is only `Forbidden`. It means an outbound rule, a rule on what Gotenberg may reach, refused a URL, such as the page Chromium loads, a `downloadFrom` file, a webhook or a timestamp authority. `rule` is one of:
+The message is only `Forbidden`. An [outbound rule](/docs/operate/outbound), a rule on what Gotenberg may reach, refused a URL, such as the page Chromium loads, a `downloadFrom` file, a webhook or a timestamp authority. Gotenberg's logs name the rule, as `rule`:
 
 - `outbound-deny`
 - `deny-list` or `allow-list`
 - `private-ip` or `public-ip`
 - `unresolvable-host`, `invalid-url` or `pattern-error`
 - `file-prefix`, for a page reading a file outside its own directory
+
+For `outbound-deny`, name the host in [`--outbound-deny-except`](/docs/configuration#outbound-deny-except) to let it through.
 
 ### 409 Conflict
 
@@ -37,11 +37,13 @@ The message says what happened:
 
 ### 413, or a cut-off upload
 
-Send a smaller request, or raise [`--api-body-limit`](/docs/configuration#api-body-limit). The limit also counts what archives unpack to and what `downloadFrom` fetches. On Cloud Run, HTTP/1 requests stop at 32MB: use HTTP/2. On AWS Lambda, requests and answers stop at 6MB: send large inputs with `downloadFrom`, and deliver large results with a [webhook](/docs/webhook-download).
+Send a smaller request, or raise [`--api-body-limit`](/docs/configuration#api-body-limit). The limit also counts what archives unpack to and what `downloadFrom` fetches.
+
+On Cloud Run, HTTP/1 requests stop at 32MB: use HTTP/2. On AWS Lambda, requests and answers stop at 6MB: send large inputs with `downloadFrom`, and deliver large results with a [webhook](/docs/webhook-download).
 
 ### 422, past a limit
 
-Split the document, or [raise the limit](/docs/operate/limits#memory) the message names. Sending it again as is fails again: the document is valid, but needs more memory than it may take, or passes another limit. For LibreOffice, see [LibreOffice ran out of memory](#422-unprocessable-entity).
+Split the document, or [raise the limit](/docs/operate/limits#memory) the message names. The document is valid, but passes a limit, such as the memory it may take: sending it again as is fails again. For LibreOffice, see [LibreOffice ran out of memory](#422-unprocessable-entity).
 
 ### 429 Too Many Requests
 
@@ -65,7 +67,7 @@ Chromium prints as soon as the page loads. Wait for your page: see [Wait for the
 
 ### Backgrounds are missing
 
-Set `printBackground: true`. Chromium prints the backgrounds of elements, but by default leaves out the page's own background, the one set on `html` and `body`, as a browser's print dialog does.
+Set `printBackground: true`. Chromium prints the backgrounds of elements, but by default leaves out the page's own background, set on `html` and `body`.
 
 ### Dates or numbers are in the wrong format
 
@@ -87,7 +89,7 @@ Chromium prints the header inside the top margin, whatever its height. Raise `ma
 
 ### `landscape` doesn't turn the page
 
-In your CSS, remove the `@page` size, or make it landscape, such as `size: A4 landscape`. A CSS `@page` size keeps its own orientation, over `landscape`. See [Let the CSS decide](/docs/chromium/convert-html#let-the-css-decide).
+A CSS `@page` size keeps its own orientation, over `landscape`. Remove it, or make it landscape, such as `size: A4 landscape`. See [Let the CSS decide](/docs/chromium/convert-html#let-the-css-decide).
 
 ### `singlePage` gives several pages
 
@@ -135,13 +137,13 @@ Each document keeps the margins it defines. Replace them with [`marginTop` and t
 
 ### Linked images are missing
 
-LibreOffice drops the images and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. Embed the images in the document. The style sheets an HTML file links are the exception: LibreOffice fetches them, under the [outbound rules](/docs/operate/outbound).
+Embed the images in the document. LibreOffice drops the images and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. The style sheets an HTML file links are the exception: LibreOffice fetches them, under the [outbound rules](/docs/operate/outbound).
 
 ### LibreOffice ran out of memory {#422-unprocessable-entity}
 
 The answer is a 422. Convert the document in parts with `pagesPerExport`, shrink its pictures with `downscaleImagesTo`, or give the container more memory. If you set [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory), raise it.
 
-Large pictures are the usual cause: LibreOffice decodes them at their full size, so a few dozen camera photos fill 2 GB. At `--log-level=debug`, Gotenberg logs the memory LibreOffice holds after each conversion. See [memory](/docs/operate/limits#memory).
+Large pictures are the usual cause, since LibreOffice decodes them at their full size: see [Documents full of pictures](/docs/operate/limits#documents-full-of-pictures). At `--log-level=debug`, Gotenberg logs the memory LibreOffice holds after each conversion.
 
 ### 500 Internal Server Error
 
@@ -155,7 +157,7 @@ Send its password in the `password` field. A missing or wrong password answers 4
 
 ### The fonts look wrong
 
-Gotenberg draws a font the image lacks with a substitute, on every converter, so lines may break elsewhere. The answer then lists `missing-fonts` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), and Gotenberg's logs name the fonts. [Install them](#install-fonts) to fix it.
+Gotenberg draws a font the image lacks with a substitute, on every converter, so lines may break elsewhere. The answer then lists `missing-fonts` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), and Gotenberg's logs name the fonts. [Install them](#install-fonts) to fix it. [`failOnMissingFonts`](/docs/libreoffice/convert#fail-on-missing-fonts) fails the request instead.
 
 ### Install fonts
 
@@ -172,14 +174,9 @@ RUN fc-cache -f
 USER gotenberg
 ```
 
-These read the fonts installed in the image:
-
-- Chromium, LibreOffice and `/forms/convert`.
-- The `stamp-text` and `flatten-form` stages, for text outside Western European, which the standard PDF fonts can't draw.
+Chromium, LibreOffice and `/forms/convert` read the fonts installed in the image. So do the `stamp-text` and `flatten-form` stages, for text outside Western European, which the standard PDF fonts can't draw.
 
 On Chromium routes, web fonts work without a custom image: upload the font files with the page, and declare them with `@font-face`.
-
-To find the fonts a document or a page lacks, look for the warning in Gotenberg's logs: it names them. [`failOnMissingFonts`](/docs/libreoffice/convert#fail-on-missing-fonts) fails the request instead.
 
 ## Startup
 

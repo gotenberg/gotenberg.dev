@@ -1,15 +1,7 @@
 ## Place a stamp
 
-A stamp's `x` and `y` count in points from the bottom-left corner of the page, 72 points to the inch. A Letter page measures 612 by 792 points, an A4 page 595 by 842. A stamp goes on every page, unless `pages` names a [page selection](/docs/pdf/pipe#page-selections).
+`x` and `y` count in points, 72 to the inch, from the bottom-left corner of the page. A Letter page measures 612 by 792 points, an A4 page 595 by 842.
 
-`position` places the stamp by name instead: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`. Gotenberg finds that spot on each page, so pages of different sizes and orientations get the stamp in the same place.
+`position` places the stamp by name instead, such as `center` or `top-right`, in the same place on pages of any size and orientation. `x` and `y` then move it from that spot: positive values go right and up, negative ones left and down. With `position: top-right`, `x: -36` and `y: -36` keep the stamp half an inch from both edges.
 
-`x` and `y` then move the stamp from there: positive values go right and up, negative ones left and down. With `position` set to `top-right`, `x: -36` and `y: -36` keep the stamp half an inch from both edges.
-
-With `position`:
-
-- Gotenberg rotates the stamp before it places it, so a rotated stamp in a corner stays on the page.
-- Gotenberg measures text by its letters, not its line height: `DRAFT` is centered on its capitals.
-- On a rotated page, Gotenberg follows the page as a viewer shows it, so the stamp reads the same way up on every page.
-
-Without `position`, `x` and `y` ignore the page's own rotation: on a rotated page, they don't count from the corner you see.
+`position` measures text by its letters, not its line height: `DRAFT` is centered on its capitals. On a rotated page, it follows the page as a viewer shows it, so the stamp reads the same way up on every page. Without `position`, `x` and `y` ignore the page's own rotation: on a rotated page, they don't count from the corner you see.

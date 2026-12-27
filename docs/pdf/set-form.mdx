@@ -12,7 +12,7 @@ Fills the fields of a PDF form.
 
 ## Fill the fields
 
-[`/forms/pdf/form`](/docs/pdf/form) lists a form's fields, with the values each takes. This form has a checkbox `agree`, checked with `Yes`, and a `combo` (a drop-down) `color`, with the options `Red` and `Green`:
+`fields.pdf` has a checkbox `agree`, checked with `Yes`, and a `combo` (a drop-down) `color`, with the options `Red` and `Green`:
 
 <Request
   route="/forms/pdf/set-form"
@@ -21,13 +21,13 @@ Fills the fields of a PDF form.
   output="fields.pdf"
 />
 
-Each key of `fields` is a field's name, as `/forms/pdf/form` lists it. A field `city` inside a field `address` is `address.city`. A checkbox or a radio group takes one of its `states`, or `Off`. A `combo` or a `list` takes one of its `options`, and an `editable` combo takes any text.
+Each key of `fields` is a field's name, as [`/forms/pdf/form`](/docs/pdf/form) lists it: a field `city` inside a field `address` is `address.city`. A checkbox or a radio group takes one of its `states`, or `Off`. A `combo` or a `list` takes one of its `options`, and an `editable` combo takes any text.
 
 The fields stay editable, and a field marked read-only takes a value too. To lock the values into the page, [flatten the form](/docs/pdf/flatten-form).
 
-A text field or a combo shows the new value in every viewer, because Gotenberg draws it into the field, in the field's font. It follows the field's settings: the alignment, line wrapping in a multiline field, one character per box in a comb field.
+Gotenberg draws the new value of a text field or a combo into the field, so every viewer shows it. It uses the field's font and follows its settings: alignment, line wrapping in a multiline field, one character per box in a comb field.
 
-Text beyond Western European characters, such as Cyrillic or Chinese, is drawn with a font installed in the image. When no installed font has the characters, Gotenberg leaves the viewer to draw the value, and logs a warning that names the field.
+Gotenberg draws text beyond Western European characters, such as Cyrillic or Chinese, with a font installed in the image. When no installed font has the characters, it leaves the viewer to draw the value, and logs a warning that names the field.
 
 ## Select several items
 

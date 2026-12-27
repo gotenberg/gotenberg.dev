@@ -5,19 +5,9 @@ title: Errors
 
 import StatusTable from "@site/src/components/documentation/StatusTable";
 
-An error answers with a status and a plain-text message. Most messages say what failed and how to fix it:
+An error answers with a status and a plain-text message. Most messages say what failed and how to fix it.
 
-<Request
-  route="/forms/chromium/convert/url"
-  fields={{ url: "https://example.com", paperSize: "A9" }}
-  status={400}
-  response={`HTTP/1.1 400 Bad Request
-Content-Type: text/plain; charset=UTF-8
-
-Invalid form data: form field 'paperSize' is invalid (got 'A9', want A0, A1, A2, A3, A4, A5, B4, B5, Letter, Legal or Tabloid)`}
-/>
-
-With a webhook, an error that happens after the `204` goes to the events URL instead: see [Webhook requests](/docs/reference/headers#webhook-requests).
+With a webhook, an error after the `204` goes to the events URL instead: see [Webhook requests](/docs/reference/headers#webhook-requests).
 
 ## Status codes
 
@@ -37,21 +27,16 @@ Invalid form data: form field 'paperSize' is invalid (got 'A9', want A0, A1, A2,
 Invalid form data: form field 'landscape' is invalid (got 'foo', want true or false)
 ```
 
-A field the route doesn't read answers 400 too. A Gotenberg 8 field says where it went:
+A field the route doesn't read answers 400 too. The message says where a Gotenberg 8 field went, suggests the right spelling, or names the field or the route to use:
 
 ```text
 Invalid form data: form field 'merge' is unknown to this route; Gotenberg 9 moved it to a stage: add {"op":"merge"} to 'stages'
-```
-
-So does a misspelled field, or one that another route takes:
-
-```text
 Invalid form data: form field 'landscpae' is unknown to this route; did you mean 'landscape'?
 Invalid form data: form field 'nativePages' is unknown to this route; this route takes 'pages'
 Invalid form data: form field 'nativePdfa' is unknown to this route; only /forms/libreoffice/convert takes it
 ```
 
-A field that no document of the request can use answers 400 too, and says which documents take it. `/forms/convert` checks every field this way. `/forms/libreoffice/convert` checks most of the spreadsheet fields this way:
+A field that no document of the request can use answers 400 too, and says which documents take it. `/forms/convert` checks every field this way, `/forms/libreoffice/convert` most of the spreadsheet fields:
 
 ```text
 Invalid form data: form field 'repeatRows' applies to spreadsheets, and the request has none
@@ -74,7 +59,7 @@ The page uses fonts that are not installed: Avenir Next. Install them on the ser
 The document 'report.docx' uses fonts that are not installed: Avenir Next. Install them on the server, or remove the 'failOnMissingFonts' form field to convert with replacement fonts.
 ```
 
-Margins that leave no room for the content name the fields to lower. When only the page of a document is too small for them, the message names that document too:
+Margins that leave no room for the content name the fields to lower, and the document when only its page is too small:
 
 ```text
 Invalid form data: 'marginTop' and 'marginBottom' leave no room for the content: want less than the height of the page, 11.69in
@@ -114,7 +99,7 @@ Invalid 'Gotenberg-Webhook-Url' header: the host 'storage.example.invalid' does 
 Invalid form data: form field 'downloadFrom' entry 0 is invalid (the host 'nonexistent.invalid' does not resolve)
 ```
 
-A webhook URL or a `downloadFrom` URL must be absolute, with an `http` or `https` scheme and a host. If not, the message names the header or the entry, and shows a URL that works. Each webhook header needs the other:
+A webhook or `downloadFrom` URL must be absolute, and each webhook header needs the other:
 
 ```text
 Invalid 'Gotenberg-Webhook-Url' header: want an absolute URL with an http or https scheme and a host, such as https://example.com/upload
@@ -142,17 +127,12 @@ Gotenberg 9 replaced /forms/pdfengines/merge with /forms/pdf/merge
 
 ### Stages
 
-An error in `stages` names the stage, counted from 0, and the rule it breaks:
+An error in `stages` names the stage, counted from 0, and the rule it breaks or what is accepted:
 
 ```text
 Invalid form data: form field 'stages' is invalid: stage 0: rotate: "angle" is invalid (got "x", want an integer)
 Invalid form data: form field 'stages' is invalid: stage 0: rotate: "angle" must be a multiple of 90, got 45
 Invalid form data: form field 'stages' is invalid: stage 1: "rotate" cannot follow "encrypt": only optimize, render, extract-attachments and extract-text may
-```
-
-The message also says what is accepted: the operations, the options of the stage, or the range of the option:
-
-```text
 Invalid form data: form field 'stages' is invalid: stage 0: unknown operation "nope"; the operations are attach, autotag, clear-metadata, compose, convert-colors, decrypt, delete, detach, encrypt, extract-attachments, extract-text, flatten-form, flatten-transparency, insert, merge, optimize, redact, remediate, render, rotate, select, set-bookmarks, set-form, set-metadata, sign, split, stamp-image, stamp-pdf, stamp-text, timestamp
 Invalid form data: form field 'stages' is invalid: stage 0: render: "dpi" must be at least 1, got 0
 Invalid form data: form field 'stages' is invalid: stage 0: rotate: unknown option "degrees"; the options are angle and pages
@@ -164,17 +144,12 @@ On an instance started with [`--api-disable`](/docs/configuration#api-disable)`=
 Invalid form data: form field 'stages' is disabled on this instance; send the request without it
 ```
 
-A stage that fails on a file names both. A file that isn't a PDF, or a truncated or corrupt one, fails the same way on every PDF route:
+A stage that fails on a file names both. A file that isn't a PDF, or a truncated or corrupt one, fails the same way on every PDF route. An encrypted PDF needs a `decrypt` stage first:
 
 ```text
 Stage 'select' failed on 'report.pdf': "pages" is invalid (got "9"): page 9 out of range [1, 3]
 Stage 'decrypt' failed on 'encrypted.pdf': the PDF is encrypted, and the 'password' is missing or wrong
 Stage 'info' failed on 'report.pdf': not a valid PDF document: trailer missing /Root
-```
-
-An encrypted PDF needs a `decrypt` stage first:
-
-```text
 Stage 'rotate' failed on 'foo.pdf': the PDF is encrypted; open it with a "decrypt" stage first, such as [{"op":"decrypt","password":"..."},{"op":"rotate"}] on /forms/pdf/pipe
 ```
 
@@ -193,7 +168,7 @@ Stage 'render' brings the request to 1001 images, past the maximum of 1000: one 
 Stage 'extract-attachments' failed on 'invoice.pdf': the attachments of the request take more than 256MiB once extracted, the most for the size of its PDFs; set "name" to extract one, send fewer PDFs, or raise --pdf-max-stream-bytes (env PDF_MAX_STREAM_BYTES), now 256MiB
 ```
 
-On the `/forms/convert` routes, a document that isn't damaged but passes a limit answers 422, and the message says which limit:
+On the `/forms/convert` routes, an undamaged document past a limit answers 422:
 
 ```text
 The document 'report.docx' takes too much memory to convert. Convert a smaller document, reduce its pictures, or give the server more memory: --convert-max-memory (env CONVERT_MAX_MEMORY), now 1GiB

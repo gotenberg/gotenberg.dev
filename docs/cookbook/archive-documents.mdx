@@ -28,14 +28,12 @@ One PDF/A-2b of four pages: the annex, then the report. `Gotenberg-Remediation-R
 
 ## How it works
 
-- Gotenberg converts each document, then the stages run on the PDFs in order: see [Convert documents](/docs/convert/documents).
-- `merge` joins them in the alphanumeric order of their names. Name them `1-report.docx` and `2-annex.docx` to pick another order.
-- [`remediate`](/docs/pdf/remediate) makes the merged PDF conform to PDF/A-2b.
-- `optimize` comes after: it shrinks the file and keeps it conformant.
+- Gotenberg converts each document, then runs the stages in order. `merge` [joins the PDFs](/docs/convert/documents#convert-several) in the alphanumeric order of their names: name the documents `1-report.docx` and `2-annex.docx` to pick another order.
+- [`remediate`](/docs/pdf/remediate) makes the merged PDF conform to PDF/A-2b. `optimize` then shrinks it and keeps it conformant.
 
 ## Variations
 
 - One PDF/A per document: drop `merge`, and the answer is a ZIP.
-- Keep the sources with the archive: set the profile to `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files in a second request. `relationship: "Source"` keeps the conformance. One request can't do both: Gotenberg doesn't convert a file that a stage names, and `attach` can't follow `remediate`.
+- Keep the sources with the archive: set the profile to `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files with `relationship: "Source"`, which keeps the conformance. It takes a second request: `attach` can't follow `remediate`, and Gotenberg doesn't convert a file that a stage names.
 - Mixed formats: the route takes spreadsheets, presentations, text and pictures in the same request.
 - Older formats, such as `.doc` or `.rtf`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert).

@@ -19,7 +19,7 @@ Cuts a PDF into several PDFs, which come back in a ZIP. To keep some pages in on
   output="report.zip"
 />
 
-This report has three pages, so the answer is a ZIP of `report_0.pdf`, `report_1.pdf` and `report_2.pdf`. `every: 2` cuts every two pages instead. The lowest value is 1.
+This report has three pages, so the answer is a ZIP of `report_0.pdf`, `report_1.pdf` and `report_2.pdf`.
 
 When a split yields one part, you get that PDF, not a ZIP: `every: 5` returns `report_0.pdf`.
 
@@ -36,7 +36,7 @@ When a split yields one part, you get that PDF, not a ZIP: `every: 5` returns `r
 
 ## Limit on the number of PDFs {#cut-a-long-pdf}
 
-One request can make up to 1,000 PDFs. When the PDFs you send have more than 1,000 pages in total, the limit is that page count. So `every: 1` always fits, and so does one range per page. Past the limit, Gotenberg answers 400 before it writes any PDF. [Splits and images](/docs/operate/limits#splits-and-images) explains how it counts.
+One request makes up to 1,000 PDFs, or one per page when the PDFs you send have more than 1,000 pages in total, so `every: 1` always fits. Past the limit, Gotenberg answers 400 before it writes any PDF. See [how it counts](/docs/operate/limits#splits-and-images).
 
 ## Process each part
 
@@ -54,7 +54,7 @@ The stages after a split run on each part. This one stamps both parts:
 
 ## Split a signed PDF
 
-Each part is a new file, which a signature can't cover, so a signed PDF answers 400. `dropSignatures` removes the signatures and keeps their visible appearance on the page:
+A signature can't cover the new parts, so a signed PDF answers 400. `dropSignatures` removes the signatures and keeps their visible appearance on the page:
 
 <Request
   route="/forms/pdf/split"

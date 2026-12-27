@@ -41,7 +41,7 @@ A `.p12` or `.pfx` file holds the certificate and its key. `certificatePassword`
 
 ## Make it PAdES
 
-`pades: true` makes a PAdES signature, the format the EU's eIDAS regulation recognizes for electronic signatures. Set it for documents signed in or for the EU:
+`pades: true` makes a PAdES signature, the format the EU's eIDAS regulation recognizes. Set it for documents signed in or for the EU:
 
 <Request
   route="/forms/pdf/sign"
@@ -80,7 +80,7 @@ Operators decide which authorities Gotenberg may call: see [Pick the authorities
   output="report.pdf"
 />
 
-A change after a signature breaks it, so sign last: only `timestamp`, `render`, `extract-attachments` and `extract-text` may follow `sign`. A list takes one `sign`.
+Only `timestamp`, `render`, `extract-attachments` and `extract-text` may follow `sign`, and a list takes one `sign`.
 
 On a PDF that is already signed, a stage that rewrites the file, such as `select`, `merge` or `optimize`, answers 400 unless it sets `dropSignatures`. A stage that appends to the file, such as a stamp or `set-metadata`, keeps the signature. See [Signed PDFs](/docs/pdf/pipe#what-each-stage-does-to-the-file).
 

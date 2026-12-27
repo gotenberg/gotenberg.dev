@@ -17,11 +17,11 @@ Checks PDFs against PDF/A, PDF/UA or Factur-X, or against PDF/A and PDF/UA toget
   }}
 />
 
-`profile` takes the profiles [`remediate`](/docs/pdf/remediate) makes: the PDF/A levels, `PDF/UA-1`, `PDF/UA-2` and `Factur-X`.
+The answer is 200 even when the PDF doesn't conform, so check `compliant`.
 
 ## Validate against two profiles
 
-Give `profile` a PDF/A profile and a PDF/UA one, as a JSON array or as the field repeated:
+Send a PDF/A profile and a PDF/UA one together:
 
 <Request
   route="/forms/pdf/validate"
@@ -40,20 +40,11 @@ Give `profile` a PDF/A profile and a PDF/UA one, as a JSON array or as the field
 
 ## Validate a Factur-X
 
-<Request
-  route="/forms/pdf/validate"
-  files={["invoice.pdf"]}
-  fields={{ profile: "Factur-X" }}
-  response={{
-    "invoice.pdf": { profile: "Factur-X", compliant: true, violations: [] },
-  }}
-/>
-
-The check covers the PDF/A-3b rules and the Factur-X rules, including those for the XML. Minor findings come as [warnings](#read-the-violations).
+The `Factur-X` profile checks the PDF/A-3b rules and the Factur-X rules, including those for the XML.
 
 ## Read the violations
 
-The answer is 200 even when the PDF doesn't conform, so check `compliant`. Each violation names the rule the PDF breaks. When Gotenberg knows where the PDF breaks it, `context` says so:
+Each violation names the rule the PDF breaks. When Gotenberg knows where the PDF breaks it, `context` says so:
 
 ```json
 {

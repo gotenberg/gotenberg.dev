@@ -18,16 +18,4 @@ Removes the title, author, dates and every other document property, along with t
 
 The PDF is rewritten, so the old values do not remain anywhere in the file. [`/forms/pdf/metadata`](/docs/pdf/metadata) then answers `{}`. Metadata attached to a single page or image stays.
 
-## Clear, then set
-
-<Request
-  route="/forms/pdf/pipe"
-  files={["report.pdf"]}
-  stages={[
-    { op: "clear-metadata" },
-    { op: "set-metadata", title: "Q3 report" },
-  ]}
-  output="report.pdf"
-/>
-
 <AsStage op="clear-metadata" />

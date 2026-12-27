@@ -22,7 +22,7 @@
   output={`${props.name}.png`}
 />
 
-Without these fields, the image is 800 pixels wide and as tall as the page. Images marked `loading="lazy"` load too: Chromium waits for them up to 5 seconds, then captures the page without the images still loading.
+The window is 800 by 600 pixels by default. The image is never smaller than the window, and grows to hold the whole page. Images marked `loading="lazy"` load too: Chromium waits up to 5 seconds for them, then captures without those still loading.
 
 ## Capture one element
 

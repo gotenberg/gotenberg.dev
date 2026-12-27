@@ -29,7 +29,7 @@ Gotenberg answers `204 No Content` at once. When the PDF is ready, it uploads it
 ## How it works
 
 - `Gotenberg-Webhook-Method: PUT` sends the PDF as the request body, which is what a presigned `PUT` expects. Gotenberg keeps the URL's query string, signature included.
-- The events URL is required: its event tells your system that the object is there, or why it isn't. Send your own `Gotenberg-Trace` to know which object: the event carries it as `correlationId`. See [Deliver with webhooks](/docs/webhook-download).
+- The events URL is required. To know which object an event is about, send your own `Gotenberg-Trace`: the event carries it as `correlationId`. See [Deliver with webhooks](/docs/webhook-download).
 - The presigned URL keeps your credentials out of Gotenberg, which can only write that one object, until the URL expires. Send one request per document: several documents in one request arrive as one ZIP.
 
 ## Variations

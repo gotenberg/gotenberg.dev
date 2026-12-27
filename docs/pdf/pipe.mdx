@@ -21,16 +21,15 @@ Runs a list of stages on the PDFs you upload, in order. A stage is one operation
   output="report.pdf"
 />
 
-`stages` is a JSON array. Each item names its operation in `op`, with the options beside it. This request keeps pages 1 and 2 of `report.pdf`, stamps `DRAFT` on them, then makes the file smaller.
+`stages` is a JSON array: each item names its operation in `op`, with its options beside it. This request keeps pages 1 and 2, stamps `DRAFT` on them, then makes the file smaller.
 
 ## How stages work
 
 - Each stage works on the result of the one before. After `select` keeps pages 3 to 5, page 1 is the old page 3.
-- With several PDFs, each stage runs on every one of them, and they come back in a ZIP. `merge` and `compose` make one PDF of them.
-- Gotenberg takes the PDFs in the alphanumeric order of their names.
-- A stage that needs a file, such as an image to stamp or a certificate, names it by its file name. Upload that file under `files` too. Gotenberg doesn't process it as one of your PDFs.
-- To run a single stage, you can call its own route, `/forms/pdf/<op>`. It takes the stage's options as form fields. Write a list or an object as JSON.
-- The [Chromium](/docs/chromium/convert-html#add-stages), [LibreOffice](/docs/libreoffice/convert#add-stages) and [`/forms/convert`](/docs/convert/documents) conversions take `stages` too, and run them on the converted PDFs.
+- With several PDFs, each stage runs on every one, in the alphanumeric order of their names, and they come back in a ZIP. `merge` and `compose` make one PDF of them.
+- A stage that needs a file, such as a stamp image or a certificate, takes its file name. Upload that file under `files` too: Gotenberg doesn't process it as one of your PDFs.
+- To run a single stage, you can call `/forms/pdf/<op>`, with the stage's options as form fields. Write a list or an object as JSON.
+- [Chromium](/docs/chromium/convert-html#add-stages), [LibreOffice](/docs/libreoffice/convert#add-stages) and [`/forms/convert`](/docs/convert/documents) conversions take `stages` too, and run them on the converted PDFs.
 - The screenshot routes, the single-stage routes and the routes that answer JSON, such as `/forms/pdf/info`, answer 400 to `stages`.
 
 ## Every stage
@@ -50,15 +49,13 @@ Gotenberg checks the order of the stages before it runs any, and answers 400 wit
 
 ## Signed PDFs {#what-each-stage-does-to-the-file}
 
-Some stages can't keep the signatures of a signed PDF. A signature covers the bytes of the signed file. A stage that appends an update to the file keeps those bytes. A stage that rewrites the whole file doesn't, so it answers 400 on a signed PDF.
-
-Set `dropSignatures` on that stage to remove the signatures. Their visible appearance stays on the page. `remediate` is the exception: when it only needs to append its repairs, it keeps the signatures and needs no option.
+A stage that rewrites the whole file can't keep the signatures of a signed PDF, so it answers 400. Set `dropSignatures` on that stage to remove them: their visible appearance stays on the page. A stage that appends an update to the file keeps them. `remediate` rewrites the file or appends to it, depending on its repairs: when it only appends, it keeps the signatures and needs no option.
 
 | The file                      | Stages                                                                                                                                                                                         |
 | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rewritten, signatures dropped | `select`, `delete`, `insert`, `merge`, `split`, `compose`, `encrypt`, `decrypt`, `clear-metadata`, `flatten-form`, `redact`, `remediate`, `convert-colors`, `flatten-transparency`, `optimize` |
 | Updated, signatures kept      | `rotate`, `stamp-text`, `stamp-image`, `stamp-pdf`, `set-form`, `set-metadata`, `set-bookmarks`, `attach`, `detach`, `autotag`, `sign`, `timestamp`                                            |
-| Unchanged                     | `render`, which makes images, `extract-attachments`, which returns the embedded files, and `extract-text`, which returns the text                                                              |
+| Unchanged                     | `render`, `extract-attachments`, `extract-text`                                                                                                                                                |
 
 ## Encrypted PDFs
 
@@ -66,7 +63,7 @@ A PDF that needs a password to open answers 400, unless `stages` starts with `de
 
 Without `decrypt`, some stages still answer 400 on an encrypted PDF:
 
-- `merge` and `compose`, which make one PDF out of several.
+- `merge` and `compose`.
 - `insert` and `stamp-pdf`, when their `source` is the encrypted one.
 - `optimize`, which would write the PDF decrypted, unless an `encrypt` stage protects the result.
 
@@ -95,6 +92,6 @@ Options such as `pages` and `sourcePages` take a page selection: one or more par
 - Every page up to one: `-3`.
 - `odd`, `even` or `last`.
 
-A `!` in front of a part excludes its pages: `!1` keeps every page but the first, and `!last` every page but the last. `odd,!1` keeps the odd pages after the first. A selection made only of exclusions starts from every page.
+A `!` in front of a part excludes its pages: `!1` keeps every page but the first, and `odd,!1` the odd pages after the first. A selection made only of exclusions starts from every page.
 
 Pages count from 1. A page past the end, or a selection that leaves no page, answers 400. `all`, on its own, names every page.

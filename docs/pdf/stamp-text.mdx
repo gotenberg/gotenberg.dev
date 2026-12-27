@@ -26,8 +26,6 @@ Draws a line of text over pages: a watermark, a label, a status. The content und
   output="report.pdf"
 />
 
-`rotation` turns the text counter-clockwise around `x` and `y`.
-
 <Place />
 
 ## Center a watermark
@@ -46,13 +44,11 @@ Draws a line of text over pages: a watermark, a label, a status. The content und
   output="report.pdf"
 />
 
-`position: center` centers the text on every page, whatever the page's size or orientation. `rotation` then turns the text around its own center.
+With `position: center`, `rotation` turns the text around its own center.
 
 ## Fonts and languages
 
-`font` takes one of the 14 standard PDF fonts, `Helvetica` by default. These draw Western European text, and `Symbol` and `ZapfDingbats` draw it as symbols.
-
-Other text, such as Cyrillic or Chinese, uses a font installed in the image, from the same family as `font` when one has the characters. Gotenberg embeds it in the PDF. When no installed font has them, Gotenberg answers 400: [install a font](/docs/troubleshooting#install-fonts) that does.
+Text outside Western European, such as Cyrillic or Chinese, uses an installed font, which Gotenberg embeds in the PDF. When no installed font has the characters, Gotenberg answers 400: [install a font](/docs/troubleshooting#install-fonts) that does.
 
 Letters that join or reorder, as in Arabic and Devanagari, come out one by one.
 

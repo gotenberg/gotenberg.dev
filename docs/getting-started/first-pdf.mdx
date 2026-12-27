@@ -13,7 +13,7 @@ Leave it running, and send the requests from a second terminal.
 
 ## Print a web page
 
-Send the URL. Chromium loads the page as a browser would, then prints it:
+Send the URL. Chromium loads the page, then prints it:
 
 <Request
   route="/forms/chromium/convert/url"
@@ -53,7 +53,7 @@ h1 {
 }
 ```
 
-Run this command from that folder. Gotenberg puts the uploaded files side by side, so `index.html` links to `style.css` by its name alone:
+Run this command from that folder:
 
 <Request
   route="/forms/convert/html"
@@ -61,13 +61,13 @@ Run this command from that folder. Gotenberg puts the uploaded files side by sid
   output="invoice.pdf"
 />
 
-The entry file must be named `index.html`. The other files keep their names.
+The entry file must be named `index.html`. Gotenberg puts the uploaded files side by side, so it links to `style.css` by its name alone.
 
-Gotenberg converts this page itself, without a browser. A page that draws itself with JavaScript goes to [the Chromium route](/docs/chromium/convert-html) instead.
+Gotenberg converts this page itself, without a browser. If your page draws itself with JavaScript, use [the Chromium route](/docs/chromium/convert-html).
 
 ## Convert a Word document
 
-Gotenberg converts Word, Excel, PowerPoint and OpenDocument files itself. Copy a Word document of yours to the same folder, and name it `report.docx`:
+Gotenberg converts Word, Excel, PowerPoint and OpenDocument files itself. Copy one of your Word documents to the same folder, as `report.docx`:
 
 <Request route="/forms/convert" files={["report.docx"]} output="report.pdf" />
 
@@ -92,7 +92,7 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-The `remediate` stage repairs the PDF until it conforms. Add `--dump-header -` to the command to see the response headers: `Gotenberg-Remediation-Residual: 0` means no violation is left, so the PDF conforms to PDF/A-4.
+Add `--dump-header -` to the command to see the response headers. `Gotenberg-Remediation-Residual: 0` means the [`remediate`](/docs/pdf/remediate) stage left no violation, so the PDF conforms to PDF/A-4.
 
 ## Next
 

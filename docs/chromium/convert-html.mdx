@@ -13,7 +13,7 @@ import Print from "./_shared/_print.mdx";
 import Structure from "./_shared/_structure.mdx";
 import Stages from "./_shared/_stages.mdx";
 
-Prints your own HTML, CSS and images to PDF, with Chromium. Does your page work without JavaScript? [`/forms/convert/html`](/docs/convert/html) prints it faster, without a browser: see [Choose a converter](/docs/convert/choose).
+Prints your own HTML, CSS and images to PDF with Chromium. For a page that works without JavaScript, [`/forms/convert/html`](/docs/convert/html) is faster: see [Choose a converter](/docs/convert/choose).
 
 <Endpoint path="/forms/chromium/convert/html" />
 
@@ -27,19 +27,17 @@ Upload the page as `index.html`, with every file it uses:
   output="invoice.pdf"
 />
 
-Gotenberg keeps the names of the files and drops their folders. Link each file by its name alone: `href="style.css"`, `src="logo.png"`.
+Gotenberg drops folders, those inside a ZIP included. Link each file by its name alone: `href="style.css"`, `src="logo.png"`.
 
 ## Send a ZIP
 
-A page with many assets is easier to send as one ZIP. Upload it under `archives`, and Gotenberg unpacks it:
+For a page with many assets, send one ZIP under `archives`. Gotenberg unpacks it:
 
 <Request
   route="/forms/chromium/convert/html"
   files={[{ field: "archives", name: "site.zip" }]}
   output="invoice.pdf"
 />
-
-Gotenberg drops the folders inside the ZIP too, so link each file by its name alone.
 
 <Wait kind="convert" />
 

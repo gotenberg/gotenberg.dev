@@ -36,7 +36,7 @@ The PDF has two pages and no navigation. `emulatedMediaType=screen` prints the p
 
 ### Print backgrounds
 
-Table fills, colored boxes and the other backgrounds of elements always print. The page's own background, the one set on `html` and `body`, doesn't: Chromium leaves it out by default, as a browser's print dialog does. Turn it on with `printBackground`:
+Backgrounds of elements, such as table fills and colored boxes, always print. The page's own background, set on `html` and `body`, prints only with `printBackground`:
 
 <Request
   route={props.route}

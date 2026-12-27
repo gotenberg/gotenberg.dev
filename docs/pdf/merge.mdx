@@ -31,7 +31,7 @@ Each PDF keeps its bookmarks, pointed at the merged pages. To convert and merge 
   output="merged.pdf"
 />
 
-`label` lists where to take each label from, in order: `title`, `filename`, or both. Gotenberg adds `filename` at the end when you leave it out. `labels` sets the label of the PDFs you name:
+`label` lists where to take each label from, in order: `title`, `filename` or both, with `filename` last when you leave it out. `labels` sets the label of the PDFs you name:
 
 <Request
   route="/forms/pdf/merge"
@@ -43,26 +43,5 @@ Each PDF keeps its bookmarks, pointed at the merged pages. To convert and merge 
 />
 
 A name in `labels` that matches no uploaded PDF answers 400. A single PDF gets its bookmark too.
-
-## Merge and add a watermark
-
-List a [`stamp-text`](/docs/pdf/stamp-text) stage after `merge` to do both in one request:
-
-<Request
-  route="/forms/pdf/pipe"
-  files={["report.pdf", "annex.pdf"]}
-  stages={[
-    { op: "merge" },
-    {
-      op: "stamp-text",
-      text: "DRAFT",
-      position: "center",
-      fontSize: 96,
-      opacity: 0.2,
-      rotation: 45,
-    },
-  ]}
-  output="merged.pdf"
-/>
 
 <AsStage op="merge" />

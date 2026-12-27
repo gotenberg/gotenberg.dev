@@ -6,7 +6,7 @@ sidebar_label: Extract text
 
 import AsStage from "./_shared/_as-stage.mdx";
 
-Returns the text a PDF shows, as a UTF-8 `.txt` file or as Markdown: for search indexes, language models, or a diff between two versions.
+Returns the text a PDF shows, as a UTF-8 `.txt` file or as Markdown.
 
 <Endpoint op="extract-text" />
 
@@ -18,7 +18,7 @@ Returns the text a PDF shows, as a UTF-8 `.txt` file or as Markdown: for search 
   output="report.txt"
 />
 
-The file takes the name of the PDF: `report.txt`. A form feed separates the pages, as with `pdftotext`, so you can split it back into pages. Several PDFs come back in a ZIP.
+The file takes the PDF's name. A form feed separates the pages, as with `pdftotext`, so you can split the file back into pages.
 
 ## Extract some pages
 
@@ -46,7 +46,7 @@ In a tagged PDF, the Markdown follows the tags. In an untagged one, Gotenberg gu
 
 The pages come in document order, without a form feed between them. An image appears as its alternative text, and an image without one is left out.
 
-For a web page or an office document, convert and extract in one request. When a stage asks for Markdown, the Chromium and LibreOffice routes print a tagged PDF, whatever `nativeTaggedPdf` says. This request turns a URL into Markdown for a language model:
+For a web page or an office document, convert and extract in one request. When a stage asks for Markdown, the Chromium and LibreOffice routes print a tagged PDF, whatever `nativeTaggedPdf` says:
 
 <Request
   route="/forms/chromium/convert/url"
@@ -59,11 +59,7 @@ The ZIP holds the tagged PDF and its Markdown. The [wait options](/docs/chromium
 
 ## Choose what counts as text
 
-Gotenberg reads what the page shows. It leaves out:
-
-- The text layer a searchable scan carries under its image. `invisible` adds it. Gotenberg recognizes no text in an image: a scanned page without that layer reads as empty.
-- Headers, footers, page numbers and stamps the PDF marks as artifacts. `artifacts` adds them.
-- The text of annotations, such as comments and free-text boxes. `annotations` adds it.
+Gotenberg reads what the page shows. It leaves out annotations, the text layer a searchable scan carries under its image, and what the PDF marks as artifacts, such as page numbers. `annotations`, `invisible` and `artifacts` add them:
 
 <Request
   route="/forms/pdf/extract-text"
@@ -72,8 +68,10 @@ Gotenberg reads what the page shows. It leaves out:
   output="report.txt"
 />
 
+Gotenberg recognizes no text in an image: a scanned page without a text layer reads as empty.
+
 ## Extract after other stages
 
-`extract-text` comes last in a list of stages. On its own, it returns the text only. After other stages, you get a ZIP with the PDF and its text. A conversion takes the stage too: a [LibreOffice](/docs/libreoffice/convert#add-stages) conversion of a Word document with `extract-text` returns a ZIP with the PDF and its text.
+`extract-text` comes last in a list of stages. On its own, it returns the text only. After other stages, or after a conversion, you get a ZIP with the PDF and its text.
 
 <AsStage op="extract-text" />

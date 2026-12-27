@@ -7,7 +7,7 @@ Size, tune and scale Gotenberg for real traffic.
 
 ## What one container does
 
-A container runs one Chromium and one LibreOffice, both started on first use:
+A container runs one Chromium and one LibreOffice:
 
 - Chromium converts up to six pages at once, fewer when the container has less than 3 GiB of memory: [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency).
 - LibreOffice converts one document at a time.
@@ -41,7 +41,7 @@ Chromium restarts every 100 conversions and LibreOffice every 10, which keeps th
 
 ## Probe the health
 
-`/health` answers 200 while Gotenberg and its engines are up, and 503 when one is down. It never asks for credentials. Point your liveness and readiness probes at it: see [Kubernetes](/docs/getting-started/installation#kubernetes) and [the health route](/docs/system/health).
+Point your liveness and readiness probes at [`/health`](/docs/system/health), as in the [Kubernetes example](/docs/getting-started/installation#kubernetes). It answers 200, or 503 when an engine is down, and never asks for credentials.
 
 ## Shut down gracefully
 

@@ -2,7 +2,7 @@
 
 Gotenberg converts **Markdown** too:
 
-- Chromium renders it.
+- Gotenberg renders it.
 - Your `index.html` styles it.
 
 | Version | Date       |
