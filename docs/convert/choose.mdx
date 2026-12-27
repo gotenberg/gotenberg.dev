@@ -11,25 +11,38 @@ Gotenberg has three converters: Chromium, LibreOffice, and its own, built in. Th
 | An HTML page made for print: an invoice, a letter, a report | [Built in: `/forms/convert/html`](/docs/convert/html)         | [Chromium](/docs/chromium/convert-html), when the page needs JavaScript, or CSS the built-in one doesn't draw |
 | Markdown                                                    | [Built in: `/forms/convert/markdown`](/docs/convert/markdown) | [Chromium](/docs/chromium/convert-markdown), when your `index.html` needs JavaScript                          |
 | A web page at a URL                                         | [Chromium](/docs/chromium/convert-url)                        | -                                                                                                             |
-| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures  | [Built in: `/forms/convert`](/docs/convert/documents)         | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need, or for a large sheet         |
+| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures  | [Built in: `/forms/convert`](/docs/convert/documents)         | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need                               |
 | `.doc`, `.xls`, `.ppt`, `.rtf` and other office formats     | [LibreOffice](/docs/libreoffice/convert)                      | -                                                                                                             |
 | A screenshot to take                                        | [Chromium](/docs/chromium/screenshot-url)                     | -                                                                                                             |
 
 ## What each one gives you
 
-|                                                                    | Built in                                             | Chromium                           | LibreOffice                            |
-| :----------------------------------------------------------------- | :--------------------------------------------------- | :--------------------------------- | :------------------------------------- |
-| Speed                                                              | The fastest, large sheets aside                      | Slower                             | Slower, faster on large sheets         |
-| Office files look as in                                            | Word, Excel, PowerPoint                              | -                                  | LibreOffice                            |
-| Conversions at once                                                | One document per CPU, and at least two               | Up to 6 pages, depending on memory | One document                           |
-| [Docker images](/docs/getting-started/installation#image-variants) | All, `-slim` included                                | Full and `-chromium`               | Full and `-libreoffice`                |
-| JavaScript                                                         | No                                                   | Yes                                | No                                     |
-| CSS                                                                | What print pages use                                 | All of Chromium's                  | No                                     |
-| Office formats                                                     | `.docx`, `.xlsx`, `.pptx`, OpenDocument              | None                               | Over a hundred                         |
-| Says what the PDF lacks                                            | Yes, in [warnings](/docs/reference/headers#warnings) | Only missing fonts and split pages | Only missing fonts and shrunk pictures |
-| `stages`                                                           | Yes                                                  | Yes                                | Yes                                    |
+|                                                                    | Built in                                             | Chromium                           | LibreOffice                                                   |
+| :----------------------------------------------------------------- | :--------------------------------------------------- | :--------------------------------- | :------------------------------------------------------------ |
+| Speed                                                              | The fastest                                          | Slower                             | Slower, except [on large sheets with few CPUs](#large-sheets) |
+| Office files look as in                                            | Word, Excel, PowerPoint                              | -                                  | LibreOffice                                                   |
+| Conversions at once                                                | One document per CPU, and at least two               | Up to 6 pages, depending on memory | One document                                                  |
+| [Docker images](/docs/getting-started/installation#image-variants) | All, `-slim` included                                | Full and `-chromium`               | Full and `-libreoffice`                                       |
+| JavaScript                                                         | No                                                   | Yes                                | No                                                            |
+| CSS                                                                | What print pages use                                 | All of Chromium's                  | No                                                            |
+| Office formats                                                     | `.docx`, `.xlsx`, `.pptx`, OpenDocument              | None                               | Over a hundred                                                |
+| Says what the PDF lacks                                            | Yes, in [warnings](/docs/reference/headers#warnings) | Only missing fonts and split pages | Only missing fonts and shrunk pictures                        |
+| `stages`                                                           | Yes                                                  | Yes                                | Yes                                                           |
 
-On nine test documents, one conversion took 3 to 35 ms with the built-in converter, and 24 to 102 ms with Chromium or LibreOffice. With eight requests at a time, the built-in converter made 65 to 366 PDFs a second, and the others 8 to 32. For a sheet of more than a few hundred rows, LibreOffice is faster. Measure your own documents: the gain depends on them.
+On nine test documents, one conversion took 3 to 35 ms with the built-in converter, and 24 to 102 ms with Chromium or LibreOffice. With eight requests at a time, the built-in converter made 65 to 366 PDFs a second, and the others 8 to 32. Measure your own documents: the gain depends on them.
+
+### Large sheets
+
+The built-in converter uses up to three CPUs on one spreadsheet, so its speed depends on the container. One conversion of an Excel file took:
+
+| Rows   | Built in, 4 CPUs | Built in, 1 CPU | LibreOffice |
+| :----- | :--------------- | :-------------- | :---------- |
+| 500    | 37 ms            | 39 ms           | 62 ms       |
+| 2,000  | 132 ms           | 206 ms          | 165 ms      |
+| 20,000 | 1.1 s            | 2.1 s           | 1.3 s       |
+| 64,000 | 3.6 s            | 7.0 s           | 4.2 s       |
+
+With one or two CPUs and sheets of several thousand rows, use LibreOffice if speed matters most.
 
 ## Try the built-in one first
 
