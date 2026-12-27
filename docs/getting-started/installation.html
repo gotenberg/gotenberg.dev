@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.f8394f48.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.6d8930ac.js" defer="defer"></script>
 <script src="/assets/js/main.5e61ec03.js" defer="defer"></script>
 </head>
 <body>
@@ -28,7 +28,7 @@
 <p>The API listens on <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer" class="">http://localhost:3000</a>, and Docker publishes the port on every network interface. To keep it on your machine, pass <code>-p &quot;127.0.0.1:3000:3000&quot;</code> instead.</p>
 <p>The <code>9</code> tag follows the latest 9.x release. In production, pin an exact release, such as <code>gotenberg/gotenberg:9.17.1</code>.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="image-variants">Image variants<a href="#image-variants" class="hash-link" aria-label="Direct link to Image variants" title="Direct link to Image variants" translate="no">​</a></h2>
-<p>Every image processes PDFs, and converts documents, HTML and Markdown itself, through <a class="" href="/docs/convert/documents"><code>/forms/convert</code></a>. Pick by what you need on top:</p>
+<p>Every image processes PDFs, draws their pages as images, and converts documents, HTML and Markdown itself, through <a class="" href="/docs/convert/documents"><code>/forms/convert</code></a>. Pick by what you need on top:</p>
 <table><thead><tr><th style="text-align:left">Image</th><th style="text-align:left">Adds</th></tr></thead><tbody><tr><td style="text-align:left"><code>gotenberg/gotenberg:9</code></td><td style="text-align:left">Chromium and LibreOffice</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-chromium</code></td><td style="text-align:left">Chromium: URLs, JavaScript and screenshots</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-libreoffice</code></td><td style="text-align:left">LibreOffice: over a hundred formats</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-slim</code></td><td style="text-align:left">Nothing</td></tr></tbody></table>
 <p>All four run on amd64, arm64, arm/v7, 386 and ppc64le. Each also has a variant for <a href="#aws-lambda" class="">AWS Lambda</a>, on amd64 and arm64, and one for <a href="#cloud-run" class="">Cloud Run</a>, on amd64: add <code>-aws-lambda</code> or <code>-cloudrun</code> to the tag, as in <code>gotenberg/gotenberg:9-slim-aws-lambda</code> or <code>gotenberg/gotenberg:9-cloudrun</code>.</p>
 <p>The slim image is a quarter of the size of the full one, starts in under a second and runs in 512 MB of memory: it suits serverless functions and containers that stop when idle.</p>
