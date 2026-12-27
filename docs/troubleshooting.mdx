@@ -169,7 +169,6 @@ FROM gotenberg/gotenberg:9
 USER root
 
 COPY fonts/*.ttf /usr/local/share/fonts/
-RUN fc-cache -f
 
 USER gotenberg
 ```
