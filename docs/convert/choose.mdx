@@ -6,14 +6,17 @@ sidebar_label: Choose a converter
 
 Start with the built-in converter, on the `/forms/convert` routes. Every [image](/docs/getting-started/installation#image-variants) has it, and it is the [fastest](#speed) on most documents. It draws Office files as Word, Excel and PowerPoint do.
 
-| You have                                                   | Start with                                                    | Move to                                                                                            |
-| :--------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
-| HTML made for print: an invoice, a letter, a report        | [Built in: `/forms/convert/html`](/docs/convert/html)         | [Chromium](/docs/chromium/convert-html) for JavaScript, or CSS the built-in converter doesn't draw |
-| Markdown                                                   | [Built in: `/forms/convert/markdown`](/docs/convert/markdown) | [Chromium](/docs/chromium/convert-markdown), when your `index.html` needs JavaScript               |
-| A web page at a URL                                        | [Chromium](/docs/chromium/convert-url)                        | -                                                                                                  |
-| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures | [Built in: `/forms/convert`](/docs/convert/documents)         | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need                    |
-| `.doc`, `.xls`, `.ppt`, `.rtf` and other office formats    | [LibreOffice](/docs/libreoffice/convert)                      | -                                                                                                  |
-| A screenshot to take                                       | [Chromium](/docs/chromium/screenshot-url)                     | -                                                                                                  |
+| You have                                                   | Start with                                                                        | Move to                                                                                            |
+| :--------------------------------------------------------- | :-------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| HTML made for print: an invoice, a letter, a report        | [Built in: `/forms/convert/html`](/docs/convert/html)                             | [Chromium](/docs/chromium/convert-html) for JavaScript, or CSS the built-in converter doesn't draw |
+| Markdown                                                   | [Built in: `/forms/convert/markdown`](/docs/convert/markdown)                     | [Chromium](/docs/chromium/convert-markdown), when your `index.html` needs JavaScript               |
+| A web page at a URL                                        | [Chromium](/docs/chromium/convert-url)                                            | -                                                                                                  |
+| Word, Excel, PowerPoint, OpenDocument, CSV, text, pictures | [Built in: `/forms/convert`](/docs/convert/documents)                             | [LibreOffice](/docs/libreoffice/convert), when the PDF lacks something you need                    |
+| `.doc`, `.xls`, `.ppt`, `.rtf` and other office formats    | [LibreOffice](/docs/libreoffice/convert)                                          | -                                                                                                  |
+| A web page to capture as a browser shows it                | [Chromium screenshot](/docs/chromium/screenshot-url)                              | -                                                                                                  |
+| A document to preview as images                            | [Built in](/docs/convert/documents#preview-the-first-page), with a `render` stage | [LibreOffice](/docs/libreoffice/convert#preview-the-first-page), for the formats only it reads     |
+
+A screenshot is one image of a web page, with its screen styles and its scripts. [`render`](/docs/pdf/render) draws the pages of a PDF, one image each. For a PDF you already have, call `/forms/pdf/render`.
 
 ## Check the result
 
