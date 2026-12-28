@@ -796,6 +796,12 @@
           "type": "string",
           "default": "all",
           "description": "The name the PDF lists the file under. `/forms/pdf/attachments` lists them; a name it doesn't list answers 400."
+        },
+        {
+          "name": "dropPdf",
+          "type": "boolean",
+          "default": "false",
+          "description": "In a list of stages: leaves the PDF out of the answer, which then holds only the attached files. On its own route, the stage never returns the PDF."
         }
       ],
       "example": {
@@ -844,6 +850,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Adds the text of annotations, such as comments and free-text boxes."
+        },
+        {
+          "name": "dropPdf",
+          "type": "boolean",
+          "default": "false",
+          "description": "In a list of stages: leaves the PDF out of the answer, which then holds only the text. On its own route, the stage never returns the PDF."
         }
       ],
       "example": {
@@ -1169,6 +1181,12 @@
           "type": "integer",
           "default": "100",
           "description": "The JPEG quality, from 1 to 100. With `png`, it answers 400."
+        },
+        {
+          "name": "dropPdf",
+          "type": "boolean",
+          "default": "false",
+          "description": "In a list of stages: leaves the PDF out of the answer, which then holds only the images. On its own route, the stage never returns the PDF."
         }
       ],
       "example": {

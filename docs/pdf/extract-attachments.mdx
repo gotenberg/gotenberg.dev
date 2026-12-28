@@ -39,6 +39,15 @@ The files extracted by one request can total 256 MiB by default, or 100 times th
 
 ## Extract after other stages
 
-`extract-attachments` comes last in a list of stages, and can't follow `render`. On its own, it answers the files only. After other stages, the answer is a ZIP with the PDF and its files.
+`extract-attachments` comes last in a list of stages, and can't follow `render`. On its own, it answers the files only. After other stages, or after a conversion, the answer is a ZIP with the PDF and its files. `dropPdf` leaves the PDF out. This request returns the file attached to an email:
+
+<Request
+  route="/forms/convert"
+  files={["email.eml"]}
+  stages={[{ op: "extract-attachments", dropPdf: true }]}
+  output="email.eml_stock.csv"
+/>
+
+An attached file that is itself a PDF stays in the answer.
 
 <AsStage op="extract-attachments" />

@@ -43,7 +43,7 @@ On Cloud Run, HTTP/1 requests stop at 32MB: use HTTP/2. On AWS Lambda, requests 
 
 ### 422, past a limit
 
-Split the document, or [raise the limit](/docs/operate/limits#memory) the message names. The document is valid, but passes a limit, such as the memory it may take: sending it again as is fails again. For LibreOffice, see [LibreOffice ran out of memory](#422-unprocessable-entity).
+Do what the message says: split the document, [raise the limit](/docs/operate/limits#built-in-conversions) it names, or remove `singlePage` when the content is longer than the longest PDF page. The document is valid, but passes a limit, such as the memory it may take: sending it again as is fails again. For LibreOffice, see [LibreOffice ran out of memory](#422-unprocessable-entity).
 
 ### 429 Too Many Requests
 
@@ -158,6 +158,16 @@ Send its password in the `password` field. A missing or wrong password answers 4
 ### The fonts look wrong
 
 Gotenberg draws a font the image lacks with a substitute, on every converter, so lines may break elsewhere. The answer then lists `missing-fonts` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), and Gotenberg's logs name the fonts. [Install them](#install-fonts) to fix it. [`failOnMissingFonts`](/docs/libreoffice/convert#fail-on-missing-fonts) fails the request instead.
+
+For Office files, `/forms/convert` first takes the next font the document names, then the free font with the closest widths:
+
+- Carlito for Calibri Light, Aptos Display and Gill Sans MT
+- DejaVu Sans for Verdana
+- DejaVu Sans Mono for Consolas
+- Liberation Sans for Aptos and Segoe UI
+- P052 for Book Antiqua
+
+These fonts still count as missing, since their lines may break elsewhere. So do Wingdings, Webdings and Symbol: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don't count.
 
 ### Install fonts
 

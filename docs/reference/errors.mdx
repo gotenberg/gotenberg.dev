@@ -74,7 +74,12 @@ The password for the document 'report.docx' is incorrect. Check the 'password' f
 LibreOffice could not read the document 'report.docx'. Ensure the file is not corrupted and that its extension matches its actual format.
 ```
 
-The `/forms/convert` routes start the last message with `Gotenberg` instead of `LibreOffice`.
+The `/forms/convert` routes start the last message with `Gotenberg` instead of `LibreOffice`. An encrypted email and a copy-protected book have no password to send:
+
+```text
+The email 'message.eml' is encrypted. Open it in the mail application of its recipient, and send a decrypted copy.
+The book 'book.epub' is copy-protected. Send a copy without protection.
+```
 
 ### Files and URLs
 
@@ -172,7 +177,9 @@ On the `/forms/convert` routes, an undamaged document past a limit answers 422:
 
 ```text
 The document 'report.docx' takes too much memory to convert. Convert a smaller document, reduce its pictures, or give the server more memory: --convert-max-memory (env CONVERT_MAX_MEMORY), now 1GiB
-The document 'data.csv' is too large to convert: source exceeds 16777216 bytes. Split it into smaller documents
+The document 'data.csv' is too large to convert: source exceeds 16777216 bytes. Split it into smaller documents, or raise --convert-max-memory (env CONVERT_MAX_MEMORY), now 1GiB
+The document 'log.txt' makes a PDF of too many pages: more than 10000. Split it into smaller documents, or raise --convert-max-memory (env CONVERT_MAX_MEMORY), now 1GiB
+The document 'index.html' is too large to convert: the content of a single page is longer than 1048576 points, the longest page. Split it into smaller documents, or remove the 'singlePage' form field
 ```
 
 When LibreOffice runs out of memory, the answer is 422. A request over the size limit answers 413:

@@ -409,27 +409,27 @@ Only `optimize`, `render`, `extract-attachments` and `extract-text` may follow `
 
 ### Preview the first page
 
-The `render` stage draws pages as images:
+The `render` stage draws pages as images, and `dropPdf` leaves the PDF out of the answer:
 
 <Request
   route="/forms/libreoffice/convert"
   files={["report.docx"]}
-  stages={[{ op: "render", pages: "1", dpi: 72 }]}
-  output="report.zip"
+  stages={[{ op: "render", pages: "1", dpi: 72, dropPdf: true }]}
+  output="report.docx_1.png"
 />
 
-The ZIP holds `report.docx.pdf` and a thumbnail of its first page, `report.docx_1.png`.
+The answer is the image of the first page. Without `dropPdf`, it is a ZIP that also holds `report.docx.pdf`.
 
 ### Get the document as Markdown
 
 <Request
   route="/forms/libreoffice/convert"
   files={["report.docx"]}
-  stages={[{ op: "extract-text", format: "markdown" }]}
-  output="report.zip"
+  stages={[{ op: "extract-text", format: "markdown", dropPdf: true }]}
+  output="report.docx.md"
 />
 
-The ZIP holds `report.docx.pdf` and `report.docx.md`. To keep headings, lists and tables in the Markdown, LibreOffice exports a tagged PDF, whatever `nativeTaggedPdf` says. See [`extract-text`](/docs/pdf/extract-text#extract-as-markdown).
+To keep headings, lists and tables in the Markdown, LibreOffice exports a tagged PDF, whatever `nativeTaggedPdf` says. See [`extract-text`](/docs/pdf/extract-text#extract-as-markdown).
 
 ## Formats
 

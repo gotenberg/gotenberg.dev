@@ -48,7 +48,7 @@ A page with scripts still converts, without running them. The [`Gotenberg-Warnin
   output="invoice.pdf"
 />
 
-The PDF page takes its width from `paperSize` or the `@page` rule. When the rule sets the size, the PDF page is at least as tall as the rule says. `singlePage` doesn't combine with `pages`, the field that selects pages.
+The PDF page takes its width from `paperSize` or the `@page` rule. When the rule sets the size, the PDF page is at least as tall as the rule says. `singlePage` doesn't combine with `pages`, the field that selects pages. Content longer than 1,048,576 points, the longest PDF page, answers 422: remove `singlePage`.
 
 ## Add a header and a footer
 

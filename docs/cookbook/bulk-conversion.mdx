@@ -33,7 +33,7 @@ A ZIP of `annex.docx.pdf` and `report.docx.pdf`.
 ## Variations
 
 - One PDF: add `stages: [{"op": "merge"}]`.
-- Older formats, such as `.doc` or `.rtf`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert). It converts the documents one after the other.
+- Older formats, such as `.doc` or `.xls`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert). It converts the documents one after the other.
 - Large folders: a request must finish within [`--api-timeout`](/docs/configuration#api-timeout), 30 seconds by default. Split the folder into several requests, and spread them over several containers: see [Run in production](/docs/operate/production).
 - No waiting: add the [webhook headers](/docs/webhook-download), and Gotenberg uploads the ZIP when it's done.
 - Files on a server: list them in [`downloadFrom`](/docs/getting-started/requests#download-files) instead of uploading.

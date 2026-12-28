@@ -6,7 +6,7 @@ sidebar_label: Convert documents
 
 import Extensions from "@site/src/components/documentation/Extensions";
 
-Converts Word, Excel, PowerPoint, OpenDocument, CSV, text and picture files to PDF without LibreOffice, so every [image](/docs/getting-started/installation#image-variants) has this route, `-slim` included.
+Converts Word, Excel, PowerPoint, OpenDocument, RTF, CSV and text files, emails, EPUB books and pictures to PDF without LibreOffice, so every [image](/docs/getting-started/installation#image-variants) has this route, `-slim` included.
 
 <Endpoint path="/forms/convert" />
 
@@ -29,20 +29,20 @@ Several documents, in any mix of formats, give one PDF each in a ZIP. A `merge` 
 
 ## Preview the first page
 
-A `render` [stage](/docs/pdf/pipe) draws pages as images:
+A `render` [stage](/docs/pdf/pipe) draws pages as images, and `dropPdf` leaves the PDF out of the answer:
 
 <Request
   route="/forms/convert"
   files={["report.docx"]}
-  stages={[{ op: "render", pages: "1", dpi: 72 }]}
-  output="report.zip"
+  stages={[{ op: "render", pages: "1", dpi: 72, dropPdf: true }]}
+  output="report.docx_1.png"
 />
 
-The ZIP holds `report.docx.pdf` and an image of its first page, `report.docx_1.png`.
+The answer is the image of the first page. Several images come back in a ZIP. Without `dropPdf`, the ZIP holds the PDF too.
 
 ## Pick a converter
 
-The built-in converter draws Office files as Word, Excel and PowerPoint do. It is faster than LibreOffice, except [on large sheets with few CPUs](/docs/convert/choose#large-sheets). `.doc`, `.xls`, `.ppt` and `.rtf` need [the LibreOffice route](/docs/libreoffice/convert). Neither converter draws every feature of every format, so compare both on your own documents. [Choose a converter](/docs/convert/choose#switch-from-libreoffice) lists what changes in the request.
+The built-in converter draws Office files as Word, Excel and PowerPoint do. It is faster than LibreOffice, except [on large sheets with few CPUs](/docs/convert/choose#large-sheets). `.doc`, `.xls` and `.ppt` need [the LibreOffice route](/docs/libreoffice/convert). Neither converter draws every feature of every format, so compare both on your own documents. [Choose a converter](/docs/convert/choose#switch-from-libreoffice) lists what changes in the request.
 
 ## Read the warnings
 
@@ -59,7 +59,9 @@ Gotenberg-Warnings: missing-fonts: some fonts are not installed and others repla
 
 [Warnings](/docs/reference/headers#warnings) lists the codes, and Gotenberg's logs give the details. For a missing font, [install it](/docs/troubleshooting#install-fonts).
 
-Two fields turn a loss into an error. `failOnMissingFonts` answers 409 for a missing font. `failOnLimitReached` answers 422 for content past [a limit](/docs/operate/limits#built-in-conversions). Without it, Gotenberg reduces that content, and answers 422 only if the document is still past the limit.
+Two fields turn a warning into an error. `failOnMissingFonts` answers 409 for a missing font. `failOnLimitReached` answers 422 when [a limit](/docs/operate/limits#built-in-conversions) makes Gotenberg draw something simpler, such as a huge picture at a lower resolution.
+
+Gotenberg converts the whole document or fails: a document past a limit answers 422, and the message says how to fix it.
 
 ## Set the page size
 
@@ -70,13 +72,13 @@ Two fields turn a loss into an error. `failOnMissingFonts` answers 409 for a mis
   output="report.pdf"
 />
 
-Gotenberg lays out a text document and a spreadsheet again to fit the paper. A slide or a picture shrinks to fit it. `paperSize` keeps the orientation of each page, unless [`landscape`](#landscape) sets it.
+Gotenberg lays out text documents, spreadsheets, emails and books again to fit the paper. A slide or a picture shrinks to fit it. `paperSize` keeps the orientation of each page, unless [`landscape`](#landscape) sets it.
 
-Without a paper field, each document keeps its own page size. A Word document that names none prints on Letter. A spreadsheet, a `.csv` or a `.txt` file that names none prints on A4, or on Letter when `locale` is a country that uses it, such as `en-US`.
+Without a paper field, each document keeps its own page size. A Word or an RTF document that names none prints on Letter. A spreadsheet, a `.csv` file, a `.txt` file or an email that names none prints on A4, or on Letter when `locale` is a country that uses it, such as `en-US`. A book prints on A4.
 
 ## Set the margins
 
-`marginTop`, `marginBottom`, `marginLeft` and `marginRight` replace the margins of a text document or a spreadsheet:
+`marginTop`, `marginBottom`, `marginLeft` and `marginRight` replace the margins of a text document, a spreadsheet, an email or a book:
 
 <Request
   route="/forms/convert"
@@ -85,7 +87,7 @@ Without a paper field, each document keeps its own page size. A Word document th
   output="report.pdf"
 />
 
-A side you leave out keeps the document's own margin, or 0.39 inches in a `.txt` file. `0` removes a margin. Headers, footers, mirrored margins and gutters follow the [same rules](/docs/libreoffice/convert#set-the-margins) as on the LibreOffice route. A presentation or a picture has no margins: without a text document or a spreadsheet in the request, the fields answer 400.
+A side you leave out keeps the document's own margin, or 0.39 inches in a `.txt` file, an email or a book. `0` removes a margin. Headers, footers, mirrored margins and gutters follow the [same rules](/docs/libreoffice/convert#set-the-margins) as on the LibreOffice route. A presentation or a picture has no margins: a request with nothing else answers 400 to these fields.
 
 ## Print a workbook
 
@@ -142,6 +144,8 @@ Lines and headings also work with `singlePage`; `repeatRows` answers 400 with it
 
 The PDF shows the results a workbook stores. Libraries such as openpyxl and XlsxWriter don't compute them, and mark the workbook to be computed when it opens: Gotenberg computes it without any field. [`recalculate`](#recalculate) computes any other workbook again.
 
+A formula without a stored result is computed as Excel does, table references such as `Table1[Amount]` included. One that Gotenberg can't compute, or an array formula that fills several cells, prints blank, and the answer [warns](#read-the-warnings) with `content-unsupported`.
+
 ## Print a CSV file
 
 Gotenberg finds the separator of a `.csv` file. A first line such as `sep=;`, which Excel reads too, names it and doesn't print. [`csvSeparators`](#csvSeparators) wins over both.
@@ -159,9 +163,35 @@ The fields for spreadsheets above apply too, except `sheets`, `exportHiddenSheet
 
 Gotenberg reads a `.csv`, `.tsv` or `.txt` file with the encoding its byte order mark names, or as UTF-8. Otherwise, it uses the Windows code page of `locale`, such as Windows-1250 for `cs-CZ`. When none fits, it reads the file as Windows-1252, for Western European languages, and the answer [warns](#read-the-warnings) with `encoding-guessed`: check the accents, or send the file's `locale`.
 
+## Convert an email
+
+`.eml` is the format most mail applications save, and `.msg` the one of Outlook:
+
+<Request route="/forms/convert" files={["email.eml"]} output="email.pdf" />
+
+The first page starts with the subject, the sender, the recipients, the date and the names of the attached files, in the language of [`locale`](#locale). Then comes the body, with the pictures the email carries. Each forwarded email starts on a new page.
+
+- The PDF embeds the attached files. [`/forms/pdf/attachments`](/docs/pdf/attachments) lists them, and an [`extract-attachments`](/docs/pdf/extract-attachments#extract-after-other-stages) stage returns them.
+- Gotenberg loads no picture from the network, because that would tell the sender the email was opened. The answer [warns](#read-the-warnings) with `resource-no-network`.
+- An encrypted email answers 400: send a decrypted copy. A signed one converts, and Gotenberg doesn't check its signature.
+
+## Convert a book
+
+An `.epub` file prints with its cover first and each chapter on a new page. Its table of contents becomes the bookmarks:
+
+<Request
+  route="/forms/convert"
+  files={["book.epub"]}
+  fields={{ paperSize: "A5" }}
+  output="book.pdf"
+  run={false}
+/>
+
+Scripts, sound and video are left out, and so are pictures on the network. A copy-protected book answers 400.
+
 ## Print a text document on one page {#print-a-text-document-on-one-page}
 
-`singlePage` also prints a Word or OpenDocument text on one page, for reading on a screen:
+`singlePage` also prints a Word, OpenDocument or RTF text, or an email, on one page, for reading on a screen:
 
 <Request
   route="/forms/convert"
@@ -169,6 +199,8 @@ Gotenberg reads a `.csv`, `.tsv` or `.txt` file with the encoding its byte order
   fields={{ singlePage: true }}
   output="report.pdf"
 />
+
+A PDF page is at most 1,048,576 points tall, about 370 meters. Longer content answers 422: remove `singlePage`.
 
 ## Show tracked changes
 
@@ -238,7 +270,7 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-[Run stages](/docs/pdf/pipe) lists what else can run on the PDF.
+PDF/A-2b keeps only the attached files that are PDF/A themselves. For an email whose attachments matter, [use PDF/A-3b](/docs/pdf/remediate#keep-the-attached-files). [Run stages](/docs/pdf/pipe) lists what else can run on the PDF.
 
 ## Formats
 

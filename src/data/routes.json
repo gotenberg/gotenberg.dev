@@ -135,7 +135,7 @@
       "group": "convert",
       "method": "POST",
       "path": "/forms/convert",
-      "summary": "Converts Word, Excel, PowerPoint, OpenDocument, CSV, text and picture files to PDF, without LibreOffice.",
+      "summary": "Converts Word, Excel, PowerPoint, OpenDocument, RTF, CSV and text files, emails, EPUB books and pictures to PDF, without LibreOffice.",
       "to": "/docs/convert/documents",
       "input": [
         {
@@ -1160,7 +1160,7 @@
       {
         "name": "paperSize",
         "type": "string",
-        "description": "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. It wins over the document's own size. Each page keeps its orientation, unless `landscape` sets it. A slide or a picture shrinks to fit the paper, centered, and never grows. Without it, a document keeps its own size; one that names none prints on Letter for Word, else on the paper of `locale`.",
+        "description": "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. It wins over the document's own size. Each page keeps its orientation, unless `landscape` sets it. A slide or a picture shrinks to fit the paper, centered, and never grows. Without it, a document keeps its own size; one that names none prints on Letter for a Word or an RTF file, else on the paper of `locale`.",
         "descriptions": {
           "convert-page": "`A0`, `A1`, `A2`, `A3`, `A4`, `A5`, `B4`, `B5`, `Letter`, `Legal` or `Tabloid`, in any case, for every page. It wins over the size of the page's CSS `@page` rule, unless `preferCssPageSize` is `true`. Without it, that rule sets the size, or Letter when there is none."
         }
@@ -1189,7 +1189,7 @@
         "name": "singlePage",
         "type": "boolean",
         "default": "false",
-        "description": "Prints a text document, or each sheet of a spreadsheet, on one page as tall as its content. A text document keeps its width and margins, and can't take `pages`. A sheet also sets the page's width, so it can't take a paper size or `landscape`. It has only the margins you send, which make the page larger. A `.txt` file and a presentation don't take this field.",
+        "description": "Prints a text document, an email, or each sheet of a spreadsheet, on one page as tall as its content. A text document or an email keeps its width and margins, and can't take `pages`. A sheet also sets the page's width, so it can't take a paper size or `landscape`. It has only the margins you send, which make the page larger. A `.txt` file, a book and a presentation don't take this field.",
         "descriptions": {
           "convert-page": "Prints everything on one page, as tall as its content. The page keeps its width and its margins. It doesn't combine with `pages`."
         }
@@ -1218,7 +1218,7 @@
         "name": "failOnLimitReached",
         "type": "boolean",
         "default": "false",
-        "description": "Answers 422 when a limit would reduce or drop something: a picture's resolution, a picture, or the accessibility tags of a huge document. `false` converts with what fits and lists `limit-reached` in `Gotenberg-Warnings`. A `render` or `flatten-transparency` stage answers 400 instead of 422."
+        "description": "Answers 422 when a limit would make Gotenberg draw something simpler, such as a huge picture at a lower resolution, or leave out the accessibility tags of a huge document. `false` converts all the same and lists `limit-reached` in `Gotenberg-Warnings`. A `render` or `flatten-transparency` stage answers 400 instead of 422."
       }
     ],
     "convert-document": [
@@ -1230,7 +1230,7 @@
       {
         "name": "locale",
         "type": "string",
-        "description": "A language and region, such as `de-DE`, for the number and date formats of an Office, OpenDocument, CSV or TSV file that states none. It also picks the paper of a document that names no size, text files included: Letter for `en-US`, A4 for most others and without it. `paperSize` overrides that paper. For a `.csv`, `.tsv` or `.txt` file that is not UTF-8, its language also picks the encoding."
+        "description": "A language and region, such as `de-DE`, for the number and date formats of an Office, OpenDocument, RTF, CSV or TSV file that states none, and for the header of an email. It also picks the paper of a document that names no size, text files and emails included: Letter for `en-US`, A4 for most others and without it. `paperSize` overrides that paper. For a `.csv`, `.tsv` or `.txt` file that is not UTF-8, its language also picks the encoding."
       },
       {
         "name": "exportFormFields",
@@ -1294,22 +1294,22 @@
       {
         "name": "marginTop",
         "type": "length",
-        "description": "Text documents and spreadsheets: the top margin, from the edge of the page to the content. Without it, the document keeps its own, and a `.txt` file takes `0.39in`; `0` removes it. Margins that leave no room on a page answer 400. See [Set the margins](/docs/convert/documents#set-the-margins)."
+        "description": "Text documents, spreadsheets, emails and books: the top margin, from the edge of the page to the content. Without it, the document keeps its own, and a `.txt` file, an email or a book takes `0.39in`; `0` removes it. Margins that leave no room on a page answer 400. See [Set the margins](/docs/convert/documents#set-the-margins)."
       },
       {
         "name": "marginBottom",
         "type": "length",
-        "description": "Text documents and spreadsheets: the bottom margin, from the edge of the page to the content."
+        "description": "Text documents, spreadsheets, emails and books: the bottom margin, from the edge of the page to the content."
       },
       {
         "name": "marginLeft",
         "type": "length",
-        "description": "Text documents and spreadsheets: the left margin, from the edge of the page to the content. It replaces a gutter on that side. In a document with mirrored margins, it is the inside one."
+        "description": "Text documents, spreadsheets, emails and books: the left margin, from the edge of the page to the content. It replaces a gutter on that side. In a document with mirrored margins, it is the inside one."
       },
       {
         "name": "marginRight",
         "type": "length",
-        "description": "Text documents and spreadsheets: the right margin, from the edge of the page to the content. In a document with mirrored margins, it is the outside one."
+        "description": "Text documents, spreadsheets, emails and books: the right margin, from the edge of the page to the content. In a document with mirrored margins, it is the outside one."
       },
       {
         "section": "spreadsheet",
@@ -1743,7 +1743,7 @@
     {
       "status": 422,
       "groups": ["libreoffice", "convert"],
-      "description": "The document is valid but past a limit, so the same request fails again. The message says which limit. With LibreOffice, it went past [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) or, without that flag, brought the container close to its memory limit: convert it in parts with `pagesPerExport`, or shrink its pictures with `downscaleImagesTo`. On the `/forms/convert` routes, it needs more than [`--convert-max-memory`](/docs/configuration#convert-max-memory), is too large to read, makes too large a PDF, or, with `failOnLimitReached`, would come out reduced."
+      "description": "The document is valid but past a limit, so the same request fails again. The message says which limit. With LibreOffice, it went past [`--libreoffice-max-memory`](/docs/configuration#libreoffice-max-memory) or, without that flag, brought the container close to its memory limit: convert it in parts with `pagesPerExport`, or shrink its pictures with `downscaleImagesTo`. On the `/forms/convert` routes, it needs more than [`--convert-max-memory`](/docs/configuration#convert-max-memory) or passes [another limit](/docs/operate/limits#built-in-conversions), such as the number of pages, or, with `failOnLimitReached`, part of it would come out simpler."
     },
     {
       "status": 429,
@@ -1767,6 +1767,7 @@
     "odt",
     "ott",
     "fodt",
+    "rtf",
     "xlsx",
     "xlsm",
     "xltx",
@@ -1796,6 +1797,14 @@
     "tiff",
     "jp2",
     "ico",
-    "svg"
+    "svg",
+    "svgz",
+    "emf",
+    "wmf",
+    "emz",
+    "wmz",
+    "eml",
+    "msg",
+    "epub"
   ]
 }

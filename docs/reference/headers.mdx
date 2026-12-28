@@ -25,36 +25,38 @@ Gotenberg-Warnings: missing-fonts: some fonts are not installed and others repla
 
 To read it in a program, split the header at `, `, then each entry at its first `: `. Test the code, not the text after it, which may change. New codes may come with a minor release: ignore the ones you don't know.
 
-| Code                         | Meaning                                                                                                                                   |
-| :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| `missing-fonts`              | A font the document uses is not on the server. Another font replaces it.                                                                  |
-| `font-not-loaded`            | A font the document carries, or its CSS names, does not load.                                                                             |
-| `missing-glyph`              | No font has a character. It prints as an empty box, or blank for an emoji.                                                                |
-| `text-not-laid-out`          | A text could not be laid out, and is left out.                                                                                            |
-| `css-unsupported`            | A CSS rule this route does not apply.                                                                                                     |
-| `css-invalid`                | A CSS value that is not valid.                                                                                                            |
-| `resource-refused`           | A style sheet, a picture or a font at a place the page may not read.                                                                      |
-| `resource-http-status`       | A server answered a resource with an error status.                                                                                        |
-| `resource-failed`            | A resource that does not exist, does not load, or that an [outbound rule](/docs/operate/outbound) refuses.                                |
-| `script-not-run`             | The page has scripts, which only [Chromium](/docs/chromium/convert-html) runs.                                                            |
-| `picture-format-unsupported` | A picture in a format Gotenberg does not read. It is left out.                                                                            |
-| `picture-missing`            | A picture the document links to, but does not hold.                                                                                       |
-| `picture-unreadable`         | A picture that is damaged, or too large to decode. It is left out.                                                                        |
-| `image-reduced`              | A large image is drawn at a lower resolution.                                                                                             |
-| `not-tagged`                 | `autotag` could not tag a PDF, which stays without tags.                                                                                  |
-| `pictures-downscaled`        | LibreOffice route: `downscaleImagesTo` shrank pictures.                                                                                   |
-| `pictures-not-downscaled`    | LibreOffice route: `downscaleImagesTo` could not shrink a picture, which stays as it is.                                                  |
-| `chart-no-cache`             | A chart whose file does not store its values. Save the document again to store them.                                                      |
-| `part-malformed`             | A damaged part of the document, left out or drawn with defaults.                                                                          |
-| `form-widget-omitted`        | A form control prints as its text, as an empty frame, or not at all.                                                                      |
-| `form-field-omitted`         | A form control prints, but can't be filled in.                                                                                            |
-| `link-unresolved`            | A link to a place the document does not have. Its text prints.                                                                            |
-| `value-format-unsupported`   | A number, a date or a list numbering prints in a default format.                                                                          |
-| `page-setup-unsupported`     | A page size, a margin, a header or a footer prints otherwise, or a sheet takes more pages than `fitToPagesWide` or `fitToPagesTall` asks. |
-| `content-unsupported`        | Another feature of the document is left out or drawn simpler.                                                                             |
-| `single-page-split`          | Chromium routes: the content is too tall for the page of `singlePage`, and takes several.                                                 |
-| `encoding-guessed`           | A text or CSV file does not say its encoding, and Gotenberg read it as Windows-1252. Check its accents.                                   |
-| `limit-reached`              | Content past a limit is left out, cut short or drawn simpler.                                                                             |
+| Code                         | Meaning                                                                                                                                    |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing-fonts`              | A font the document uses is not on the server. Another font replaces it.                                                                   |
+| `font-not-loaded`            | A font the document carries, or its CSS names, does not load.                                                                              |
+| `missing-glyph`              | No font has a character. It prints as an empty box, or blank for an emoji.                                                                 |
+| `text-not-laid-out`          | A text could not be laid out, and is left out.                                                                                             |
+| `css-unsupported`            | A CSS rule this route does not apply.                                                                                                      |
+| `css-invalid`                | A CSS value that is not valid.                                                                                                             |
+| `resource-refused`           | A style sheet, a picture or a font at a place the page may not read.                                                                       |
+| `resource-http-status`       | A server answered a resource with an error status.                                                                                         |
+| `resource-failed`            | A resource that does not exist, does not load, or that an [outbound rule](/docs/operate/outbound) refuses.                                 |
+| `resource-no-network`        | A picture on the network, in an email or a book. Gotenberg leaves it out: loading it would tell the sender of an email that it was opened. |
+| `script-not-run`             | The page has scripts, which only [Chromium](/docs/chromium/convert-html) runs.                                                             |
+| `picture-format-unsupported` | A picture in a format Gotenberg does not read. It is left out.                                                                             |
+| `picture-missing`            | A picture the document links to, but does not hold.                                                                                        |
+| `picture-unreadable`         | A picture that is damaged, or too large to decode. It is left out.                                                                         |
+| `image-reduced`              | A large image is drawn at a lower resolution.                                                                                              |
+| `attachment-removed`         | `remediate` removed an attached file that [the PDF/A profile forbids](/docs/pdf/remediate#keep-the-attached-files).                        |
+| `not-tagged`                 | `autotag` could not tag a PDF, which stays without tags.                                                                                   |
+| `pictures-downscaled`        | LibreOffice route: `downscaleImagesTo` shrank pictures.                                                                                    |
+| `pictures-not-downscaled`    | LibreOffice route: `downscaleImagesTo` could not shrink a picture, which stays as it is.                                                   |
+| `chart-no-cache`             | A chart whose file does not store its values. Save the document again to store them.                                                       |
+| `part-malformed`             | A damaged part of the document, left out or drawn with defaults.                                                                           |
+| `form-widget-omitted`        | A form control prints as its text, as an empty frame, or not at all.                                                                       |
+| `form-field-omitted`         | A form control prints, but can't be filled in.                                                                                             |
+| `link-unresolved`            | A link to a place the document does not have. Its text prints.                                                                             |
+| `value-format-unsupported`   | A number, a date or a list numbering prints in a default format.                                                                           |
+| `page-setup-unsupported`     | A page size, a margin, a header or a footer prints otherwise, or a sheet takes more pages than `fitToPagesWide` or `fitToPagesTall` asks.  |
+| `content-unsupported`        | Another feature of the document is left out or drawn simpler.                                                                              |
+| `single-page-split`          | Chromium routes: the content is too tall for the page of `singlePage`, and takes several.                                                  |
+| `encoding-guessed`           | A text, CSV, HTML or Markdown file does not say its encoding, and Gotenberg read it as Windows-1252. Check its accents.                    |
+| `limit-reached`              | A limit made Gotenberg draw something simpler, or leave out the accessibility tags of a huge document.                                     |
 
 Gotenberg's logs give the details at warn level, such as the name of the font. The codes you can get depend on what runs:
 
@@ -62,6 +64,7 @@ Gotenberg's logs give the details at warn level, such as the name of the font. T
 - The [Chromium routes](/docs/chromium/convert-html#fail-on-missing-fonts): `missing-fonts`, and `single-page-split` for a PDF.
 - The [LibreOffice route](/docs/libreoffice/convert): `missing-fonts`, `pictures-downscaled` and `pictures-not-downscaled`.
 - The `autotag` stage: `not-tagged`.
+- The `remediate` stage: `attachment-removed`.
 - The `render` stage: `image-reduced` and `missing-glyph`.
 - The `flatten-transparency` stage: `image-reduced`, and `picture-unreadable` for a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels).
 

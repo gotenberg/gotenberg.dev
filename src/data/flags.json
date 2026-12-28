@@ -530,7 +530,7 @@
       "env": "CONVERT_MAX_MEMORY",
       "type": "size",
       "default": "1GiB",
-      "description": "Most memory one document of the /forms/convert routes may take while it is converted. Past it: 422. Give a size such as 448MiB or 2GiB"
+      "description": "Most memory one document of the /forms/convert routes may take while it is converted. Past it: 422. Above 1GiB, the most pages, the source, the PDF and the nesting of a document grow with it. Give a size such as 448MiB or 2GiB"
     },
     {
       "name": "convert-max-queue-size",
@@ -690,7 +690,7 @@
       "env": "LIBREOFFICE_PAGES_PER_EXPORT",
       "type": "int",
       "default": null,
-      "description": "Set the default of the pagesPerExport form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, which bounds the memory LibreOffice holds for pictures to one part. A document whose pictures fit --libreoffice-max-memory, or else the container's memory, exports in one part. 0 exports in one part"
+      "description": "Set the default of the pagesPerExport form field: a document of more pages exports in parts of that many pages, each from a fresh load, merged into one PDF, which bounds the memory LibreOffice holds for pictures to one part. A document whose pictures fit --libreoffice-max-memory, or else half of the container's memory, exports in one part. 0 exports in one part"
     },
     {
       "name": "libreoffice-restart-after",

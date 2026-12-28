@@ -51,11 +51,11 @@ For a web page or an office document, convert and extract in one request. When a
 <Request
   route="/forms/chromium/convert/url"
   fields={{ url: "https://example.com" }}
-  stages={[{ op: "extract-text", format: "markdown" }]}
-  output="example.zip"
+  stages={[{ op: "extract-text", format: "markdown", dropPdf: true }]}
+  output="example.md"
 />
 
-The ZIP holds the tagged PDF and its Markdown. The [wait options](/docs/chromium/convert-url#wait-for-the-page) let a page finish rendering first.
+`dropPdf` leaves the PDF out, so the answer is the Markdown alone. The [wait options](/docs/chromium/convert-url#wait-for-the-page) let a page finish rendering first.
 
 ## Choose what counts as text
 
@@ -72,6 +72,6 @@ Gotenberg recognizes no text in an image: a scanned page without a text layer re
 
 ## Extract after other stages
 
-`extract-text` comes last in a list of stages. On its own, it returns the text only. After other stages, or after a conversion, you get a ZIP with the PDF and its text.
+`extract-text` comes last in a list of stages. On its own, it returns the text only. After other stages, or after a conversion, you get a ZIP with the PDF and its text. Set `dropPdf` to get the text alone: one file as is, several in a ZIP.
 
 <AsStage op="extract-text" />

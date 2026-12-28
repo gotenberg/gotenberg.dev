@@ -3,8 +3,9 @@ id: upgrade
 title: Upgrade
 ---
 
-- From Gotenberg 9, read [From 9.16 to 9.17](#from-916-to-917). The [release notes](https://github.com/gotenberg/gotenberg/releases) cover the earlier versions.
-- From Gotenberg 8, read the whole page, that section included.
+- From Gotenberg 9.17, read [From 9.17 to 9.18](#from-917-to-918).
+- From Gotenberg 9.16, read [From 9.16 to 9.17](#from-916-to-917) too. The [release notes](https://github.com/gotenberg/gotenberg/releases) cover the earlier versions.
+- From Gotenberg 8, read the whole page, these sections included.
 
 Most upgrades from 8 rename fields, and move operations on the PDF, such as merging or stamping, into `stages`: a list that Gotenberg runs in order. A request that sends a field Gotenberg 9 moved, renamed or removed answers 400, and the message says where the field went:
 
@@ -369,3 +370,37 @@ Deprecated flags still work, and warn at startup. So do their environment variab
 | `--api-enable-basic-auth`, `--api-enable-oidc-auth`                                                                                                             | Keep them for now: they still turn authentication on                                                                                                                                                                                                                             |
 | `--log-std-enable-gcp-fields`                                                                                                                                   | `--log-std-format=gcp`                                                                                                                                                                                                                                                           |
 | `--api-start-timeout`, `--gotenberg-hide-banner`, `--gotenberg-build-debug-data`, `--webhook-retry-min-wait`, `--webhook-retry-max-wait`                        | Nothing: remove them                                                                                                                                                                                                                                                             |
+
+## From 9.17 to 9.18
+
+Requests keep their routes and fields, but some answer or print differently.
+
+### New files, new option
+
+- [`/forms/convert`](/docs/convert/documents) takes `.rtf`, `.eml`, `.msg`, `.epub`, `.emf`, `.wmf`, `.emz`, `.wmz` and `.svgz` files. They used to answer 400.
+- [`dropPdf`](/docs/pdf/render#render-after-other-stages), on the `render`, `extract-text` and `extract-attachments` stages, leaves the PDF out of the answer. One image comes back as is, without a ZIP.
+
+### Built-in conversions
+
+What prints differently:
+
+- Word, Excel and PowerPoint files print closer to Microsoft Office, so page breaks may move.
+- Calibri Light, Aptos, Verdana and other Office fonts print in [free fonts of close widths](/docs/troubleshooting#the-fonts-look-wrong). They used to print in Noto Sans or Noto Serif.
+- The symbols of Wingdings, Webdings and Symbol print as symbols. They used to print as letters.
+- An HTML or a Markdown file that is neither UTF-8 nor names its encoding is read as Windows-1252, and `Gotenberg-Warnings` lists `encoding-guessed`. Its accents used to come out wrong.
+- [Formulas without a stored result](/docs/convert/documents#compute-the-formulas) print their computed results. Many used to print blank.
+
+Answers that change:
+
+- Gotenberg no longer cuts a document at a limit. It converts all of it, or answers 422: see [Built-in conversions](/docs/operate/limits#built-in-conversions).
+- With `singlePage`, content longer than the longest PDF page answers 422. A web page used to come out cut, and a CSV file answered 500.
+- A document that uses Wingdings, Webdings or Symbol lists `missing-fonts` in `Gotenberg-Warnings`, except for the usual bullets of a Word list. With `failOnMissingFonts`, it answers 409.
+- Above `1GiB`, [`--convert-max-memory`](/docs/configuration#convert-max-memory) also raises the most pages, the size of the PDF, the size of the source and the nesting. These limits used to be fixed.
+
+### PDFs
+
+- `remediate` removes the attached files that the PDF/A profile forbids, and lists `attachment-removed` in `Gotenberg-Warnings`. They used to stay without `aggressive`, and `Gotenberg-Remediation-Residual` counted them. To keep them, use PDF/A-3 or `PDF/A-4f`: see [Keep the attached files](/docs/pdf/remediate#keep-the-attached-files).
+
+### LibreOffice
+
+- Gotenberg stops the processes that LibreOffice leaves running after each conversion. They used to pile up in the container.

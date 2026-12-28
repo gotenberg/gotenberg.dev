@@ -27,15 +27,16 @@ For a PDF, render its first page:
 
 ## Variations
 
-- A Word document: convert it and render in the same request. The answer is a ZIP with the PDF and `report.docx_1.png`:
+- A Word document: convert it and render in the same request. `dropPdf` leaves the PDF out, so the answer is the image, `report.docx_1.png`:
 
 <Request
   route="/forms/convert"
   files={["report.docx"]}
-  stages={[{ op: "render", pages: "1", dpi: 48 }]}
-  output="report.zip"
+  stages={[{ op: "render", pages: "1", dpi: 48, dropPdf: true }]}
+  output="report.docx_1.png"
 />
 
-- The image alone: convert the document first, then send its PDF to `/forms/pdf/render`.
+- Several documents: send them together, and the answer is a ZIP of their images.
+- A `.doc`, `.xls` or `.ppt` file: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert).
 - A web page: [take a screenshot](/docs/chromium/screenshot-url) with `clip`, `width` and `height` for a fixed size.
 - JPEG, for smaller files: add `format: jpeg` and a `quality`.

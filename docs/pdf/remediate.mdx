@@ -41,15 +41,25 @@ With several PDFs, each header holds the total.
 
 `aggressive` allows more fixes, which may change how the pages look. Gotenberg still undoes a fix that loses pages, text or images.
 
-`aggressive` also deletes embedded files: every one on PDF/A-1, which forbids them, and on PDF/A-2 and PDF/A-4, every one that isn't a PDF/A itself.
-
 ## Pick a PDF/A level
 
 Pick the level your archive or portal asks for. If it asks for none, pick `PDF/A-4`, the latest version.
 
-- The number is the version of the standard. PDF/A-1 builds on PDF 1.4. PDF/A-2 adds transparency and layers. PDF/A-3 accepts embedded files of any type. PDF/A-4 builds on PDF 2.0.
+- The number is the version of the standard. PDF/A-1 builds on PDF 1.4. PDF/A-2 adds transparency and layers. PDF/A-3 accepts [attached files](#keep-the-attached-files) of any type. PDF/A-4 builds on PDF 2.0.
 - The letter says what the PDF keeps. `b` keeps its look. `u` also keeps its text as Unicode. `a` also keeps its structure, through tags.
 - PDF/A-4 has none of these three letters. `4e` is for engineering documents. `4f` is for embedded files, and needs one: [attach](/docs/pdf/attach) it first, or the residual stays above 0.
+
+## Keep the attached files
+
+`remediate` removes the attached files that the profile forbids, and the answer lists `attachment-removed` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings):
+
+| Profile                                     | Keeps                                        |
+| :------------------------------------------ | :------------------------------------------- |
+| PDF/A-1                                     | No attached file                             |
+| PDF/A-2, `PDF/A-4`                          | The attached files that are PDF/A themselves |
+| PDF/A-3, `PDF/A-4e`, `PDF/A-4f`, `Factur-X` | Every attached file                          |
+
+To archive a PDF with its source data, or an email with its attachments, pick `PDF/A-3b` or `PDF/A-4f`.
 
 ## Make it PDF/UA
 
@@ -113,6 +123,8 @@ Stage 'remediate' failed on 'report.pdf': factur-x conformance level does not ma
 An `XRECHNUNG` invoice also passes as `BASIC`, `EN 16931` or `EXTENDED`. `EN 16931` carries everything the European standard for e-invoices requires. `MINIMUM` and `BASIC WL` carry less, so check what your recipient accepts.
 
 `Gotenberg-Remediation-Residual` counts the fatal violations left in the invoice. [`/forms/pdf/validate`](/docs/pdf/validate#validate-a-factur-x) lists them. `0` means the invoice is valid.
+
+A Factur-X invoice carries its data in the attached XML. To convert one to another profile, stay on PDF/A-3: PDF/A-1, PDF/A-2 and PDF/A-4 [remove the XML](#keep-the-attached-files).
 
 The [e-invoice recipe](/docs/cookbook/e-invoice) makes a Factur-X from HTML.
 

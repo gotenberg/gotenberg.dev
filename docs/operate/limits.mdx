@@ -66,13 +66,26 @@ Two form fields, [`pagesPerExport`](/docs/libreoffice/convert#pagesPerExport) an
 
 ### Built-in conversions
 
-[`--convert-max-memory`](/docs/configuration#convert-max-memory) bounds what one document of the `/forms/convert` routes may take: `1GiB` by default, and never more than `--shared-max-memory`, even under a higher value. A document past the limit answers 422, and the other requests carry on. A document too large to read, or whose PDF would be too large, answers 422 too: split it.
+[`--convert-max-memory`](/docs/configuration#convert-max-memory) bounds what one document of the `/forms/convert` routes may take: `1GiB` by default, and never more than `--shared-max-memory`, even under a higher value. A document past the limit answers 422, and the other requests carry on.
+
+A document has other limits, which grow in proportion to `--convert-max-memory` above `1GiB`:
+
+| Limit                                                  | Up to 1GiB | At most |
+| :----------------------------------------------------- | :--------- | :------ |
+| Pages of the PDF                                       | 10,000     | 100,000 |
+| Size of the PDF                                        | 1 GiB      | 10 GB   |
+| Size of the source, without its pictures and its fonts | 16 MiB     | 1 GiB   |
+| Elements nested in one another                         | 1,024      | 4,096   |
+
+So `2GiB` allows 20,000 pages. HTML, Markdown, EPUB books and the HTML of emails keep a limit of 512 nested elements. Gotenberg never cuts a document to fit: past a limit, it answers 422, and [the message](/docs/reference/errors#limits) names the setting that raises the limit when there is one.
+
+With `singlePage`, content longer than the longest PDF page, 1,048,576 points, answers 422 too: remove the field.
 
 [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency) sets how many documents convert at once: one per CPU by default, and at least two.
 
 Conversions run in Gotenberg's own process. When callers send documents you don't trust, lower the memory limit so that several large ones fit in the shared memory. On a 2 GiB container, `448MiB` leaves room for two.
 
-Rather than fail, Gotenberg draws a huge picture at a lower resolution, and says so in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). A request that sets `failOnLimitReached` answers 422 instead.
+Two things carry on instead: Gotenberg draws a huge picture at a lower resolution, and writes a huge document without its accessibility tags. The answer then lists `image-reduced` or `limit-reached` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings). A request that sets `failOnLimitReached` answers 422 instead.
 
 ## Downloads
 

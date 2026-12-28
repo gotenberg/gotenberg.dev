@@ -42,17 +42,19 @@ One request draws 1,000 images at most, or one per page when your PDFs have more
 
 ## Render after other stages
 
-`render` comes last in a list of stages. On its own, it answers the images only. After other stages, the ZIP holds the PDF too, next to its images:
+`render` comes last in a list of stages. On its own, it answers the images only. After other stages, or after a conversion, the answer is a ZIP with the PDF and its images. `dropPdf` leaves the PDF out:
 
 <Request
   route="/forms/pdf/pipe"
   files={["report.pdf"]}
   stages={[
     { op: "stamp-text", text: "DRAFT", x: 72, y: 72, fontSize: 24 },
-    { op: "render", pages: "1" },
+    { op: "render", pages: "1", dropPdf: true },
   ]}
-  output="report.zip"
+  output="report_1.png"
 />
+
+One image comes back as is, several in a ZIP.
 
 When the PDF doesn't embed a font, such as the Helvetica of this stamp, Gotenberg draws the text with the fonts installed in its Docker image. To capture a web page rather than a PDF, [take a screenshot](/docs/chromium/screenshot-url).
 

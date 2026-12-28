@@ -26,6 +26,7 @@ The files the docs' `<Request>` examples upload. `npm run check:examples` copies
 - `fonts.docx`: one line in a font no image has, from Gotenberg's integration tests.
 - `sales.xlsx`: four days of sales in Excel's short date and currency formats, which follow the reader's locale.
 - `budget.xlsx`: 60 budget lines with a column per month, too wide for a page: it prints on six A4 pages, and on two in landscape with `fitToPagesWide` at 1.
+- `email.eml`: a short email with a small `stock.csv` attached, for the conversion of emails.
 - `encrypted.pdf`: `report.pdf` encrypted with the user password `secret`, made by Gotenberg.
 - `archive.pdf`: `report.pdf` remediated to PDF/A-2b and PDF/UA-1 together, made by Gotenberg. veraPDF passes it on both.
 - `cert.pem`, `key.pem`: a self-signed test certificate and its key, from Gotenberg's tests. Never sign anything real with them.

@@ -46,6 +46,8 @@ Embeds files in a PDF: the source data, a spreadsheet, the XML of an e-invoice.
   output="report.pdf"
 />
 
+A `remediate` stage after `attach` [removes the file](/docs/pdf/remediate#keep-the-attached-files) when its PDF/A profile forbids it. PDF/A-3 keeps it.
+
 Attaching the XML doesn't make a PDF a Factur-X invoice. Use the [`remediate` stage](/docs/pdf/remediate) with the `Factur-X` profile: it embeds the XML and makes the PDF conform.
 
 <AsStage op="attach" />

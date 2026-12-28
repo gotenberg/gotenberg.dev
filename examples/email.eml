@@ -1,0 +1,24 @@
+From: Ada Marsh <ada@example.com>
+To: Ben Holt <ben@example.com>
+Date: Mon, 5 Jan 2026 09:00:00 +0000
+Subject: Stock for January
+Message-ID: <stock-january@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mixed"
+
+--mixed
+Content-Type: text/html; charset=utf-8
+
+<p>Hello Ben,</p>
+<p>The stock for <b>January</b> is attached. The milk jugs run low.</p>
+<p>Ada</p>
+
+--mixed
+Content-Type: text/csv; charset=utf-8; name="stock.csv"
+Content-Disposition: attachment; filename="stock.csv"
+
+Code;Product;Price
+00123;Espresso cup;4,50
+00124;Milk jug;12,90
+
+--mixed--
