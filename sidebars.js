@@ -34,7 +34,17 @@ module.exports = {
         "getting-started/requests",
         "getting-started/routes",
         "getting-started/clients",
+      ],
+    },
+    {
+      type: "category",
+      label: "Upgrade",
+      collapsed: true,
+      items: [
         "getting-started/upgrade",
+        "upgrade/from-8",
+        "upgrade/from-9-17-to-9-18",
+        "upgrade/from-9-16-to-9-17",
       ],
     },
     {

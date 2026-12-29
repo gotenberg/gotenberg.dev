@@ -112,6 +112,10 @@ When adding a new page, update `sidebars.js`:
 - Use the document `id` matching the frontmatter.
 - Route pages go through `post(...)` (or `get(...)`), which adds the method badge.
 
+## Upgrade guides
+
+A guide between two 9.x versions, `docs/upgrade/from-9-X-to-9-Y.mdx`, exists only when a release changes how an existing request or setting behaves. Update `docs/upgrade/from-8.mdx` in the same release, worded against 8, so that it always leads to the latest version. List the new guide in `docs/getting-started/upgrade.mdx`, and keep the anchors of that page: release notes link to them.
+
 ## Versioning
 
 Current docs (9.x) live in `docs/` and are served under `/docs/`. They are being written, section by section. The 8.x docs live in `versioned_docs/version-8.x/` and are served under `/docs/8.x/`, so their absolute links start with `/docs/8.x/`. Don't modify versioned docs unless explicitly asked. Changes to `docs/` apply to 9.x only.
