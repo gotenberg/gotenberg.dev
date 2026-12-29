@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.d7270d55.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ff724773.js" defer="defer"></script>
 <script src="/assets/js/main.5e61ec03.js" defer="defer"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@
 <p>Send a smaller request, or raise <a class="" href="/docs/configuration#api-body-limit"><code>--api-body-limit</code></a>. The limit also counts what archives unpack to and what <code>downloadFrom</code> fetches.</p>
 <p>On Cloud Run, HTTP/1 requests stop at 32MB: use HTTP/2. On AWS Lambda, requests and answers stop at 6MB: send large inputs with <code>downloadFrom</code>, and deliver large results with a <a class="" href="/docs/webhook-download">webhook</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="422-past-a-limit">422, past a limit<a href="#422-past-a-limit" class="hash-link" aria-label="Direct link to 422, past a limit" title="Direct link to 422, past a limit" translate="no">​</a></h3>
-<p>Split the document, or <a class="" href="/docs/operate/limits#memory">raise the limit</a> the message names. The document is valid, but passes a limit, such as the memory it may take: sending it again as is fails again. For LibreOffice, see <a href="#422-unprocessable-entity" class="">LibreOffice ran out of memory</a>.</p>
+<p>Do what the message says: split the document, <a class="" href="/docs/operate/limits#built-in-conversions">raise the limit</a> it names, or remove <code>singlePage</code> when the content is longer than the longest PDF page. The document is valid, but passes a limit, such as the memory it may take: sending it again as is fails again. For LibreOffice, see <a href="#422-unprocessable-entity" class="">LibreOffice ran out of memory</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="429-too-many-requests">429 Too Many Requests<a href="#429-too-many-requests" class="hash-link" aria-label="Direct link to 429 Too Many Requests" title="Direct link to 429 Too Many Requests" translate="no">​</a></h3>
 <p>The engine&#x27;s queue is full: retry shortly, or run more containers. See <a class="" href="/docs/operate/production#bound-the-waits">Run in production</a>.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="503-service-unavailable">503 Service Unavailable<a href="#503-service-unavailable" class="hash-link" aria-label="Direct link to 503 Service Unavailable" title="Direct link to 503 Service Unavailable" translate="no">​</a></h3>
@@ -119,6 +119,15 @@
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="fonts">Fonts<a href="#fonts" class="hash-link" aria-label="Direct link to Fonts" title="Direct link to Fonts" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="the-fonts-look-wrong">The fonts look wrong<a href="#the-fonts-look-wrong" class="hash-link" aria-label="Direct link to The fonts look wrong" title="Direct link to The fonts look wrong" translate="no">​</a></h3>
 <p>Gotenberg draws a font the image lacks with a substitute, on every converter, so lines may break elsewhere. The answer then lists <code>missing-fonts</code> in <a class="" href="/docs/reference/headers#warnings"><code>Gotenberg-Warnings</code></a>, and Gotenberg&#x27;s logs name the fonts. <a href="#install-fonts" class="">Install them</a> to fix it. <a class="" href="/docs/libreoffice/convert#fail-on-missing-fonts"><code>failOnMissingFonts</code></a> fails the request instead.</p>
+<p>For Office files, <code>/forms/convert</code> first takes the next font the document names, then the free font with the closest widths:</p>
+<ul>
+<li class="">Carlito for Calibri Light, Aptos Display and Gill Sans MT</li>
+<li class="">DejaVu Sans for Verdana</li>
+<li class="">DejaVu Sans Mono for Consolas</li>
+<li class="">Liberation Sans for Aptos and Segoe UI</li>
+<li class="">P052 for Book Antiqua</li>
+</ul>
+<p>These fonts still count as missing, since their lines may break elsewhere. So do Wingdings, Webdings and Symbol: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don&#x27;t count.</p>
 <h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="install-fonts">Install fonts<a href="#install-fonts" class="hash-link" aria-label="Direct link to Install fonts" title="Direct link to Install fonts" translate="no">​</a></h3>
 <p>Build your own image from Gotenberg&#x27;s, with the fonts your documents use:</p>
 <div class="language-dockerfile codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:var(--code-plain);--prism-background-color:var(--code-bg)"><div class="codeBlockTitle_OeMC">Dockerfile</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-dockerfile codeBlock_bY9V thin-scrollbar" style="color:var(--code-plain);background-color:var(--code-bg)"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:var(--code-plain)"><span class="token instruction keyword" style="color:var(--code-command)">FROM</span><span class="token instruction"> gotenberg/gotenberg:9</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain"></span><span class="token instruction keyword" style="color:var(--code-command)">USER</span><span class="token instruction"> root</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain"></span><span class="token instruction keyword" style="color:var(--code-command)">COPY</span><span class="token instruction"> fonts/*.ttf /usr/local/share/fonts/</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain"></span><span class="token instruction keyword" style="color:var(--code-command)">USER</span><span class="token instruction"> gotenberg</span><br></div></code></pre></div></div>

@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.d7270d55.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ff724773.js" defer="defer"></script>
 <script src="/assets/js/main.5e61ec03.js" defer="defer"></script>
 </head>
 <body>
@@ -45,13 +45,13 @@
 <p>The entry file must be named <code>index.html</code>. Gotenberg puts the uploaded files side by side, so it links to <code>style.css</code> by its name alone.</p>
 <p>Gotenberg converts this page itself, without a browser. If your page draws itself with JavaScript, use <a class="" href="/docs/chromium/convert-html">the Chromium route</a>.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="convert-a-word-document">Convert a Word document<a href="#convert-a-word-document" class="hash-link" aria-label="Direct link to Convert a Word document" title="Direct link to Convert a Word document" translate="no">​</a></h2>
-<p>Gotenberg converts Word, Excel, PowerPoint and OpenDocument files itself. Copy one of your Word documents to the same folder, as <code>report.docx</code>:</p>
+<p>Gotenberg converts Word, Excel, PowerPoint and OpenDocument files itself, and emails and books too. Copy one of your Word documents to the same folder, as <code>report.docx</code>:</p>
 <div class="request_Lhn6" data-curl="curl \
   --request POST http://localhost:3000/forms/convert \
   --form files=@report.docx \
   -o report.pdf" data-status="200"><div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:var(--code-plain);--prism-background-color:var(--code-bg)"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:var(--code-plain);background-color:var(--code-bg)"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:var(--code-plain)"><span class="token function" style="color:var(--code-command)">curl</span><span class="token plain"> </span><span class="token punctuation" style="color:var(--code-punct)">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain">  </span><span class="token parameter variable" style="color:var(--code-flag)">--request</span><span class="token plain"> POST http://localhost:3000/forms/convert </span><span class="token punctuation" style="color:var(--code-punct)">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain">  </span><span class="token parameter variable" style="color:var(--code-flag)">--form</span><span class="token plain"> </span><span class="token assign-left variable" style="color:var(--code-flag)">files</span><span class="token operator" style="color:var(--code-punct)">=</span><span class="token plain">@report.docx </span><span class="token punctuation" style="color:var(--code-punct)">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:var(--code-plain)"><span class="token plain">  </span><span class="token parameter variable" style="color:var(--code-flag)">-o</span><span class="token plain"> report.pdf</span><br></div></code></pre></div></div></div>
 <p>Upload several documents to get one PDF each, in a ZIP.</p>
-<p><a class="" href="/docs/libreoffice/convert">LibreOffice</a> converts <code>.doc</code>, <code>.xls</code>, <code>.rtf</code> and many other formats, and helps when the PDF lacks something you need: see <a class="" href="/docs/convert/choose">Choose a converter</a>.</p>
+<p><a class="" href="/docs/libreoffice/convert">LibreOffice</a> converts <code>.doc</code>, <code>.xls</code>, <code>.ppt</code> and many other formats, and helps when the PDF lacks something you need: see <a class="" href="/docs/convert/choose">Choose a converter</a>.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="add-a-stage">Add a stage<a href="#add-a-stage" class="hash-link" aria-label="Direct link to Add a stage" title="Direct link to Add a stage" translate="no">​</a></h2>
 <p>A stage is one operation on a PDF, such as a merge or a signature. The <code>stages</code> field lists the stages to run after the conversion, in order.</p>
 <p>This request turns the report into PDF/A-4, an ISO standard for archives. The file carries its fonts and colors, so it looks the same decades from now.</p>

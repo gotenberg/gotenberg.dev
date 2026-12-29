@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.d7270d55.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ff724773.js" defer="defer"></script>
 <script src="/assets/js/main.5e61ec03.js" defer="defer"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="docker">Docker<a href="#docker" class="hash-link" aria-label="Direct link to Docker" title="Direct link to Docker" translate="no">​</a></h2>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:var(--code-plain);--prism-background-color:var(--code-bg)"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:var(--code-plain);background-color:var(--code-bg)"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:var(--code-plain)"><span class="token function" style="color:var(--code-command)">docker</span><span class="token plain"> run </span><span class="token parameter variable" style="color:var(--code-flag)">--rm</span><span class="token plain"> </span><span class="token parameter variable" style="color:var(--code-flag)">-p</span><span class="token plain"> </span><span class="token string" style="color:var(--code-string)">&quot;3000:3000&quot;</span><span class="token plain"> gotenberg/gotenberg:9</span><br></div></code></pre></div></div>
 <p>The API listens on <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer" class="">http://localhost:3000</a>, and Docker publishes the port on every network interface. To keep it on your machine, pass <code>-p &quot;127.0.0.1:3000:3000&quot;</code> instead.</p>
-<p>The <code>9</code> tag follows the latest 9.x release. In production, pin an exact release, such as <code>gotenberg/gotenberg:9.17.1</code>.</p>
+<p>The <code>9</code> tag follows the latest 9.x release. In production, pin an exact release, such as <code>gotenberg/gotenberg:9.18.0</code>.</p>
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="image-variants">Image variants<a href="#image-variants" class="hash-link" aria-label="Direct link to Image variants" title="Direct link to Image variants" translate="no">​</a></h2>
 <p>Every image processes PDFs, draws their pages as images, and converts documents, HTML and Markdown itself, through <a class="" href="/docs/convert/documents"><code>/forms/convert</code></a>. Pick by what you need on top:</p>
 <table><thead><tr><th style="text-align:left">Image</th><th style="text-align:left">Adds</th></tr></thead><tbody><tr><td style="text-align:left"><code>gotenberg/gotenberg:9</code></td><td style="text-align:left">Chromium and LibreOffice</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-chromium</code></td><td style="text-align:left">Chromium: URLs, JavaScript and screenshots</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-libreoffice</code></td><td style="text-align:left">LibreOffice: over a hundred formats</td></tr><tr><td style="text-align:left"><code>gotenberg/gotenberg:9-slim</code></td><td style="text-align:left">Nothing</td></tr></tbody></table>
