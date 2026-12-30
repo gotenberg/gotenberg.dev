@@ -435,6 +435,8 @@ To keep headings, lists and tables in the Markdown, LibreOffice exports a tagged
 
 LibreOffice converts the files with these extensions, and skips the others. A request without any of them answers 400.
 
-The extension only decides whether Gotenberg takes a file: LibreOffice reads the format from the content. A `.rtf` file that holds HTML converts as HTML, and LibreOffice fetches the style sheets it links to. [Restrict outbound requests](/docs/operate/outbound) says what those requests may reach.
+The extension only decides whether Gotenberg takes a file: LibreOffice reads the format from the content. A `.rtf` file that holds HTML converts as HTML.
+
+LibreOffice doesn't load the style sheets an HTML file links to, on another server or uploaded with it. Put the styles in a `<style>` tag, or send the page to [`/forms/convert/html`](/docs/convert/html) or [`/forms/chromium/convert/html`](/docs/chromium/convert-html), which load them. [Restrict outbound requests](/docs/operate/outbound) says what LibreOffice still requests.
 
 <Extensions />

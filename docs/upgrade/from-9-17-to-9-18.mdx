@@ -35,4 +35,11 @@ Answers that change:
 
 ## LibreOffice
 
+With Gotenberg 9.18.1:
+
+- An HTML file prints without the style sheets it links to, uploaded ones included. Put the styles in a `<style>` tag, or send the page to [`/forms/convert/html`](/docs/convert/html) or [`/forms/chromium/convert/html`](/docs/chromium/convert-html).
+- Aptos, Segoe UI, Verdana, Traditional Arabic, David and other Office fonts print in [free fonts close to them](/docs/troubleshooting#the-fonts-look-wrong), so page breaks may move.
+
+With every 9.18 version:
+
 - Gotenberg stops the processes that LibreOffice leaves running after each conversion. They used to pile up in the container.

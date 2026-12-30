@@ -190,6 +190,8 @@ Answers that change:
 
 What prints differently:
 
+- An HTML file prints without the style sheets it links to, uploaded ones included. Put the styles in a `<style>` tag, or send the page to [`/forms/convert/html`](/docs/convert/html) or [`/forms/chromium/convert/html`](/docs/chromium/convert-html).
+- Aptos, Segoe UI, Verdana, Traditional Arabic, David and other Office fonts print in [free fonts close to them](/docs/troubleshooting#the-fonts-look-wrong), so page breaks may move.
 - A hidden sheet no longer prints with `singlePage`, or when it has a print range. Name it in [`sheets`](/docs/libreoffice/convert#pick-the-sheets), or send `exportHiddenSheets`.
 - With `singlePage`, an empty sheet takes no page. `nativePages` applies too: Gotenberg 8 ignored `nativePageRanges` with `singlePageSheets`.
 - Libraries such as openpyxl and XlsxWriter mark a workbook to be computed when it opens. Its formulas print their computed results, not the stored values, often `0`. For any other workbook, send [`recalculate`](/docs/libreoffice/convert#compute-the-formulas).

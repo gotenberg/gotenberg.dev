@@ -119,6 +119,8 @@ The image already has substitutes with the same letter widths for common fonts, 
 - Comic Relief for Comic Sans MS
 - URW Gothic for Century Gothic, with a different line height
 
+Other Office fonts print in [free fonts close to them](#the-fonts-look-wrong).
+
 ### A spreadsheet is cut across pages
 
 Send `fitToPagesWide: 1` to shrink a sheet until all its columns fit on one page. It replaces the print settings of the workbook, in an old `.xls` file too. See [Fit a spreadsheet to its pages](/docs/libreoffice/convert#fit-a-spreadsheet-on-one-page).
@@ -137,7 +139,7 @@ Each document keeps the margins it defines. Replace them with [`marginTop` and t
 
 ### Linked images are missing
 
-Embed the images in the document. LibreOffice drops the images and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. The style sheets an HTML file links are the exception: LibreOffice fetches them, under the [outbound rules](/docs/operate/outbound).
+Embed the images in the document. LibreOffice drops the images, the style sheets and other content an uploaded document links to, since a document could make Gotenberg fetch any URL. To print an HTML file with its images and style sheets, use [`/forms/convert/html`](/docs/convert/html) or [`/forms/chromium/convert/html`](/docs/chromium/convert-html).
 
 ### LibreOffice ran out of memory {#422-unprocessable-entity}
 
@@ -159,15 +161,27 @@ Send its password in the `password` field. A missing or wrong password answers 4
 
 Gotenberg draws a font the image lacks with a substitute, on every converter, so lines may break elsewhere. The answer then lists `missing-fonts` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), and Gotenberg's logs name the fonts. [Install them](#install-fonts) to fix it. [`failOnMissingFonts`](/docs/libreoffice/convert#fail-on-missing-fonts) fails the request instead.
 
-For Office files, `/forms/convert` first takes the next font the document names, then the free font with the closest widths:
+`/forms/libreoffice/convert` and `/forms/convert` draw these Office fonts in the closest free font of the image:
 
-- Carlito for Calibri Light, Aptos Display and Gill Sans MT
-- DejaVu Sans for Verdana
-- DejaVu Sans Mono for Consolas
-- Liberation Sans for Aptos and Segoe UI
-- P052 for Book Antiqua
+| Font of the document                                                      | Prints in          |
+| :------------------------------------------------------------------------ | :----------------- |
+| Aptos, Segoe UI                                                           | Liberation Sans    |
+| Aptos Display, Aptos Narrow, Calibri Light, Corbel                        | Carlito            |
+| Segoe UI Light, Segoe UI Semilight, Segoe UI Semibold, Segoe UI Black     | Noto Sans          |
+| Arial Narrow                                                              | Nimbus Sans Narrow |
+| Verdana                                                                   | DejaVu Sans        |
+| MS Mincho, MS PMincho, Yu Mincho                                          | Noto Serif CJK JP  |
+| Batang, BatangChe, Gungsuh                                                | Noto Serif CJK KR  |
+| Traditional Arabic, Simplified Arabic, Arabic Typesetting, Sakkal Majalla | Noto Naskh Arabic  |
+| Urdu Typesetting, Jameel Noori Nastaleeq                                  | Noto Nastaliq Urdu |
+| David, FrankRuehl                                                         | Noto Serif Hebrew  |
+| Miriam                                                                    | Noto Sans Hebrew   |
 
-These fonts still count as missing, since their lines may break elsewhere. So do Wingdings, Webdings and Symbol: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don't count.
+A font you install under its own name always wins. `/forms/convert` replaces these fonts in Microsoft formats only, not in OpenDocument files. It takes the next font the document names first, and also draws Gill Sans MT in Carlito, Consolas in DejaVu Sans Mono, and Book Antiqua in P052.
+
+For Hebrew, David Libre, Frank Ruhl Libre and Miriam Libre are free fonts of the same designs as David, FrankRuehl and Miriam, under the SIL Open Font License 1.1. [Install them](#install-fonts), and name them in the document: a document that names David still prints in Noto Serif Hebrew.
+
+These fonts still count as missing, since their lines may break elsewhere, except Arial Narrow on `/forms/convert`. So do Wingdings, Webdings and Symbol: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don't count.
 
 ### Install fonts
 

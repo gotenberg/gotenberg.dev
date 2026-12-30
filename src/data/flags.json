@@ -572,7 +572,7 @@
       "env": "LIBREOFFICE_ALLOW_LIST",
       "type": "strings",
       "default": null,
-      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --libreoffice-outbound-deny-except (LIBREOFFICE_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. A match bypasses --libreoffice-deny-private-ips (LIBREOFFICE_DENY_PRIVATE_IPS) and --libreoffice-deny-public-ips (LIBREOFFICE_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'all', and list the destinations to allow in --outbound-deny-except (OUTBOUND_DENY_EXCEPT) or --libreoffice-outbound-deny-except (LIBREOFFICE_OUTBOUND_DENY_EXCEPT) instead. Set the allowed URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the bullet pictures the lists of an HTML document link, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images, the style sheets and other content an uploaded document links to never load. A match bypasses --libreoffice-deny-private-ips (LIBREOFFICE_DENY_PRIVATE_IPS) and --libreoffice-deny-public-ips (LIBREOFFICE_DENY_PUBLIC_IPS), so terminate the host or the pattern also matches suffix hosts, for example ^https?://internal\\.svc(:|/|$)",
       "deprecated": true
     },
     {
@@ -589,7 +589,7 @@
       "env": "LIBREOFFICE_DENY_LIST",
       "type": "strings",
       "default": null,
-      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) instead. Set the denied URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. An HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it",
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) instead. Set the denied URLs for the requests LibreOffice sends, using regular expressions - supports multiple values. LibreOffice requests only the bullet pictures the lists of an HTML document link, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images, the style sheets and other content an uploaded document links to never load. An HTTPS request shows its host only: the list sees https://host/, so a rule that names a path cannot refuse it",
       "deprecated": true
     },
     {
@@ -598,7 +598,7 @@
       "env": "LIBREOFFICE_DENY_PRIVATE_IPS",
       "type": "bool",
       "default": null,
-      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'private' instead. Reject the requests LibreOffice sends whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on deployments that accept untrusted documents to mitigate SSRF against internal services",
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'private' instead. Reject the requests LibreOffice sends whose host resolves to a non-public IP address (loopback, RFC1918, link-local, unique-local). LibreOffice requests only the bullet pictures the lists of an HTML document link, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images, the style sheets and other content an uploaded document links to never load. Enable on deployments that accept untrusted documents to mitigate SSRF against internal services",
       "deprecated": true
     },
     {
@@ -607,7 +607,7 @@
       "env": "LIBREOFFICE_DENY_PUBLIC_IPS",
       "type": "bool",
       "default": null,
-      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'public' instead. Reject the requests LibreOffice sends whose host resolves to a public IP address. LibreOffice requests only the style sheets an HTML document links, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images and other content an uploaded document links to never load. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network",
+      "description": "Deprecated, use --outbound-deny (OUTBOUND_DENY) or --libreoffice-outbound-deny (LIBREOFFICE_OUTBOUND_DENY) with the value 'public' instead. Reject the requests LibreOffice sends whose host resolves to a public IP address. LibreOffice requests only the bullet pictures the lists of an HTML document link, and the URLs a document's macros open once --libreoffice-enable-macros (LIBREOFFICE_ENABLE_MACROS) runs them; the images, the style sheets and other content an uploaded document links to never load. Enable on air-gapped or data-governed deployments to prevent outbound traffic from leaving a private network",
       "deprecated": true
     },
     {

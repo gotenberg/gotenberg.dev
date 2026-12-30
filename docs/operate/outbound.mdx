@@ -32,14 +32,14 @@ An IPv4-mapped IPv6 address counts as the IPv4 it carries. 6to4, Teredo and NAT6
 
 A request makes Gotenberg call other servers in six ways:
 
-| What                                             | Calls                                                                                                               | Its own rules                                                   |
-| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------- |
-| Chromium                                         | The URL to print, and everything the page and its iframes load or call, uploaded HTML included.                     | `--chromium-outbound-*`                                         |
-| `/forms/convert/html`, `/forms/convert/markdown` | The style sheets, images and fonts the page names.                                                                  | [Chromium's and LibreOffice's](#give-one-feature-its-own-rules) |
-| `downloadFrom`                                   | The URLs the field lists.                                                                                           | `--api-download-from-outbound-*`                                |
-| Webhooks                                         | The URLs of the webhook headers.                                                                                    | `--webhook-outbound-*`                                          |
-| `sign` and `timestamp`                           | The timestamp authority at `timestampUrl`.                                                                          | None                                                            |
-| LibreOffice                                      | The style sheets an HTML document links, and the URLs macros open once `--libreoffice-enable-macros` lets them run. | `--libreoffice-outbound-*`                                      |
+| What                                             | Calls                                                                                                                       | Its own rules                                                   |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| Chromium                                         | The URL to print, and everything the page and its iframes load or call, uploaded HTML included.                             | `--chromium-outbound-*`                                         |
+| `/forms/convert/html`, `/forms/convert/markdown` | The style sheets, images and fonts the page names.                                                                          | [Chromium's and LibreOffice's](#give-one-feature-its-own-rules) |
+| `downloadFrom`                                   | The URLs the field lists.                                                                                                   | `--api-download-from-outbound-*`                                |
+| Webhooks                                         | The URLs of the webhook headers.                                                                                            | `--webhook-outbound-*`                                          |
+| `sign` and `timestamp`                           | The timestamp authority at `timestampUrl`.                                                                                  | None                                                            |
+| LibreOffice                                      | The bullet pictures of an HTML document's lists, and the URLs macros open once `--libreoffice-enable-macros` lets them run. | `--libreoffice-outbound-*`                                      |
 
 ## Let some hosts through
 
@@ -91,7 +91,7 @@ An image without one of these engines ignores its variables, such as `CHROMIUM_O
 ## What happens to a refused URL
 
 - A refused URL to print, `downloadFrom` file, webhook or timestamp authority makes the request answer `403 Forbidden`, with a generic message. So does a redirect or a script of the page that leads to a refused address.
-- A resource a page loads, or a style sheet LibreOffice requests, is left out, and the PDF still comes back. `/forms/convert/html` and `/forms/convert/markdown` report it in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), as a resource that failed.
+- A resource a page loads, or a bullet picture LibreOffice requests, is left out, and the PDF still comes back. `/forms/convert/html` and `/forms/convert/markdown` report it in [`Gotenberg-Warnings`](/docs/reference/headers#warnings), as a resource that failed.
 - A refused WebSocket of the page is left out the same way. With `--chromium-proxy-server`, or when a deny list refuses it because of its path alone, the conversion answers `403` instead: Gotenberg cuts the page's network, but the connection may already have reached the server.
 
 The rules hold until the page is closed. If it doesn't close within 5 seconds, Gotenberg restarts Chromium, and the conversions in flight answer 503.
@@ -125,7 +125,7 @@ These protections need no setting:
 - A page opens no popup.
 - WebRTC sends no UDP packet. It uses TCP, through the same proxy as the rest of the page.
 - The `/forms/convert` route for documents and the PDF routes never fetch what a document links to.
-- LibreOffice never loads the images and other content a document links to, and sends no request at all for a document other than HTML, unless `--libreoffice-enable-macros` lets macros run.
+- LibreOffice never loads the images, the style sheets and other content a document links to, and sends no request at all for a document other than HTML, unless `--libreoffice-enable-macros` lets macros run.
 - LibreOffice never fetches the certificates, revocation lists or OCSP answers a signed document's certificate names.
 
 ## What Chromium asks Google
