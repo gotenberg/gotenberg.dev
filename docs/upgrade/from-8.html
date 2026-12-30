@@ -15,7 +15,7 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.78373016.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.1a3ff5da.js" defer="defer"></script>
 <script src="/assets/js/main.6f0319ce.js" defer="defer"></script>
 </head>
 <body>
@@ -110,6 +110,8 @@
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="libreoffice">LibreOffice<a href="#libreoffice" class="hash-link" aria-label="Direct link to LibreOffice" title="Direct link to LibreOffice" translate="no">​</a></h2>
 <p>What prints differently:</p>
 <ul>
+<li class="">An HTML file prints without the style sheets it links to, uploaded ones included. Put the styles in a <code>&lt;style&gt;</code> tag, or send the page to <a class="" href="/docs/convert/html"><code>/forms/convert/html</code></a> or <a class="" href="/docs/chromium/convert-html"><code>/forms/chromium/convert/html</code></a>.</li>
+<li class="">Aptos, Segoe UI, Verdana, Traditional Arabic, David and other Office fonts print in <a class="" href="/docs/troubleshooting#the-fonts-look-wrong">free fonts close to them</a>, so page breaks may move.</li>
 <li class="">A hidden sheet no longer prints with <code>singlePage</code>, or when it has a print range. Name it in <a class="" href="/docs/libreoffice/convert#pick-the-sheets"><code>sheets</code></a>, or send <code>exportHiddenSheets</code>.</li>
 <li class="">With <code>singlePage</code>, an empty sheet takes no page. <code>nativePages</code> applies too: Gotenberg 8 ignored <code>nativePageRanges</code> with <code>singlePageSheets</code>.</li>
 <li class="">Libraries such as openpyxl and XlsxWriter mark a workbook to be computed when it opens. Its formulas print their computed results, not the stored values, often <code>0</code>. For any other workbook, send <a class="" href="/docs/libreoffice/convert#compute-the-formulas"><code>recalculate</code></a>.</li>
