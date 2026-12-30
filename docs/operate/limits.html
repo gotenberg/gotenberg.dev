@@ -15,8 +15,8 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#4338ca"><link rel="stylesheet" href="/assets/css/styles.43328ffa.css">
-<script src="/assets/js/runtime~main.1a3ff5da.js" defer="defer"></script>
-<script src="/assets/js/main.6f0319ce.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.b6af161f.js" defer="defer"></script>
+<script src="/assets/js/main.ed8882e3.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -64,6 +64,7 @@
 <p>A document has other limits, which grow in proportion to <code>--convert-max-memory</code> above <code>1GiB</code>:</p>
 <table><thead><tr><th style="text-align:left">Limit</th><th style="text-align:left">Up to 1GiB</th><th style="text-align:left">At most</th></tr></thead><tbody><tr><td style="text-align:left">Pages of the PDF</td><td style="text-align:left">10,000</td><td style="text-align:left">100,000</td></tr><tr><td style="text-align:left">Size of the PDF</td><td style="text-align:left">1 GiB</td><td style="text-align:left">10 GB</td></tr><tr><td style="text-align:left">Size of the source, without its pictures and its fonts</td><td style="text-align:left">16 MiB</td><td style="text-align:left">1 GiB</td></tr><tr><td style="text-align:left">Elements nested in one another</td><td style="text-align:left">1,024</td><td style="text-align:left">4,096</td></tr></tbody></table>
 <p>So <code>2GiB</code> allows 20,000 pages. HTML, Markdown, EPUB books and the HTML of emails keep a limit of 512 nested elements. Gotenberg never cuts a document to fit: past a limit, it answers 422, and <a class="" href="/docs/reference/errors#limits">the message</a> names the setting that raises the limit when there is one.</p>
+<p>An email with <a class="" href="/docs/convert/documents#convert-an-email"><code>emailAttachments: merged</code></a> counts its pages and those of its attached files together. <code>--convert-max-memory</code> applies to each file in turn, and one file past a limit fails the whole request.</p>
 <p>With <code>singlePage</code>, content longer than the longest PDF page, 1,048,576 points, answers 422 too: remove the field.</p>
 <p><a class="" href="/docs/configuration#convert-max-concurrency"><code>--convert-max-concurrency</code></a> sets how many documents convert at once: one per CPU by default, and at least two.</p>
 <p>Conversions run in Gotenberg&#x27;s own process. When callers send documents you don&#x27;t trust, lower the memory limit so that several large ones fit in the shared memory. On a 2 GiB container, <code>448MiB</code> leaves room for two.</p>
@@ -76,10 +77,10 @@
 <h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id="pdf-processing">PDF processing<a href="#pdf-processing" class="hash-link" aria-label="Direct link to PDF processing" title="Direct link to PDF processing" translate="no">​</a></h2>
 <p>litho, Gotenberg&#x27;s PDF engine, bounds what one PDF may make it decode:</p>
 <table><thead><tr><th style="text-align:left">Flag</th><th style="text-align:left">Default</th></tr></thead><tbody><tr><td style="text-align:left"><a class="" href="/docs/configuration#pdf-max-stream-bytes"><code>--pdf-max-stream-bytes</code></a></td><td style="text-align:left"><code>256MiB</code> per stream</td></tr><tr><td style="text-align:left"><a class="" href="/docs/configuration#pdf-max-image-pixels"><code>--pdf-max-image-pixels</code></a></td><td style="text-align:left"><code>100MP</code>, a hundred million pixels</td></tr><tr><td style="text-align:left"><a class="" href="/docs/configuration#pdf-max-render-pixels"><code>--pdf-max-render-pixels</code></a></td><td style="text-align:left"><code>50MP</code> per page drawn</td></tr><tr><td style="text-align:left"><a class="" href="/docs/configuration#pdf-max-embedded-file-bytes"><code>--pdf-max-embedded-file-bytes</code></a></td><td style="text-align:left"><code>50MiB</code> per embedded PDF read for validation</td></tr></tbody></table>
-<p>A <a class="" href="/docs/pdf/pipe">stage</a> fails with 400 on a stream, an image or a page to draw past its limit. A stream is a block of data inside a PDF. The content of a page may take a quarter of the stream limit.</p>
+<p>A <a class="" href="/docs/pdf/pipe">stage</a> fails with 400 on a stream, an image or a page to draw past its limit, and <a class="" href="/docs/reference/errors#limits">the message</a> names the flag that raises it. A stream is a block of data inside a PDF. The content of a page may take a quarter of the stream limit.</p>
 <p>Some work carries on instead:</p>
 <ul>
-<li class=""><code>render</code> and <code>flatten-transparency</code> draw a JPEG past the image limit at a lower resolution, and leave out an image of another format. <code>Gotenberg-Warnings</code> lists both.</li>
+<li class=""><code>render</code> and <code>flatten-transparency</code> draw most images past the image limit at a lower resolution, and <code>Gotenberg-Warnings</code> lists <code>image-reduced</code>. Some can&#x27;t be read that way and fail the stage: a progressive JPEG, a JPEG 2000 image, or a lossless image whose data also passes the stream limit. With <code>failOnLimitReached</code>, any image past the limit fails it.</li>
 <li class="">The PDF/A validation passes over an embedded PDF past its limit.</li>
 </ul>
 <p><code>render</code> draws one page at a time, at 16 bytes of memory per pixel. The default allows a Letter or A4 page at 600 dpi: 35 million pixels, about 560 MB. Lower <code>--pdf-max-render-pixels</code> to cap that cost: <code>10MP</code> allows such a page up to about 320 dpi. <code>flatten-transparency</code> draws within the same limit, at a lower resolution when a page does not fit.</p>
