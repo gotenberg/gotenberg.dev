@@ -40,7 +40,7 @@ To read it in a program, split the header at `, `, then each entry at its first 
 | `script-not-run`             | The page has scripts, which only [Chromium](/docs/chromium/convert-html) runs.                                                             |
 | `picture-format-unsupported` | A picture in a format Gotenberg does not read. It is left out.                                                                             |
 | `picture-missing`            | A picture the document links to, but does not hold.                                                                                        |
-| `picture-unreadable`         | A picture that is damaged, or too large to decode. It is left out.                                                                         |
+| `picture-unreadable`         | A picture that is damaged. It is left out.                                                                                                 |
 | `image-reduced`              | A large image is drawn at a lower resolution.                                                                                              |
 | `attachment-removed`         | `remediate` removed an attached file that [the PDF/A profile forbids](/docs/pdf/remediate#keep-the-attached-files).                        |
 | `not-tagged`                 | `autotag` could not tag a PDF, which stays without tags.                                                                                   |
@@ -53,7 +53,7 @@ To read it in a program, split the header at `, `, then each entry at its first 
 | `link-unresolved`            | A link to a place the document does not have. Its text prints.                                                                             |
 | `value-format-unsupported`   | A number, a date or a list numbering prints in a default format.                                                                           |
 | `page-setup-unsupported`     | A page size, a margin, a header or a footer prints otherwise, or a sheet takes more pages than `fitToPagesWide` or `fitToPagesTall` asks.  |
-| `content-unsupported`        | Another feature of the document is left out or drawn simpler.                                                                              |
+| `content-unsupported`        | Another feature of the document is left out or drawn simpler, or a file of an email could not be merged and stays attached.                |
 | `single-page-split`          | Chromium routes: the content is too tall for the page of `singlePage`, and takes several.                                                  |
 | `encoding-guessed`           | A text, CSV, HTML or Markdown file does not say its encoding, and Gotenberg read it as Windows-1252. Check its accents.                    |
 | `limit-reached`              | A limit made Gotenberg draw something simpler, or leave out the accessibility tags of a huge document.                                     |
@@ -66,7 +66,7 @@ Gotenberg's logs give the details at warn level, such as the name of the font. T
 - The `autotag` stage: `not-tagged`.
 - The `remediate` stage: `attachment-removed`.
 - The `render` stage: `image-reduced` and `missing-glyph`.
-- The `flatten-transparency` stage: `image-reduced`, and `picture-unreadable` for a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels).
+- The `flatten-transparency` stage: `image-reduced`, and `picture-unreadable` for a damaged picture. A picture past [a limit](/docs/operate/limits#pdf-processing) that can't be drawn at a lower resolution fails the stage with 400.
 
 `failOnMissingFonts` and `failOnLimitReached` turn some of these warnings into errors, on the routes that take them.
 

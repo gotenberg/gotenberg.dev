@@ -79,6 +79,8 @@ A document has other limits, which grow in proportion to `--convert-max-memory` 
 
 So `2GiB` allows 20,000 pages. HTML, Markdown, EPUB books and the HTML of emails keep a limit of 512 nested elements. Gotenberg never cuts a document to fit: past a limit, it answers 422, and [the message](/docs/reference/errors#limits) names the setting that raises the limit when there is one.
 
+An email with [`emailAttachments: merged`](/docs/convert/documents#convert-an-email) counts its pages and those of its attached files together. `--convert-max-memory` applies to each file in turn, and one file past a limit fails the whole request.
+
 With `singlePage`, content longer than the longest PDF page, 1,048,576 points, answers 422 too: remove the field.
 
 [`--convert-max-concurrency`](/docs/configuration#convert-max-concurrency) sets how many documents convert at once: one per CPU by default, and at least two.
@@ -103,11 +105,11 @@ litho, Gotenberg's PDF engine, bounds what one PDF may make it decode:
 | [`--pdf-max-render-pixels`](/docs/configuration#pdf-max-render-pixels)             | `50MP` per page drawn                        |
 | [`--pdf-max-embedded-file-bytes`](/docs/configuration#pdf-max-embedded-file-bytes) | `50MiB` per embedded PDF read for validation |
 
-A [stage](/docs/pdf/pipe) fails with 400 on a stream, an image or a page to draw past its limit. A stream is a block of data inside a PDF. The content of a page may take a quarter of the stream limit.
+A [stage](/docs/pdf/pipe) fails with 400 on a stream, an image or a page to draw past its limit, and [the message](/docs/reference/errors#limits) names the flag that raises it. A stream is a block of data inside a PDF. The content of a page may take a quarter of the stream limit.
 
 Some work carries on instead:
 
-- `render` and `flatten-transparency` draw a JPEG past the image limit at a lower resolution, and leave out an image of another format. `Gotenberg-Warnings` lists both.
+- `render` and `flatten-transparency` draw most images past the image limit at a lower resolution, and `Gotenberg-Warnings` lists `image-reduced`. Some can't be read that way and fail the stage: a progressive JPEG, a JPEG 2000 image, or a lossless image whose data also passes the stream limit. With `failOnLimitReached`, any image past the limit fails it.
 - The PDF/A validation passes over an embedded PDF past its limit.
 
 `render` draws one page at a time, at 16 bytes of memory per pixel. The default allows a Letter or A4 page at 600 dpi: 35 million pixels, about 560 MB. Lower `--pdf-max-render-pixels` to cap that cost: `10MP` allows such a page up to about 320 dpi. `flatten-transparency` draws within the same limit, at a lower resolution when a page does not fit.

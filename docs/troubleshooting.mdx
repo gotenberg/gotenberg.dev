@@ -163,25 +163,33 @@ Gotenberg draws a font the image lacks with a substitute, on every converter, so
 
 `/forms/libreoffice/convert` and `/forms/convert` draw these Office fonts in the closest free font of the image:
 
-| Font of the document                                                      | Prints in          |
-| :------------------------------------------------------------------------ | :----------------- |
-| Aptos, Segoe UI                                                           | Liberation Sans    |
-| Aptos Display, Aptos Narrow, Calibri Light, Corbel                        | Carlito            |
-| Segoe UI Light, Segoe UI Semilight, Segoe UI Semibold, Segoe UI Black     | Noto Sans          |
-| Arial Narrow                                                              | Nimbus Sans Narrow |
-| Verdana                                                                   | DejaVu Sans        |
-| MS Mincho, MS PMincho, Yu Mincho                                          | Noto Serif CJK JP  |
-| Batang, BatangChe, Gungsuh                                                | Noto Serif CJK KR  |
-| Traditional Arabic, Simplified Arabic, Arabic Typesetting, Sakkal Majalla | Noto Naskh Arabic  |
-| Urdu Typesetting, Jameel Noori Nastaleeq                                  | Noto Nastaliq Urdu |
-| David, FrankRuehl                                                         | Noto Serif Hebrew  |
-| Miriam                                                                    | Noto Sans Hebrew   |
+| Font of the document                                                                                                                               | Prints in              |
+| :------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
+| Aptos, Segoe UI, Arial Unicode MS, Microsoft Sans Serif                                                                                            | Liberation Sans        |
+| Aptos Display, Aptos Narrow, Calibri Light, Candara, Corbel, Eras Light ITC, Franklin Gothic Book, Franklin Gothic Medium, Gill Sans MT, Tw Cen MT | Carlito                |
+| Segoe UI Light, Segoe UI Semilight, Segoe UI Semibold, Segoe UI Black, Lucida Sans, Lucida Sans Unicode                                            | Noto Sans              |
+| Arial Narrow, Franklin Gothic Medium Cond                                                                                                          | Nimbus Sans Narrow     |
+| Verdana                                                                                                                                            | DejaVu Sans            |
+| Century Gothic, Poppins                                                                                                                            | URW Gothic             |
+| Comic Sans MS                                                                                                                                      | Comic Relief           |
+| Garamond, Goudy Old Style, Perpetua                                                                                                                | Liberation Serif       |
+| Constantia                                                                                                                                         | Caladea                |
+| Book Antiqua                                                                                                                                       | P052                   |
+| Rockwell                                                                                                                                           | DejaVu Serif Condensed |
+| Consolas, Lucida Console, Lucida Sans Typewriter                                                                                                   | DejaVu Sans Mono       |
+| MS Gothic                                                                                                                                          | Noto Sans Mono CJK JP  |
+| MS Mincho, MS PMincho, Yu Mincho                                                                                                                   | Noto Serif CJK JP      |
+| Batang, BatangChe, Gungsuh                                                                                                                         | Noto Serif CJK KR      |
+| Traditional Arabic, Simplified Arabic, Arabic Typesetting, Sakkal Majalla                                                                          | Noto Naskh Arabic      |
+| Urdu Typesetting, Jameel Noori Nastaleeq                                                                                                           | Noto Nastaliq Urdu     |
+| David, FrankRuehl                                                                                                                                  | Noto Serif Hebrew      |
+| Miriam                                                                                                                                             | Noto Sans Hebrew       |
 
-A font you install under its own name always wins. `/forms/convert` replaces these fonts in Microsoft formats only, not in OpenDocument files. It takes the next font the document names first, and also draws Gill Sans MT in Carlito, Consolas in DejaVu Sans Mono, and Book Antiqua in P052.
+A font you install under its own name always wins. `/forms/convert` replaces these fonts in Microsoft formats only, not in OpenDocument files. It takes the next font the document names first.
 
 For Hebrew, David Libre, Frank Ruhl Libre and Miriam Libre are free fonts of the same designs as David, FrankRuehl and Miriam, under the SIL Open Font License 1.1. [Install them](#install-fonts), and name them in the document: a document that names David still prints in Noto Serif Hebrew.
 
-These fonts still count as missing, since their lines may break elsewhere, except Arial Narrow on `/forms/convert`. So do Wingdings, Webdings and Symbol: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don't count.
+These fonts still count as missing, since their lines may break elsewhere. On `/forms/convert`, Arial Narrow, Century Gothic, Comic Sans MS, Lucida Console, Lucida Sans Typewriter and MS Gothic don't. Wingdings, Webdings and Symbol count as missing too: Gotenberg draws their symbols with other fonts. The usual bullets of a Word list don't count.
 
 ### Install fonts
 

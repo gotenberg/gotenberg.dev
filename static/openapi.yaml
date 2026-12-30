@@ -1883,6 +1883,12 @@ paths:
                 slidesPerPage:
                   type: integer
                   description: "Presentations: prints handouts, with `1`, `2`, `3`, `4`, `6` or `9` slides per page. With `3`, ruled lines beside each slide leave room for notes. It doesn't combine with the notes pages."
+                emailAttachments:
+                  type: string
+                  description: |-
+                    `.eml` and `.msg` files: what to do with the files attached to an email, which its first page lists each time. `embedded` attaches them to the PDF. `listed` leaves them out. `merged` [converts them](https://gotenberg.dev/docs/convert/documents#convert-an-email) and adds their pages after the email. One past a limit answers 422, and one Gotenberg can't read stays attached. A request without an email answers 400.
+
+                    Default: `embedded`.
                 marginTop:
                   type: string
                   description: "Text documents, spreadsheets, emails and books: the top margin, from the edge of the page to the content. Without it, the document keeps its own, and a `.txt` file, an email or a book takes `0.39in`; `0` removes it. Margins that leave no room on a page answer 400. See [Set the margins](https://gotenberg.dev/docs/convert/documents#set-the-margins)."
@@ -4240,7 +4246,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
+                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or a damaged one left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`. A picture past the limit that can't be reduced, such as a progressive JPEG, answers 400 either way.
 
                     Default: `false`.
                   default: false
@@ -4871,7 +4877,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) at a lower resolution, or leave it out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
+                    Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) at a lower resolution, or when `flatten-transparency` would leave out a damaged one. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`. A picture past the limit that can't be reduced, such as a progressive JPEG, answers 400 either way.
 
                     Default: `false`.
                   default: false
@@ -5196,7 +5202,7 @@ paths:
                 failOnLimitReached:
                   type: boolean
                   description: |-
-                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`.
+                    Answers 400 when a picture past [`--pdf-max-image-pixels`](https://gotenberg.dev/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution. `false` reduces the picture, and says so in `Gotenberg-Warnings`. A picture that can't be reduced, such as a progressive JPEG, answers 400 either way.
 
                     Default: `false`.
                   default: false

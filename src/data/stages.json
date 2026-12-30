@@ -648,7 +648,7 @@
           "name": "failOnLimitReached",
           "type": "boolean",
           "default": "false",
-          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`."
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or a damaged one left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`. A picture past the limit that can't be reduced, such as a progressive JPEG, answers 400 either way."
         }
       ]
     },
@@ -1207,7 +1207,7 @@
           "name": "failOnLimitReached",
           "type": "boolean",
           "default": "false",
-          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution, or left out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`."
+          "description": "Answers 400 when a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) would be drawn at a lower resolution. `false` reduces the picture, and says so in `Gotenberg-Warnings`. A picture that can't be reduced, such as a progressive JPEG, answers 400 either way."
         }
       ]
     }

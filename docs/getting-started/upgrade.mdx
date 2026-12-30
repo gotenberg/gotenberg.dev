@@ -5,12 +5,13 @@ title: Which guide do I need?
 
 Find the version you run at `http://localhost:3000/version`, then read the guide for it. Each guide leads to the next version, and the one from 8 leads straight to the latest.
 
-| You run     | Read                                                                                                            |
-| :---------- | :-------------------------------------------------------------------------------------------------------------- |
-| 8.x         | [From 8 to the latest 9](/docs/upgrade/from-8), alone                                                           |
-| 9.0 to 9.15 | The [release notes](https://github.com/gotenberg/gotenberg/releases) up to 9.16, then the two guides below      |
-| 9.16        | [From 9.16 to 9.17](/docs/upgrade/from-9-16-to-9-17), then [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18) |
-| 9.17        | [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18)                                                            |
+| You run     | Read                                                                                                         |
+| :---------- | :----------------------------------------------------------------------------------------------------------- |
+| 8.x         | [From 8 to the latest 9](/docs/upgrade/from-8), alone                                                        |
+| 9.0 to 9.15 | The [release notes](https://github.com/gotenberg/gotenberg/releases) up to 9.16, then the three guides below |
+| 9.16        | [From 9.16 to 9.17](/docs/upgrade/from-9-16-to-9-17), then the two guides below                              |
+| 9.17        | [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18), then the guide below                                   |
+| 9.18        | [From 9.18 to 9.19](/docs/upgrade/from-9-18-to-9-19)                                                         |
 
 The [release notes](https://github.com/gotenberg/gotenberg/releases) cover the versions without a guide.
 
@@ -18,10 +19,14 @@ The [release notes](https://github.com/gotenberg/gotenberg/releases) cover the v
 
 Gotenberg 9 moves operations such as merging and stamping into `stages`, renames fields, and answers 400 to the old names. [From 8 to the latest 9](/docs/upgrade/from-8) lists every route, field, flag and default to change.
 
+## From 9.18 to 9.19
+
+`flatten-transparency` and `render` answer 400 on content past a limit that they used to leave out, and more Office fonts print in free fonts close to them on the LibreOffice route. See [From 9.18 to 9.19](/docs/upgrade/from-9-18-to-9-19).
+
 ## From 9.17 to 9.18
 
-Built-in conversions print closer to Microsoft Office, and answer 422 at a limit instead of cutting the document. `remediate` removes the attached files that a PDF/A profile forbids. See [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18).
+Built-in conversions print closer to Microsoft Office, and answer 422 at a limit instead of cutting the document. `remediate` removes the attached files that a PDF/A profile forbids. See [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18), then the guide to 9.19.
 
 ## From 9.16 to 9.17
 
-Chromium and LibreOffice print some pages differently, some errors change status, the limits follow the container, and several flags are deprecated. See [From 9.16 to 9.17](/docs/upgrade/from-9-16-to-9-17), then the guide to 9.18.
+Chromium and LibreOffice print some pages differently, some errors change status, the limits follow the container, and several flags are deprecated. See [From 9.16 to 9.17](/docs/upgrade/from-9-16-to-9-17), then the guides to 9.18 and 9.19.

@@ -3,7 +3,7 @@ id: from-8
 title: From 8 to the latest 9
 ---
 
-Read this page alone: it goes straight from Gotenberg 8 to 9.18, the latest version.
+Read this page alone: it goes straight from Gotenberg 8 to 9.19, the latest version.
 
 Most upgrades rename fields, and move operations on the PDF, such as merging or stamping, into `stages`: a list that Gotenberg runs in order. A request that sends a field Gotenberg 9 moved, renamed or removed answers 400, and the message says where the field went:
 
@@ -228,7 +228,7 @@ Gotenberg 9 doesn't start with a removed flag. A deprecated flag still works, an
 
 The table goes for environment variables too: `WEBHOOK_DISABLE` becomes `API_DISABLE=webhook`. A removed variable has no effect, and Gotenberg warns about it at startup.
 
-| Gotenberg 8                                                                                                                                               | Gotenberg 9.18                                                                                                                                                                                                                                                                   | The old flag |
+| Gotenberg 8                                                                                                                                               | Gotenberg 9.19                                                                                                                                                                                                                                                                   | The old flag |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- |
 | `--pdfengines-*-engines`, `--pdfengines-engines`                                                                                                          | Nothing: litho does all the PDF work                                                                                                                                                                                                                                             | Removed      |
 | `--pdfengines-disable-routes`                                                                                                                             | [`--api-disable=pdf`](/docs/configuration#api-disable)                                                                                                                                                                                                                           | Removed      |
@@ -257,7 +257,7 @@ The table goes for environment variables too: `WEBHOOK_DISABLE` becomes `API_DIS
 
 These defaults change:
 
-| Setting                                                                                                 | Gotenberg 8 | Gotenberg 9.18                                                                               |
+| Setting                                                                                                 | Gotenberg 8 | Gotenberg 9.19                                                                               |
 | :------------------------------------------------------------------------------------------------------ | :---------- | :------------------------------------------------------------------------------------------- |
 | [`--chromium-max-concurrency`](/docs/configuration#chromium-max-concurrency)                            | 6           | One conversion per 512 MiB of the container's memory, from 1 to 6. Without a memory limit, 6 |
 | [`--pdf-max-concurrency`](/docs/configuration#pdf-max-concurrency), once `--pdfengines-max-concurrency` | 1           | One document per CPU                                                                         |

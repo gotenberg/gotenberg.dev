@@ -1,0 +1,29 @@
+---
+id: from-9-18-to-9-19
+title: From 9.18 to 9.19
+---
+
+Requests keep their routes and fields. A few answer 400 at a limit, and some Office fonts print differently on the LibreOffice route.
+
+From Gotenberg 9.17, read [From 9.17 to 9.18](/docs/upgrade/from-9-17-to-9-18) first.
+
+## New option
+
+[`emailAttachments`](/docs/convert/documents#convert-an-email), on `/forms/convert`, sets what happens to the files attached to an email. `embedded`, the default, attaches them to the PDF as before. `listed` leaves them out, and `merged` converts them and adds their pages.
+
+## PDFs
+
+These requests used to succeed, and now answer 400. The message names the flag that raises the limit:
+
+- `flatten-transparency` on a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) that can't be drawn at a lower resolution, such as a progressive JPEG. The stage used to leave the picture out, with a `picture-unreadable` warning. `render` already answered 400.
+- `render` and `flatten-transparency` on a gradient whose data passes [`--pdf-max-stream-bytes`](/docs/configuration#pdf-max-stream-bytes). They used to leave it out without a warning.
+
+To get the PDF, send a smaller picture, or [raise the limit](/docs/operate/limits#pdf-processing).
+
+## LibreOffice
+
+Garamond, Consolas, Candara, Rockwell, Gill Sans MT and other Office fonts print in [free fonts close to them](/docs/troubleshooting#the-fonts-look-wrong), so page breaks may move. They are the same fonts as on `/forms/convert`.
+
+## Warnings
+
+The text of `content-unsupported` in [`Gotenberg-Warnings`](/docs/reference/headers#warnings) changes. The code stays the same: test the code, not the text.

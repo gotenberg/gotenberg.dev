@@ -171,9 +171,21 @@ Gotenberg reads a `.csv`, `.tsv` or `.txt` file with the encoding its byte order
 
 The first page starts with the subject, the sender, the recipients, the date and the names of the attached files, in the language of [`locale`](#locale). Then comes the body, with the pictures the email carries. Each forwarded email starts on a new page.
 
-- The PDF embeds the attached files. [`/forms/pdf/attachments`](/docs/pdf/attachments) lists them, and an [`extract-attachments`](/docs/pdf/extract-attachments#extract-after-other-stages) stage returns them.
 - Gotenberg loads no picture from the network, because that would tell the sender the email was opened. The answer [warns](#read-the-warnings) with `resource-no-network`.
 - An encrypted email answers 400: send a decrypted copy. A signed one converts, and Gotenberg doesn't check its signature.
+
+By default, the PDF embeds the attached files. [`/forms/pdf/attachments`](/docs/pdf/attachments) lists them, and an [`extract-attachments`](/docs/pdf/extract-attachments#extract-after-other-stages) stage returns them. `emailAttachments: listed` leaves them out of the PDF. `merged` converts them and adds their pages after the email, each file under a bookmark of its name:
+
+<Request
+  route="/forms/convert"
+  files={["email.eml"]}
+  fields={{ emailAttachments: "merged" }}
+  output="email.pdf"
+/>
+
+- `merged` takes the PDFs as they are, and converts every [format](#formats) of this route, as well as HTML and Markdown files. `paperSize` and the other fields apply to the files too, and `pages` counts the pages of them all.
+- A damaged file, an encrypted one, or one in another format, such as `.doc`, stays attached to the PDF, and the answer [warns](#read-the-warnings) with `content-unsupported`. So does a signed PDF, without a warning: its pages print, but only the attached file keeps the signature.
+- An attached file past [a limit](/docs/operate/limits#built-in-conversions) fails the whole request with 422, and the message names the file. So do more pages in total than the limit allows. Send `embedded` or `listed`, and convert the files on their own.
 
 ## Convert a book
 
@@ -270,7 +282,7 @@ Gotenberg-Remediation-Residual: 0
 Gotenberg-Remediation-Rolled-Back: 0`}
 />
 
-PDF/A-2b keeps only the attached files that are PDF/A themselves. For an email whose attachments matter, [use PDF/A-3b](/docs/pdf/remediate#keep-the-attached-files). [Run stages](/docs/pdf/pipe) lists what else can run on the PDF.
+PDF/A-2b keeps only the attached files that are PDF/A themselves. For an email whose attachments matter, [use PDF/A-3b](/docs/pdf/remediate#keep-the-attached-files), or print them with [`emailAttachments: merged`](#convert-an-email). [Run stages](/docs/pdf/pipe) lists what else can run on the PDF.
 
 ## Formats
 

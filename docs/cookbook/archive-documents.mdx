@@ -36,5 +36,5 @@ One PDF/A-2b of four pages: the annex, then the report. `Gotenberg-Remediation-R
 - One PDF/A per document: drop `merge`, and the answer is a ZIP.
 - Keep the sources with the archive: set the profile to `PDF/A-3b`, then [attach](/docs/pdf/attach) the `.docx` files with `relationship: "Source"`, which keeps the conformance. It takes a second request: `attach` can't follow `remediate`, and Gotenberg doesn't convert a file that a stage names.
 - Mixed formats: the route takes spreadsheets, presentations, emails, books, text and pictures in the same request.
-- Emails with their attachments: set the profile to `PDF/A-3b`. PDF/A-2b [removes the attached files](/docs/pdf/remediate#keep-the-attached-files) that aren't PDF/A themselves.
+- Emails with their attachments: set the profile to `PDF/A-3b`. PDF/A-2b [removes the attached files](/docs/pdf/remediate#keep-the-attached-files) that aren't PDF/A themselves. To print them as pages instead, under any profile, send [`emailAttachments: merged`](/docs/convert/documents#convert-an-email).
 - Older formats, such as `.doc` or `.xls`: send the same request to [`/forms/libreoffice/convert`](/docs/libreoffice/convert).

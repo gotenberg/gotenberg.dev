@@ -43,6 +43,7 @@ module.exports = {
       items: [
         "getting-started/upgrade",
         "upgrade/from-8",
+        "upgrade/from-9-18-to-9-19",
         "upgrade/from-9-17-to-9-18",
         "upgrade/from-9-16-to-9-17",
       ],

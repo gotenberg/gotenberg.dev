@@ -211,7 +211,7 @@
           "name": "failOnLimitReached",
           "type": "boolean",
           "default": "false",
-          "description": "Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) at a lower resolution, or leave it out. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`."
+          "description": "Answers 400 when `render` or `flatten-transparency` would draw a picture past [`--pdf-max-image-pixels`](/docs/configuration#pdf-max-image-pixels) at a lower resolution, or when `flatten-transparency` would leave out a damaged one. `false` reduces or leaves out the picture, and says so in `Gotenberg-Warnings`. A picture past the limit that can't be reduced, such as a progressive JPEG, answers 400 either way."
         }
       ],
       "response": "The PDF, or a ZIP when several PDFs come out: several uploads without a `merge`, or a `split`.",
@@ -1290,6 +1290,12 @@
         "name": "slidesPerPage",
         "type": "integer",
         "description": "Presentations: prints handouts, with `1`, `2`, `3`, `4`, `6` or `9` slides per page. With `3`, ruled lines beside each slide leave room for notes. It doesn't combine with the notes pages."
+      },
+      {
+        "name": "emailAttachments",
+        "type": "string",
+        "default": "embedded",
+        "description": "`.eml` and `.msg` files: what to do with the files attached to an email, which its first page lists each time. `embedded` attaches them to the PDF. `listed` leaves them out. `merged` [converts them](/docs/convert/documents#convert-an-email) and adds their pages after the email. One past a limit answers 422, and one Gotenberg can't read stays attached. A request without an email answers 400."
       },
       {
         "name": "marginTop",
